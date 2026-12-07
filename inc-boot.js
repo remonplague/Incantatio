@@ -27,6 +27,8 @@
   H.classList.add('al-locked');
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var brick = '#5b3a2a', mortar = '#1a120d';
+  /* un mattone su due sfalsato: la piastrella del muro, disegnata in SVG */
+  var tile = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="72"><rect width="96" height="72" fill="#5b3a2a"/><rect x="3" y="3" width="90" height="30" fill="#62402e"/><rect x="-45" y="39" width="90" height="30" fill="#573727"/><rect x="51" y="39" width="90" height="30" fill="#653f2d"/><path d="M0 1.5H96M0 37.5H96M1.5 0V36M49.5 36V72" stroke="#1a120d" stroke-width="3"/><path d="M8 8h40M58 44h26" stroke="rgba(255,255,255,.05)" stroke-width="2"/></svg>') + '")';
   var css = document.createElement('style');
   css.textContent =
     '#al-gate{display:none}' +
@@ -38,11 +40,7 @@
     '#al-gate .ig-wall{position:absolute;inset:0;background:' +
       'radial-gradient(ellipse 55% 45% at 50% 0,rgba(255,200,120,.18),transparent 70%),' +
       'radial-gradient(ellipse 80% 70% at 50% 55%,transparent 30%,rgba(5,4,3,.85)),' +
-      'linear-gradient(' + mortar + ' 0 3px,transparent 3px) 0 0/96px 36px,' +
-      'linear-gradient(90deg,' + mortar + ' 0 3px,transparent 3px) 0 0/96px 72px,' +
-      'linear-gradient(90deg,' + mortar + ' 0 3px,transparent 3px) 48px 36px/96px 72px,' +
-      'repeating-linear-gradient(118deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),' +
-      brick + '}' +
+      tile + ' 0 0/96px 72px,' + brick + '}' +
     '#al-gate .ig-wall::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'220\' height=\'220\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.9\' numOctaves=\'3\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .1 0 0 0 0 .06 0 0 0 0 .03 0 0 0 .55 0\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E");mix-blend-mode:multiply}' +
     /* l\'arco che si apre: dietro, la luce della strada magica */
     '#al-gate .ig-arch{position:absolute;left:50%;top:50%;width:min(520px,92vw);height:min(620px,88vh);transform:translate(-50%,-50%);border-radius:260px 260px 6px 6px;overflow:hidden;box-shadow:0 0 0 3px ' + mortar + ',0 0 80px 10px rgba(255,190,110,.18)}' +

@@ -4313,3 +4313,26 @@ html body .wg-topbar::after{left:auto!important}
 .board .big_list>li.wg-card .wg-card-bar{order:4; margin-top:auto; border-top:1px solid var(--line)!important; border-bottom:0!important; padding-left:20px!important}
 .wg-card .wg-last-title{text-transform:none!important}
 .wg-card .wg-last-who{text-transform:none!important}
+/* il marchio nella barra: niente spazi tra le lettere */
+.al-brand .al-brand-name{gap:0!important}
+.al-brand-name small{margin-left:16px!important}
+.in-word .in-i-dot i{top:.07em; width:.24em; height:.24em; margin-left:-.12em}
+/* l'almanacco: il numero grande a sinistra, giorno e mese a destra */
+.in-al-date b{grid-column:1; grid-row:1 / 3}
+.in-al-wd{grid-column:2; grid-row:1}
+.in-al-my{grid-column:2; grid-row:2}
+/* insegne ancora piu' vicine alle sezioni */
+.board .mback_center{height:160px!important}
+/* la scheda: tutto allineato a sinistra e griglie vere (ForumFree centra e restringe i div) */
+.in-ds, .in-ds *{text-align:left}
+.in-ds .ex-cnt>div, .in-ds .ex-ab, .in-ds .in-build>div, .in-ds .in-rev-i, .in-ds .in-wand dl>div, .in-ds .ex-ds-data>div, .in-ds .ex-ds-traits>div{margin:0!important}
+.in-ds .av-st.ex-cnt{display:grid!important; grid-template-columns:repeat(auto-fit, minmax(120px,1fr))!important; gap:10px!important}
+.in-ds .ex-cnt>div{text-align:center!important; padding:16px 10px 14px!important}
+.in-ds .ex-cnt>div *{text-align:center!important}
+.in-ds .ex-ab>strong, .in-ds .ex-ab>strong small{text-align:right!important}
+.in-ds .ex-ab>i{text-align:center!important}
+.in-ds .in-wand-k, .in-plate, .in-ds .in-plate{text-align:center!important}
+.in-ds .ex-ds-band, .in-ds-magic{align-items:start}
+.in-ds .al3-sh-foot, .in-ds .al3-sh-foot *{text-align:center!important}
+/* nei post fuori gioco la scheda dell'account resta centrata */
+.olf-chips{text-align:center}
