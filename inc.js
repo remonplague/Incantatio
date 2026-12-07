@@ -15,6 +15,54 @@ function olfEsc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
+/* ForumFree qui lascia i codici BBCode come testo: li trasformiamo noi, solo i piu' comuni e
+   in modo sicuro (indirizzi solo http/https, colori e misure controllati). Gira prima del motore. */
+function incBB(root) {
+  var cells = (root || document).querySelectorAll("li.post table.color td, .post table.color td, .olf-iris-in, .tag_box .text");
+  function safe(u) {
+    u = String(u || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
+    return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u.replace(/&/g, "&amp;").replace(/"/g, "&quot;") : "";
+  }
+  var SZ = [0, 0.75, 0.85, 1, 1.2, 1.45, 1.8, 2.2];
+  Array.prototype.forEach.call(cells, function (c) {
+    if (c.getAttribute("data-bb")) return;
+    c.setAttribute("data-bb", "1");
+    var h = c.innerHTML;
+    if (h.indexOf("[") < 0 || !/\[\/?(b|i|u|s|center|color|size|url|img|right|justify|font|quote)\b/i.test(h)) return;
+    var prev, n = 0;
+    do {
+      prev = h;
+      h = h
+        .replace(/\[(b|i|u|s)\]([\s\S]*?)\[\/\1\]/gi, function (m, t, x) {
+          t = t.toLowerCase();
+          return "<" + t + ">" + x + "</" + t + ">";
+        })
+        .replace(/\[(center|right|justify)\]([\s\S]*?)\[\/\1\]/gi, function (m, a, x) {
+          return '<div style="text-align:' + a.toLowerCase() + '">' + x + "</div>";
+        })
+        .replace(/\[color=["']?([#a-z0-9]{3,20})["']?\]([\s\S]*?)\[\/color\]/gi, '<span style="color:$1">$2</span>')
+        .replace(/\[size=["']?([1-7])["']?\]([\s\S]*?)\[\/size\]/gi, function (m, z, x) {
+          return '<span style="font-size:' + SZ[+z] + 'em">' + x + "</span>";
+        })
+        .replace(/\[url=["']?([^\]"']+)["']?\]([\s\S]*?)\[\/url\]/gi, function (m, u, x) {
+          u = safe(u);
+          return u ? '<a href="' + u + '" target="_blank" rel="noopener">' + x + "</a>" : x;
+        })
+        .replace(/\[url\]([\s\S]*?)\[\/url\]/gi, function (m, u) {
+          var v = safe(u);
+          return v ? '<a href="' + v + '" target="_blank" rel="noopener">' + v + "</a>" : m;
+        })
+        .replace(/\[img\]([\s\S]*?)\[\/img\]/gi, function (m, u) {
+          u = safe(u);
+          return u ? '<img src="' + u + '" alt="" loading="lazy" style="max-width:100%">' : m;
+        });
+    } while (h !== prev && ++n < 5);
+    if (h !== c.innerHTML) c.innerHTML = h;
+  });
+}
+window.incBB = incBB;
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { incBB(); });
+else incBB();
 /* anno di scuola: dal campo "Anno" o, per gli studenti, dal livello (tabella di W.A.N.D.S.) */
 var INC_ORD = ["", "Primo", "Secondo", "Terzo", "Quarto", "Quinto", "Sesto", "Settimo"];
 function incLevelTier(l) {
@@ -1048,7 +1096,7 @@ var WG_CONFIG = {
     a.className = "al-brand";
     a.href = "/";
     a.innerHTML =
-      '<span class="al-brand-plate al-mark" aria-hidden="true"></span><span class="al-brand-name">Incant<span class="in-i-dot">\u0131<i></i></span>atio<small>Gran Bretagna magica \u00b7 1986</small></span>';
+      '<span class="al-brand-plate al-mark" aria-hidden="true"></span><span class="al-brand-name">Incantat<span class="in-i-dot">\u0131<i></i></span>o<small>Gran Bretagna magica \u00b7 1986</small></span>';
     bar.insertBefore(a, bar.firstChild);
     var t = document.querySelector(".wg-theme-btn"),
       right = bar.querySelector("ul.right");
@@ -8797,8 +8845,7 @@ var WG_CONFIG = {
       var t = isDay() ? "Nox: spegni la luce" : "Lumos: accendi la luce";
       b.setAttribute("title", t);
       b.setAttribute("aria-label", t);
-      if (b.closest(".al-theme") && !b.getAttribute("data-inc")) {
-        b.setAttribute("data-inc", "1");
+      if (b.closest(".al-theme") && !b.querySelector(".inc-wand-ico")) {
         b.innerHTML =
           '<svg class="inc-wand-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5 14.6 9.4"/><path d="M13 8l3 3"/><circle class="inc-tip" cx="17.6" cy="6.4" r="1.6"/><path class="inc-rays" d="M17.6 1.6v1.8M17.6 9.4v1.8M12.8 6.4h1.8M20.6 6.4h1.8M14.2 3l1.2 1.2M19.8 8.6 21 9.8M21 3l-1.2 1.2"/></svg>';
       }
@@ -8945,9 +8992,10 @@ var WG_CONFIG = {
       toFull = ((0.5 - p + 1) % 1) * SYN,
       tr = term(dt);
     var full = Math.round(toFull);
+    /* ForumFree a volte infila un trattino invisibile negli attributi: si confronta senza */
     var put = function (k, v) {
-      qa('[data-cal="' + k + '"]', box).forEach(function (x) {
-        x.innerHTML = v;
+      qa("[data-cal]", box).forEach(function (x) {
+        if (String(x.getAttribute("data-cal")).replace(/[\u00ad\u200b]/g, "") === k) x.innerHTML = v;
       });
     };
     put("wd", GIORNI[dt.getDay()]);

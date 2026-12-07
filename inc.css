@@ -4277,3 +4277,39 @@ html.wg-light .in-hero{background:#060d0b}
 .in-portrait-p small{display:block; margin-top:5px; font:600 8.5px/1.4 var(--f-title); letter-spacing:.12em; text-transform:uppercase; color:var(--vc)}
 html.wg-light .in-portrait-p small{color:color-mix(in srgb, var(--vc) 60%, #000)}
 @media (max-width:900px){.in-cast-row{grid-template-columns:repeat(3, minmax(0,1fr))}}
+
+/* =====================================================================
+   INCANTATIO - ritocchi dopo il primo giro sul forum vero
+   ===================================================================== */
+/* la punta della bacchetta sta a destra */
+html body .wg-topbar::after{left:auto!important}
+/* i riquadri di ForumFree centrano il testo: qui no */
+.in-hero, .in-hall, .in-gallery{text-align:left}
+.in-cast-row, .in-gal-h{text-align:left}
+.in-hall{align-items:start}
+/* l'orizzonte si schiarisce dietro il castello */
+.in-hero::after{content:''; position:absolute; z-index:-2; left:35%; right:-10%; bottom:60px; height:300px; background:radial-gradient(ellipse 50% 60% at 60% 80%, rgba(233,201,127,.10), transparent 70%), radial-gradient(ellipse 40% 50% at 70% 90%, rgba(82,224,160,.07), transparent 70%); pointer-events:none}
+/* lo staff: ritratti piccoli, nome e ruolo uno sotto l'altro */
+.in-staff .tc-mem{display:flex!important; align-items:center; gap:12px; padding:4px 0; color:var(--text)!important; text-align:left}
+.in-staff .tc-pic{flex:0 0 46px; width:46px!important; height:46px!important; overflow:hidden; border-radius:999px 999px 3px 3px; box-shadow:0 0 0 2px #1a1208, 0 0 0 3px #c49a52; display:grid; place-items:center; background:var(--panel3); font:400 18px/1 var(--f-display); color:var(--gold-text)}
+.in-staff .tc-pic img{width:100%!important; height:100%!important; object-fit:cover; object-position:50% 20%; filter:var(--photo)}
+.in-staff .tc-mem:hover .tc-pic img{filter:var(--photo-on)}
+.in-staff .tc-mem-t{display:flex; flex-direction:column; gap:3px}
+.in-staff .tc-mem-t b{font:400 17px/1.1 var(--f-display); color:var(--text-strong)}
+.in-staff .tc-mem-t small{font:600 9px/1 var(--f-title); letter-spacing:.16em; text-transform:uppercase; color:var(--gold-text)}
+/* ultime attivita': schede come segnalibri di stoffa */
+.in-latest .wg-hub{border:0!important; background:none!important; box-shadow:none!important; padding:0!important}
+.in-latest .wg-hub [role=tablist], .in-latest .wg-hub .wg-tabs{gap:6px!important; background:none!important; border:0!important; padding:0 0 12px!important; border-bottom:1px solid var(--line2)!important}
+.in-latest .wg-hub button{clip-path:none!important; transform:none!important; border-radius:999px!important; border:1px solid var(--line3)!important; background:transparent!important; color:var(--muted)!important; font:600 10px/1 var(--f-title)!important; letter-spacing:.16em!important; box-shadow:none!important}
+.in-latest .wg-hub button>*{transform:none!important}
+.in-latest .wg-hub button.on, .in-latest .wg-hub button[aria-selected="true"]{border-color:var(--gold)!important; background:rgba(var(--acc-rgb),.14)!important; color:var(--text-strong)!important}
+/* insegne: meno vuoto sotto il motto */
+.board .mback_center{height:172px!important; padding-top:70px!important}
+#forum .container>.board .mback_center{height:160px!important; padding-top:66px!important}
+/* le sezioni: prima il titolo, poi la descrizione, i sottoforum e in fondo l'ultimo messaggio */
+.board .big_list>li.wg-card .wg-card-title{order:1; text-align:left!important; text-transform:none!important; padding:16px 20px 2px!important}
+.board .big_list>li.wg-card .wg-card-desc{order:2; text-align:left!important; padding:4px 20px 12px!important}
+.board .big_list>li.wg-card .wg-chips{order:3; justify-content:flex-start!important; padding:0 20px 14px!important}
+.board .big_list>li.wg-card .wg-card-bar{order:4; margin-top:auto; border-top:1px solid var(--line)!important; border-bottom:0!important; padding-left:20px!important}
+.wg-card .wg-last-title{text-transform:none!important}
+.wg-card .wg-last-who{text-transform:none!important}
