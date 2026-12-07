@@ -1,0 +1,4410 @@
+/*=========================================================
+ blocco 1 — base, reset, palette e fix strutturali========================================================= */
+
+/* FONT */
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=Roboto:wght@300; 400; 500; 700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=UnifrakturMaguntia&family=Libre+Franklin:wght@300; 400; 500; 600; 700&family=roboto:wght@300; 400; 500; 700&family=jost:wght@400; 500; 600; 700&display=swap');:root {/* STRUTTURA */
+ --wrap: 1200px;
+ --font-nav: 'Jost', Arial, Helvetica, sans-serif;
+ /* NERI / SHADES OF BLACK */
+ --black-0: #050505;
+ --black-1: #080808;
+ --black-2: #0B0B0B;
+ --black-3: #0F0F0F;
+ --black-4: #111111;
+ --black-5: #151515;
+ --black-6: #1A1A1A;
+ --black-7: #202020;
+ --black-8: #262626;
+
+ /* SUPERFICI */
+ --body-bg: var(--black-0);
+ --wrap-bg: var(--black-3);
+ --surface: var(--black-4);
+ --surface-2: var(--black-5);
+ --surface-3: var(--black-6);
+
+ /* TOPIC / POST — per ora solo variabili, le useremo nel blocco topic */
+ --topic-bg: #0F0F0F;
+ --topic-text: #AAAAAA;
+ --post-light-bg: #F2F2F2;
+ --post-light-text: #111111;
+
+ /* BORDI */
+ --border: #222222;
+ --border-soft: #181818;
+ --border-strong: #333333;
+
+ /* TESTI */
+ --text: #AAAAAA;
+ --text-soft: #8A8A8A;
+ --text-faint: #666666;
+ --title: #D6D6D6;
+ --white: #E6E6E6;
+
+ /* LINK / HOVER */
+ --link: #B8B8B8;
+ --link-hover: #F1D48A;
+ --gold-1: #8F6A2A;
+ --gold-2: #C49A45;
+ --gold-3: #F6D982;
+
+ /* FONT */
+ --font-main: 'Roboto', Arial, Helvetica, sans-serif;
+ --font-title: 'Pirata One', Georgia, serif}
+
+
+/* RESET GENERALE */
+
+* {box-sizing: border-box;
+ word-wrap: break-word}
+
+html {min-height: 100%}
+
+body {margin: 0;
+ padding: 0;
+ text-align: center;
+ background: var(--body-bg);
+ background-attachment: fixed;
+ color: var(--text);
+ font: 400 12px/1.6 var(--font-main)}
+
+div,
+table,
+.tabs.top,
+.tabs.bottom {margin: 0 auto}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {margin: 0;
+ padding: 0;
+ font-size: 1em;
+ font-weight: inherit}
+
+table {font-size: 1em;
+ border-collapse: separate}
+
+table.color {width: 100%;
+ table-layout: fixed}
+
+.mback,
+table.skin_tbl {width: 100%}
+
+form {margin: 0;
+ padding: 0}
+
+input,
+select {white-space: nowrap !important}
+
+button,
+input,
+select {cursor: pointer;
+ font-family: var(--font-main)}
+
+input[type="text"],
+input[type="password"],
+textarea {cursor: text}
+
+img {max-width: 100%;
+ height: auto;
+ border: 0;
+ vertical-align: middle}
+
+.nav img,
+.buttons img,
+.mini_buttons img,
+button img,
+.up img,
+marquee img {max-width: none}
+
+label input,
+.color img {vertical-align: bottom}
+
+.color {max-width: 100%}
+
+
+/* FONT TITOLI / USERNAME */
+
+.mtitle,
+.stitle,
+.btitle,
+.web,
+.post .nick,
+.profile .nick,
+.u_title,
+.nick {font-family: var(--font-title);
+ text-transform: lowercase;
+ font-weight: normal;
+ letter-spacing: .04em}
+
+
+/* LINK BASE — niente border, solo shimmer */
+
+a {color: var(--link);
+ text-decoration: none;
+ border: 0;
+ transition:
+ color .25s ease,
+ text-shadow .25s ease,
+ filter .25s ease}
+
+a:hover {color: var(--link-hover);
+ border: 0 !important;
+ text-shadow:
+ 0 0 4px rgba(246, 217, 130, .35),
+ 0 0 9px rgba(196, 154, 69, .28),
+ 0 0 16px rgba(143, 106, 42, .22);
+ filter: brightness(1.08)}
+
+
+/* STRUTTURA BASE */
+
+.container {position: relative;
+ width: var(--wrap);
+ max-width: var(--wrap);
+ margin: 30px auto}
+
+.menuwrap {width: var(--wrap);
+ max-width: var(--wrap)}
+
+.tabs.top,
+.tabs.bottom {max-width: var(--wrap)}
+
+.reserved {z-index: 9;
+ position: fixed !important;
+ top: 0}
+
+.menuwrap.reserved,
+.reserved.menuwrap {left: 50%;
+ width: var(--wrap) !important;
+ max-width: var(--wrap);
+ transform: translatex(-50%)}
+
+.reserved {visibility: hidden}
+
+.anchor {position: relative}
+
+.anchor * {position: absolute;
+ top: -3em}
+
+#cleardiv {clear: both;
+ margin-bottom: -1em}
+
+#f_up {display: none;
+ z-index: 9 !important}
+
+ {margin: 20px auto;
+ color: var(--text-faint);
+ font-size: 11px}
+
+.footer a {color: var(--text-soft)}
+
+
+/* CLASSI UTILI FORUMFREE */
+
+.avatar {display: inline-block;
+ max-width: 100%}
+
+.post .avatar {display: block}
+
+.reserved {display: inline-block;
+ vertical-align: middle}
+
+.reserved {margin: 0;
+ padding: 4px 1%}
+
+.sidebar .reserved {padding: 1px 2%}
+
+.break {width: 100%;
+ height: 0;
+ visibility: hidden}
+
+.justify {text-align: justify !important}
+
+.justify .left,
+.justify .lt,
+.skin_tbl,
+.sidebar,
+.navsub,
+.bb,
+.zz {text-align: left}
+
+.justify .right,
+.justify .rt,
+.yy {text-align: right}
+
+.aa,
+.ww,
+.xx,
+.title.bottom,
+.darkbar {text-align: center}
+
+div.aa,
+div.bb,
+div.cc,
+div.ww,
+div.xx,
+div.yy,
+div.zz {display: inline-block;
+ vertical-align: middle;
+ margin: 0;
+ padding: 4px 1%}
+
+
+/* FIX ANTI-SBALLAMENTO */
+
+.menuwrap ul,
+.list,
+.list,
+.big_list,
+.main_list,
+.side_list,
+.tabs,
+.tabs2,
+.pages,
+.pages2 {list-style-type: none;
+ margin: 0;
+ padding: 0}
+
+.menuwrap li {display: inline-block;
+ vertical-align: middle;
+ margin: 0;
+ padding: 0}
+
+.menu ul {display: none;
+ position: absolute;
+ z-index: 9}
+
+.menuwrap li:hover > ul {display: block}
+
+.menu li {display: block !important}
+
+.left .submenu ul {top: 0;
+ left: 100%}
+
+.right .submenu ul {top: 0;
+ right: 100%}
+
+.submenu.alternative {position: relative}
+
+.menuwrap .left,
+.sidebar.left {float: left}
+
+.menuwrap .right,
+.sidebar.right {float: right}
+
+
+
+
+/*=========================================================
+ blocco 2 — menuwrap, dropdown, avatar hover, nav========================================================= */
+
+
+/*=========================================================
+ 2.1 — menuwrap base========================================================= */
+
+.menuwrap {position: relative;
+ z-index: 9;
+ width: var(--wrap);
+ max-width: var(--wrap);
+ height: 40px;
+ margin: 0 auto;
+ padding: 0;
+ overflow: visible !important;
+ white-space: nowrap;
+ background: #060606 !important;
+ border: 0 !important;
+ box-shadow:
+ inset 0 1px 0 rgba(255, 255, 255, .035),
+ inset 0 -1px 0 rgba(255, 255, 255, .025),
+ 0 16px 36px rgba(0, 0, 0, .68);
+ font-family: var(--font-nav);
+ text-align: left}
+
+/* Se ForumFree rende il menuwrap fixed, rimane centrato e largo 1200px */
+.menuwrap.reserved,
+.reserved.menuwrap {left: 50% !important;
+ width: var(--wrap) !important;
+ max-width: var(--wrap) !important;
+ transform: translatex(-50%)}
+
+/* Per ora nascondiamo la parte destra */
+ {display: none !important}
+
+.menuwrap ul {position: relative;
+ z-index: 9;
+ margin: 0;
+ padding: 0;
+ overflow: visible !important;
+ list-style: none;
+ text-align: left}
+
+.menuwrap li {position: relative;
+ display: inline-block;
+ vertical-align: top;
+ height: 40px;
+ margin: 0;
+ padding: 0;
+ overflow: visible !important;
+ line-height: 40px;
+ color: #8A8A8A}
+
+.menuwrap a {position: relative;
+ display: block;
+ height: 40px;
+ margin: 0;
+ padding: 0 13px;
+ overflow: hidden;
+ isolation: isolate;
+ border: 0 !important;
+ color: #9A9A9A;
+ background: transparent !important;
+ font-family: var(--font-nav);
+ font-size: 9px;
+ font-weight: 600;
+ line-height: 40px;
+ letter-spacing: .13em;
+ text-transform: uppercase;
+ text-shadow: none;
+ transition:
+ color .25s ease,
+ background .25s ease,
+ letter-spacing .25s ease,
+ text-shadow .25s ease,
+ box-shadow .25s ease}
+
+/* Effetto shimmer del menuwrap. Usiamo::before, così::after resta libero per i nomi custom. */
+.menuwrap > ul > li > a:before,
+.menuwrap .left > li > a:before {content: '';
+ position: absolute;
+ z-index: -1;
+ inset: 0;
+ opacity: 0;
+ background:
+ linear-gradient(120deg,
+ transparent 0%,
+ rgba(246, 217, 130, .045) 31%,
+ rgba(246, 217, 130, .17) 50%,
+ rgba(246, 217, 130, .045) 69%,
+ transparent 100%),
+ #101010;
+ transform: translatex(-80%);
+ transition:
+ opacity .28s ease,
+ transform .58s ease}
+
+.menuwrap > ul > li:hover > a,
+.menuwrap .left > li:hover > a,
+.menuwrap > ul > li > a:hover,
+.menuwrap .left > li > a:hover {color: #E7D19B !important;
+ background: #101010 !important;
+ letter-spacing: .16em;
+ border: 0 !important;
+ box-shadow:
+ inset 0 -1px 0 rgba(246, 217, 130, .42),
+ inset 0 1px 0 rgba(255, 255, 255, .035);
+ text-shadow:
+ 0 0 4px rgba(246, 217, 130, .36),
+ 0 0 12px rgba(196, 154, 69, .22),
+ 0 0 22px rgba(143, 106, 42, .16)}
+
+.menuwrap > ul > li:hover > a:before,
+.menuwrap .left > li:hover > a:before,
+.menuwrap > ul > li > a:hover:before,
+.menuwrap .left > li > a:hover:before {opacity: 1;
+ transform: translatex(80%)}
+
+
+/*=========================================================
+ 2.2 — username + avatar a sinistra del dropdown========================================================= */
+
+/* Il contenitore del nick non deve tagliare avatar/dropdown */
+.menuwrap li:has(.nick),
+.menuwrap a:has(.nick),
+.menuwrap #m_up {position: relative;
+ overflow: visible !important;
+ z-index: 9}
+
+/* Il link del nick non deve aggiungere padding extra */
+.menuwrap a:has(.nick) {height: 40px;
+ padding: 0 !important;
+ overflow: visible !important;
+ background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+/* Nick visibile nella barra */
+.menuwrap .nick {position: relative;
+ display: inline-block;
+ height: 40px;
+ margin: 0 !important;
+ padding: 0 22px;
+ color: #E2E2E2;
+ background:
+ linear-gradient(180deg, #1D1D1D, #121212) !important;
+ border: 0 !important;
+ font-family: var(--font-title);
+ font-size: 26px;
+ font-weight: normal;
+ line-height: 40px;
+ letter-spacing: .05em;
+ text-transform: lowercase;
+ vertical-align: top;
+ text-shadow:
+ 0 0 4px rgba(255, 255, 255, .10),
+ 0 0 14px rgba(0, 0, 0, .78);
+ transition:
+ color .25s ease,
+ background .25s ease,
+ text-shadow .25s ease}
+
+.menuwrap .nick:before {content: '';
+ position: absolute;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ height: 1px;
+ opacity: .55;
+ background: linear-gradient(90deg,
+ transparent,
+ rgba(255, 255, 255, .16),
+ transparent)}
+
+.menuwrap li:has(.nick):hover .nick,
+.menuwrap a:has(.nick):hover .nick,
+.menuwrap #m_up:hover .nick {color: #F1D48A;
+ background:
+ linear-gradient(180deg, #252525, #151515) !important;
+ text-shadow:
+ 0 0 5px rgba(246, 217, 130, .36),
+ 0 0 15px rgba(196, 154, 69, .24)}
+
+/* Avatar: fuori dalla barra, a sinistra del menu contestuale */
+.menuwrap li:has(.nick) .avatar,
+.menuwrap a:has(.nick) .avatar,
+.menuwrap #m_up .avatar {display: block !important;
+ position: absolute !important;
+ z-index: 9;
+ top: 40px;
+ left: -112px;
+ width: 100px !important;
+ height: 100px !important;
+ min-width: 100px !important;
+ max-width: 100px !important;
+ margin: 0 !important;
+ padding: 4px;
+ opacity: 0;
+ visibility: hidden;
+ pointer-events: none;
+ overflow: hidden;
+ background: #070707 !important;
+ border: 1px solid #353535;
+ outline: 1px solid rgba(255, 255, 255, .09);
+ outline-offset: 3px;
+ box-shadow:
+ 0 24px 44px rgba(0, 0, 0, .92),
+ 0 0 0 1px rgba(0, 0, 0, .85),
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ transform: translatex(12px) translatey(-8px) scale(.92);
+ transform-origin: top right;
+ transition:
+ opacity .24s ease,
+ visibility .24s ease,
+ transform .30s ease,
+ filter .28s ease,
+ box-shadow .28s ease}
+
+/* Immagine interna avatar */
+.menuwrap li:has(.nick) .avatar *,
+.menuwrap a:has(.nick) .avatar *,
+.menuwrap #m_up .avatar * {display: block !important;
+ width: 100% !important;
+ height: 100% !important;
+ min-height: 100% !important;
+ max-width: none !important;
+ object-fit: cover;
+ object-position: top left}
+
+/* Avatar visibile al passaggio sul nick */
+.menuwrap li:has(.nick):hover .avatar,
+.menuwrap a:has(.nick):hover .avatar,
+.menuwrap #m_up:hover .avatar {opacity: 1;
+ visibility: visible;
+ transform: translatex(0) translatey(0) scale(1);
+ filter: brightness(1.05) contrast(1.06);
+ box-shadow:
+ 0 26px 48px rgba(0, 0, 0, .94),
+ 0 0 18px rgba(246, 217, 130, .14),
+ 0 0 0 1px rgba(0, 0, 0, .85),
+ inset 0 0 0 1px rgba(255, 255, 255, .045)}
+
+/* Il dropdown del nick rimane sotto il nick; l'avatar gli sta a sinistra */
+.menuwrap li:has(.nick) > ul,
+.menuwrap #m_up > ul {top: 40px;
+ left: 0}
+
+
+/*=========================================================
+ 2.3 — badge / NUMERINI========================================================= */
+
+.menuwrap em {display: inline-block;
+ margin-left: 4px;
+ padding: 1px 5px !important;
+ color: #070707;
+ background: #A0A0A0;
+ border: 0 !important;
+ font-size: 9px;
+ font-style: normal;
+ font-weight: 700;
+ line-height: 1.2;
+ text-shadow: none}
+
+
+/*=========================================================
+ 2.4 — rinomina voci menuwrap========================================================= */
+
+/* Nasconde il testo originale delle voci selezionate */
+.menuwrap .left > li:nth-child(2) > a,
+.menuwrap .left > li:nth-child(3) > a,
+.menuwrap .left > li:nth-child(4) > a,
+.menuwrap .left > li:nth-child(5) > a,
+.menuwrap .left > li:nth-child(6) > a {font-size: 0 !important}
+
+/* Testo custom. Qui usiamo::after solo per i nomi, non per decorazioni. */
+.menuwrap .left > li:nth-child(2) > a:after,
+.menuwrap .left > li:nth-child(3) > a:after,
+.menuwrap .left > li:nth-child(4) > a:after,
+.menuwrap .left > li:nth-child(5) > a:after,
+.menuwrap .left > li:nth-child(6) > a:after {position: static !important;
+ display: inline-block !important;
+ width: auto !important;
+ height: auto !important;
+ opacity: 1 !important;
+ background: none !important;
+ transform: none !important;
+ color: inherit !important;
+ font-family: var(--font-nav);
+ font-size: 9px !important;
+ font-weight: 600;
+ line-height: 40px;
+ letter-spacing: .13em;
+ text-transform: uppercase}
+
+/* Nomi fantasy provvisori */
+.menuwrap .left > li:nth-child(2) > a:after {content: 'corveria'}
+
+.menuwrap .left > li:nth-child(3) > a:after {content: 'cronache'}
+
+.menuwrap .left > li:nth-child(4) > a:after {content: 'sussurri'}
+
+.menuwrap .left > li:nth-child(5) > a:after {content: 'concilio'}
+
+.menuwrap .left > li:nth-child(6) > a:after {content: 'guardia'}
+
+.menuwrap .left > li:nth-child(2):hover > a:after,
+.menuwrap .left > li:nth-child(3):hover > a:after,
+.menuwrap .left > li:nth-child(4):hover > a:after,
+.menuwrap .left > li:nth-child(5):hover > a:after,
+.menuwrap .left > li:nth-child(6):hover > a:after {color: #F1D48A !important;
+ text-shadow:
+ 0 0 5px rgba(246, 217, 130, .32),
+ 0 0 12px rgba(196, 154, 69, .22),
+ 0 0 22px rgba(143, 106, 42, .16)}
+
+
+/*=========================================================
+ 2.5 — dropdown / MENU CONTESTUALE NERO========================================================= */
+
+.menu {position: relative;
+ overflow: visible !important}
+
+/* Il dropdown principale */
+.menuwrap .menu > ul,
+.menuwrap .menu ul {display: none;
+ position: absolute;
+ z-index: 9;
+ top: 40px;
+ left: 0;
+ width: 248px;
+ margin: 0;
+ padding: 5px 0;
+ overflow: visible !important;
+ white-space: normal;
+ background: #070707 !important;
+ border: 1px solid #202020 !important;
+ border-top: 0 !important;
+ box-shadow:
+ 0 24px 46px rgba(0, 0, 0, .88),
+ 0 0 0 1px rgba(0, 0, 0, .72),
+ inset 0 1px 0 rgba(255, 255, 255, .025)}
+
+/* Mostra dropdown */
+.menuwrap .menu:hover > ul,
+.menuwrap li:hover > ul {display: block !important;
+ visibility: visible !important;
+ opacity: 1 !important}
+
+/* Niente border-top visibile tra le voci */
+.menuwrap .menu li,
+.menuwrap .menu li:first-child,
+.menuwrap .menu li:hover {border: 0 !important}
+
+/* Righe dropdown */
+.menuwrap .menu li {position: relative;
+ display: block !important;
+ width: 100%;
+ height: auto;
+ margin: 0;
+ padding: 0;
+ overflow: hidden;
+ line-height: 1;
+ background: #070707 !important}
+
+/* Separatore quasi invisibile, non border */
+.menuwrap .menu li + li {box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025)}
+
+/* Bagliore laterale */
+.menuwrap .menu li:before {content: '';
+ position: absolute;
+ top: 0;
+ bottom: 0;
+ left: 0;
+ width: 0;
+ opacity: 0;
+ background:
+ linear-gradient(90deg,
+ rgba(246, 217, 130, .25),
+ rgba(246, 217, 130, .08),
+ transparent 78%);
+ transition:
+ width .30s ease,
+ opacity .30s ease}
+
+.menuwrap .menu li:hover:before {width: 100%;
+ opacity: 1}
+
+/* Header interni del dropdown */
+.menuwrap .menu li strong {position: relative;
+ display: block;
+ padding: 11px 16px;
+ color: #6D6D6D !important;
+ background: #050505 !important;
+ border: 0 !important;
+ font-family: var(--font-nav);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 1.2;
+ letter-spacing: .16em;
+ text-transform: uppercase}
+
+/* Link dropdown */
+.menuwrap .menu li a {position: relative;
+ display: block;
+ height: auto !important;
+ margin: 0;
+ padding: 12px 16px !important;
+ overflow: hidden;
+ color: #A8A8A8 !important;
+ background: #070707 !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ font-family: var(--font-nav);
+ font-size: 10px !important;
+ font-weight: 500;
+ line-height: 1.25;
+ letter-spacing: .12em;
+ text-transform: uppercase;
+ text-shadow: none;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ padding-left .22s ease,
+ letter-spacing .22s ease,
+ text-shadow .22s ease}
+
+/* Linea luminosa dentro il dropdown */
+.menuwrap .menu li a:after {content: '';
+ position: absolute;
+ left: 16px;
+ right: 16px;
+ bottom: 5px;
+ height: 1px;
+ opacity: 0;
+ background: linear-gradient(90deg,
+ rgba(246, 217, 130, .72),
+ transparent);
+ transform: scalex(.20);
+ transform-origin: left;
+ transition:
+ opacity .22s ease,
+ transform .28s ease}
+
+/* Hover dropdown */
+.menuwrap .menu li a:hover,
+.menuwrap .menu li:hover > a {padding-left: 24px !important;
+ color: #F1D48A !important;
+ background:
+ linear-gradient(90deg, rgba(246, 217, 130, .10), transparent 72%),
+ #0B0B0B !important;
+ border: 0 !important;
+ letter-spacing: .145em;
+ text-shadow:
+ 0 0 5px rgba(246, 217, 130, .36),
+ 0 0 14px rgba(196, 154, 69, .24)}
+
+.menuwrap .menu li a:hover:after,
+.menuwrap .menu li:hover > a:after {opacity: 1;
+ transform: scalex(1)}
+
+
+/*=========================================================
+ 2.6 — submenu laterali========================================================= */
+
+.menuwrap .left .submenu ul,
+.menuwrap .submenu ul {top: 0 !important;
+ left: 100% !important}
+
+.menuwrap .right .submenu ul {right: 100% !important;
+ left: auto !important}
+
+.submenu.alternative {position: relative}
+
+.submenu.alternative ul {top: 0 !important}
+
+/* FIX — IL DROPDOWN DEL NICK NON DEVE COPRIRE IL MENUWRAP */
+
+.menuwrap li:has(.nick) > ul,
+.menuwrap #m_up > ul,
+.menuwrap li:has(.nick).submenu > ul,
+.menuwrap #m_up.submenu > ul {top: 40px !important;
+ left: 0 !important;
+ right: auto !important;
+ transform: none !important}
+
+/* Evita anche che l'effetto shimmer del link username crei una barra laterale */
+.menuwrap a:has(.nick):before,
+.menuwrap a:has(.nick):after {display: none !important;
+ content: none !important}
+
+/*=========================================================
+ 2.7 — form / SEARCH NEL MENU========================================================= */
+
+.menuwrap form {height: 40px;
+ margin: 0;
+ padding: 0 8px;
+ line-height: 40px}
+
+.menuwrap label,
+.menuwrap form a {padding: 0;
+ font-size: 9px}
+
+.menuwrap input {height: 24px;
+ padding: 3px 6px;
+ color: #A8A8A8;
+ background: #0F0F0F;
+ border: 1px solid #222;
+ font-family: var(--font-nav);
+ font-size: 9px;
+ outline: none;
+ box-shadow: none}
+
+.menuwrap input:hover,
+.menuwrap input:focus {color: #D0D0D0;
+ background: #151515;
+ border-color: #333}
+
+.menuwrap input {color: #0A0A0A;
+ background: #8A8A8A;
+ border: 0;
+ font-weight: 700;
+ text-transform: uppercase}
+
+.menuwrap input[type="submit"]:hover {color: #080808;
+ background: var(--link-hover)}
+
+.menuwrap .search input {min-width: 130px}
+
+
+/*=========================================================
+ 2.8 — nav / BREADCRUMB COMPATTA========================================================= */
+
+.nav {width: var(--wrap);
+ max-width: var(--wrap);
+ margin: 10px auto 8px;
+ padding: 0;
+ text-align: left;
+ color: var(--text-faint);
+ font-family: var(--font-nav);
+ font-size: 8px;
+ font-weight: 600;
+ line-height: 1;
+ text-transform: uppercase;
+ letter-spacing: .14em}
+
+.nav li {display: inline-block;
+ margin: 0 3px 3px 0;
+ padding: 0;
+ vertical-align: middle}
+
+.nav a,
+.nav span,
+.current_forum {display: inline-block;
+ padding: 5px 7px;
+ color: #BDBDBD;
+ background: #0F0F0F;
+ border: 1px solid #181818;
+ font-family: var(--font-nav);
+ font-size: 8px;
+ font-weight: 600;
+ line-height: 1;
+ text-transform: uppercase;
+ letter-spacing: .14em}
+
+.nav a:hover {color: #F1D48A;
+ background: #151515;
+ border: 1px solid #242424 !important;
+ text-shadow:
+ 0 0 5px rgba(246, 217, 130, .25),
+ 0 0 11px rgba(196, 154, 69, .18)}
+
+.current_forum {color: #E6E6E6;
+ background: #1B1B1B}
+
+
+/*=========================================================
+ blocco 3 — homepage, categorie, board e colonne========================================================= */
+
+
+/*=========================================================
+ 3.0 — font extra per titoli forum
+ se non lo hai già fatto, aggiungi unifrakturmaguntia all'import del Blocco 1:
+ @import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=UnifrakturMaguntia&family=Roboto:wght@300; 400; 500; 700&family=jost:wght@400; 500; 600; 700&display=swap');========================================================= */:root {--font-forum-title: 'UnifrakturMaguntia', 'Pirata One', Georgia, serif;
+ --font-board-small: 'Jost', 'Roboto', Arial, sans-serif;
+
+ --board-table: #232224;
+ --board-head: #0B0B0B;
+ --board-row-off: #0E0E0E;
+ --board-row-on: #111111;
+ --board-row-off-hover: #151515;
+ --board-row-on-hover: #181614;
+
+ --board-text: #AAAAAA;
+ --board-muted: #777777;
+ --board-faint: #555555;
+ --board-title: #D8D8D8;
+
+ --board-gold: #F1D48A;
+ --board-gold-soft: #C49A45;
+ --board-author: #C2C2C2;
+ --board-topic: #C9B27A}
+
+
+/*=========================================================
+ 3.1 — skin_tbl, categorie, mback, mtitle========================================================= */
+
+.skin_tbl {width: 100%;
+ margin: 0 auto 18px auto;
+ padding: 0;
+ background: var(--board-table);
+ border: 0 !important;
+ box-shadow: none !important;
+ text-align: left}
+
+.board .skin_tbl {margin-bottom: 18px}
+
+.mback {width: 100%;
+ height: 42px;
+ max-height: 50px;
+ background: var(--board-head) !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+.mback_left,
+.mback_right {width: 5%}
+
+.mtitle {height: 42px;
+ max-height: 50px;
+ padding: 0 14px;
+ color: #BDBDBD;
+ background: transparent !important;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 42px;
+ letter-spacing: .18em;
+ text-align: left;
+ text-transform: uppercase;
+ text-shadow: none}
+
+.mdesc {display: inline-block;
+ margin-left: 8px;
+ color: #6E6E6E;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 500;
+ letter-spacing: .14em;
+ text-transform: uppercase}
+
+.mdesc:before {content: '— ';
+ color: #444444}
+
+
+/*=========================================================
+ 3.2 — righe board: on / OFF========================================================= */
+
+.board .list > *,
+.board .main_list > *,
+.board .big_list > * {background: var(--board-row-off)}
+
+.board .off {background: var(--board-row-off) !important;
+ color: var(--board-muted);
+ transition:
+ background .25s ease,
+ color .25s ease,
+ filter .25s ease}
+
+.board .on {background: var(--board-row-on) !important;
+ color: var(--board-text);
+ transition:
+ background .25s ease,
+ color .25s ease,
+ filter .25s ease}
+
+.board .off:hover {background: var(--board-row-off-hover) !important;
+ color: var(--board-text)}
+
+.board .on:hover {background:
+ linear-gradient(90deg, rgba(241, 212, 138, .045), transparent 45%),
+ var(--board-row-on-hover) !important;
+ color: var(--board-title)}
+
+
+/*=========================================================
+ 3.3 — colonne board principali========================================================= */
+
+.board .aa {width: 7%;
+ text-align: center}
+
+.board .bb {width: 64%;
+ text-align: left}
+
+.board .yy {display: none !important}
+
+.board .zz {width: 27%;
+ text-align: left}
+
+.board .s {display: none !important}
+
+
+/* versione quando la board è dentro centerdiv */
+#centerdiv .board .aa {width: 8%}
+
+#centerdiv .board .bb {width: 64%}
+
+#centerdiv .board .yy {display: none !important}
+
+#centerdiv .board .zz {width: 26%}
+
+
+/*=========================================================
+ 3.4 — icona placeholder .aa + hover interattivo========================================================= */
+
+.board .aa {position: relative;
+ min-height: 74px}
+
+.board .aa img {display: none !important}
+
+.board .aa:before {content: '';
+ display: inline-block;
+ width: 42px;
+ height: 42px;
+ margin: 16px auto;
+ background: url('https://i.imgur.com/SbImeLG.png') center center / contain no-repeat;
+ opacity: .55;
+ filter: grayscale(1) brightness(.85) contrast(1.05);
+ transform: scale(.94);
+ transition:
+ opacity .28s ease,
+ filter .28s ease,
+ transform .28s ease}
+
+.board .off:hover .aa:before {opacity: .78;
+ filter: grayscale(.75) brightness(1.05) contrast(1.08);
+ transform: scale(1) rotate(-3deg)}
+
+.board .on .aa:before {opacity: .78;
+ filter:
+ grayscale(.25)
+ brightness(1.1)
+ contrast(1.08)
+ drop-shadow(0 0 5px rgba(241, 212, 138, .14))}
+
+.board .on:hover .aa:before {opacity: 1;
+ filter:
+ grayscale(0)
+ brightness(1.22)
+ contrast(1.12)
+ drop-shadow(0 0 8px rgba(241, 212, 138, .28))
+ drop-shadow(0 0 15px rgba(196, 154, 69, .16));
+ transform: scale(1.06) rotate(3deg)}
+
+
+/*=========================================================
+ 3.5 — titolo forum, descrizione, sottosezioni========================================================= */
+
+.board .bb {padding-top: 14px;
+ padding-bottom: 14px}
+
+.web {display: block;
+ margin: 0 0 4px 0;
+ font-family: var(--font-forum-title);
+ font-size: 20px;
+ font-weight: normal;
+ line-height: 1.05;
+ letter-spacing: .03em;
+ text-transform: lowercase}
+
+.web a {color: var(--board-title);
+ border: 0 !important;
+ text-decoration: none;
+ transition:
+ color .25s ease,
+ text-shadow .25s ease,
+ filter .25s ease}
+
+.web a:hover {color: var(--board-gold);
+ border: 0 !important;
+ filter: brightness(1.08);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 14px rgba(196, 154, 69, .18)}
+
+.desc {margin-top: 4px;
+ color: #7D7D7D;
+ font-family: calibri, arial, sans-serif;
+ font-size: 8px;
+ font-weight: normal;
+ line-height: 1.35;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.desc a {color: #9C9C9C;
+ border: 0 !important}
+
+.desc a:hover {color: var(--board-gold);
+ border: 0 !important}
+
+
+/*=========================================================
+ 3.6 — moderatori e sottosezioni========================================================= */
+
+.mods,
+.subs {margin-top: 7px;
+ color: var(--board-faint);
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1.4;
+ letter-spacing: .08em;
+ text-transform: uppercase}
+
+.mods dt,
+.subs dt {display: inline-block;
+ margin: 0 5px 0 0;
+ color: #686868;
+ font-size: 0;
+ font-weight: 600;
+ text-transform: lowercase}
+
+.mods dt:before {content: 'custodito da';
+ font-size: 8px;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.subs dt:before {content: 'sentieri';
+ font-size: 8px;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.mods dt:after,
+.subs dt:after {content: ''}
+
+.mods dd,
+.subs dd {display: inline-block;
+ margin: 0 3px 3px 0}
+
+.mods dd:after,
+.subs dd:after {content: ''}
+
+.mods dd a {display: inline-block;
+ padding: 3px 6px;
+ color: #B8B8B8;
+ background: #181818;
+ border: 0 !important;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 1;
+ letter-spacing: .11em;
+ text-transform: uppercase}
+
+.mods dd a:hover {color: #090909;
+ background: var(--board-gold);
+ border: 0 !important;
+ text-shadow: none}
+
+.subs dd a {display: inline-block;
+ padding: 2px 4px;
+ color: #888888;
+ background: #111111;
+ border: 0 !important;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 600;
+ line-height: 1;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.subs dd a:hover {color: var(--board-gold);
+ background: #181818;
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .22),
+ 0 0 10px rgba(196, 154, 69, .16)}
+
+
+/*=========================================================
+ 3.7 — ultimo messaggio: .zz, where, when, who========================================================= */
+
+.board .zz {padding: 13px 14px 13px 0;
+ color: var(--board-muted);
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1.45;
+ letter-spacing: .09em;
+ text-transform: uppercase}
+
+.board .zz .where,
+.board .zz .when,
+.board .zz .who {display: block;
+ margin: 0 0 3px 0}
+
+.board .zz .where {color: #777777}
+
+.board .zz .where span {font-size: 0}
+
+.board .zz .where span:before {content: 'nel tomo';
+ color: #5F5F5F;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 600;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.board .zz .where a {color: var(--board-topic);
+ border: 0 !important;
+ font-weight: 700}
+
+.board .zz .where a:hover {color: var(--board-gold);
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .34),
+ 0 0 13px rgba(196, 154, 69, .20)}
+
+.board .zz .when {color: #686868;
+ font-size: 8px}
+
+.board .zz .who {color: #707070}
+
+.board .zz .who span {font-size: 0}
+
+.board .zz .who span:before {content: 'per mano di';
+ color: #5F5F5F;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 600;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.board .zz .who a {color: var(--board-author);
+ border: 0 !important;
+ font-weight: 700}
+
+.board .zz .who a:hover {color: var(--board-gold);
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18)}
+
+
+/*=========================================================
+ 3.8 — plus / MINUS E PICCOLI CONTROLLI========================================================= */
+
+.plus,
+.minus {display: inline-block;
+ width: 9px;
+ height: 9px;
+ background-color: #151515;
+ background-position: center;
+ background-repeat: no-repeat;
+ border: 0 !important;
+ opacity: .45;
+ transition:
+ opacity .25s ease,
+ filter .25s ease}
+
+.plus {background-image: url('http://img.forumfree.net/html/sys-img/plus_b.gif')}
+
+.minus {background-image: url('http://img.forumfree.net/html/sys-img/minus_b.gif')}
+
+.plus:hover,
+.minus:hover {opacity: .9;
+ filter: brightness(1.4)}
+
+
+/*=========================================================
+ 3.9 — struttura forum list / TOPIC LIST BASE
+ non è ancora il topic interno, serve solo per non sballare le liste========================================================= */
+
+.forum .aa {width: 5%}
+
+.forum .bb {width: 41%}
+
+.forum .xx,
+.forum .yy {width: 13%}
+
+.forum .zz {position: relative;
+ width: 18%}
+
+.forum .zz input {position: absolute;
+ right: 5%;
+ top: 20%}
+
+.forum .annuncio {background: #111111 !important}
+
+.forum .importante {background: #131313 !important}
+
+.forum .annuncio:hover,
+.forum .importante:hover {background: #181818 !important}
+
+
+/*=========================================================
+ 3.10 — online, members, group, stats, cp
+ base strutturale completa dalla guida========================================================= */
+
+.stats .aa {width: 6%}
+
+.stats .zz {width: 90%}
+
+.online .aa {width: 6%}
+
+.online .bb {width: 30%}
+
+.online .yy {width: 42%;
+ text-align: left}
+
+.online .zz {width: 14%;
+ text-align: center}
+
+.group .left {width: 16%;
+ font-weight: bold;
+ text-align: left}
+
+.group .right {width: 80%;
+ text-align: left}
+
+.group .aa {width: 10%}
+
+.group .bb {width: 22%}
+
+.group .cc {width: 14%;
+ text-align: center}
+
+.group .xx {width: 16%;
+ text-align: center}
+
+.group .yy {width: 8%;
+ text-align: center}
+
+.group .zz {width: 18%;
+ text-align: center}
+
+.members .aa {width: 6%}
+
+.members .bb {width: 24%}
+
+.members .cc {width: 14%;
+ text-align: center}
+
+.members .xx {width: 12%}
+
+.members .yy,
+.members .zz {width: 16%;
+ text-align: center}
+
+.online .thumbs a,
+.members .thumbs a,
+.group .thumbs a {margin: 0}
+
+.online .bb a,
+.members .bb a,
+.group .bb a {font-weight: bold}
+
+.online .bb div,
+.online .when,
+.members .bb div,
+.group .bb div {font-size: .8em}
+
+.online li .zz,
+.members li .zz,
+.group li .zz,
+.group li .ww {font-size: .9em}
+
+#msg .cp .aa {width: 5%}
+
+#msg .cp .bb {width: 34%}
+
+#msg .cp .xx {width: 23%;
+ text-align: right}
+
+#msg .cp .yy {width: 5%;
+ text-align: center}
+
+#msg .cp .zz {width: 16%}
+
+#user .forum .bb {width: 48%}
+
+#user .forum .yy {width: 14%}
+
+#user .forum .zz {width: 16%}
+
+#user .forum div.reserved,
+#user .forum div.reserved {width: 4%;
+ text-align: center}
+
+/*=========================================================
+ blocco 3 — hover consistente / SHIMMER BOARD========================================================= */
+
+
+/* RIGHE BOARD — SHIMMER COME MENUWRAP */
+
+.board .on,
+.board .off {position: relative;
+ overflow: hidden;
+ isolation: isolate}
+
+.board .on > *,
+.board .off > * {position: relative;
+ z-index: 2}
+
+.board .on:before,
+.board .off:before {content: '';
+ position: absolute;
+ z-index: 1;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent 0%,
+ rgba(241, 212, 138, .035) 30%,
+ rgba(241, 212, 138, .13) 50%,
+ rgba(241, 212, 138, .035) 70%,
+ transparent 100%);
+ transform: translatex(-80%);
+ transition:
+ opacity .28s ease,
+ transform .62s ease}
+
+.board .on:after,
+.board .off:after {content: '';
+ position: absolute;
+ z-index: 1;
+ left: 7%;
+ right: 2%;
+ bottom: 0;
+ height: 1px;
+ opacity: 0;
+ pointer-events: none;
+ background: linear-gradient(90deg,
+ transparent,
+ rgba(241, 212, 138, .42),
+ transparent);
+ transform: scalex(.35);
+ transition:
+ opacity .28s ease,
+ transform .38s ease}
+
+.board .off:hover {background:
+ linear-gradient(90deg, rgba(255, 255, 255, .018), transparent 45%),
+ var(--board-row-off-hover) !important}
+
+.board .on:hover {background:
+ linear-gradient(90deg, rgba(241, 212, 138, .055), transparent 48%),
+ var(--board-row-on-hover) !important}
+
+.board .on:hover:before,
+.board .off:hover:before {opacity: 1;
+ transform: translatex(80%)}
+
+.board .on:hover:after,
+.board .off:hover:after {opacity: 1;
+ transform: scalex(1)}
+
+
+/* ICONA .AA — HOVER PIÙ COERENTE */
+
+.board .aa:before {transition:
+ opacity .28s ease,
+ filter .28s ease,
+ transform .32s ease}
+
+.board .off:hover .aa:before {opacity: .82;
+ filter:
+ grayscale(.6)
+ brightness(1.08)
+ contrast(1.1)
+ drop-shadow(0 0 6px rgba(241, 212, 138, .10));
+ transform: scale(1.02) rotate(-3deg)}
+
+.board .on:hover .aa:before {opacity: 1;
+ filter:
+ grayscale(0)
+ brightness(1.25)
+ contrast(1.14)
+ drop-shadow(0 0 7px rgba(241, 212, 138, .30))
+ drop-shadow(0 0 16px rgba(196, 154, 69, .18));
+ transform: scale(1.08) rotate(3deg)}
+
+
+/* TITOLO FORUM — SHIMMER TESTUALE */
+
+.web a {position: relative;
+ display: inline-block;
+ border: 0 !important}
+
+.web a:after {content: '';
+ position: absolute;
+ left: 0;
+ right: 0;
+ bottom: -3px;
+ height: 1px;
+ opacity: 0;
+ background: linear-gradient(90deg,
+ rgba(241, 212, 138, .72),
+ transparent);
+ transform: scalex(.25);
+ transform-origin: left;
+ transition:
+ opacity .24s ease,
+ transform .32s ease}
+
+.web a:hover {color: var(--board-gold);
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .34),
+ 0 0 14px rgba(196, 154, 69, .22),
+ 0 0 24px rgba(143, 106, 42, .14)}
+
+.web a:hover:after {opacity: 1;
+ transform: scalex(1)}
+
+
+/* DESCRIZIONE — PICCOLO LIFT SU HOVER RIGA */
+
+.board .bb,
+.board .zz {transition:
+ color .25s ease,
+ transform .25s ease}
+
+.board .on:hover .bb,
+.board .off:hover .bb {transform: translatex(2px)}
+
+.board .on:hover .desc,
+.board .off:hover .desc {color: #929292}
+
+
+/* ULTIMO MESSAGGIO — LINK COERENTI */
+
+.board .zz .where a,
+.board .zz .who a {position: relative;
+ display: inline-block;
+ border: 0 !important;
+ transition:
+ color .22s ease,
+ text-shadow .22s ease,
+ transform .22s ease}
+
+.board .zz .where a:after,
+.board .zz .who a:after {content: '';
+ position: absolute;
+ left: 0;
+ right: 0;
+ bottom: -2px;
+ height: 1px;
+ opacity: 0;
+ background: linear-gradient(90deg,
+ rgba(241, 212, 138, .68),
+ transparent);
+ transform: scalex(.25);
+ transform-origin: left;
+ transition:
+ opacity .22s ease,
+ transform .28s ease}
+
+.board .zz .where a:hover,
+.board .zz .who a:hover {color: var(--board-gold) !important;
+ border: 0 !important;
+ transform: translatex(2px);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .34),
+ 0 0 13px rgba(196, 154, 69, .20)}
+
+.board .zz .where a:hover:after,
+.board .zz .who a:hover:after {opacity: 1;
+ transform: scalex(1)}
+
+
+/* MODS / SUBS — STESSO FEEL DEL DROPDOWN */
+
+.mods dd a,
+.subs dd a {position: relative;
+ overflow: hidden;
+ isolation: isolate;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ text-shadow .22s ease,
+ transform .22s ease}
+
+.mods dd a:before,
+.subs dd a:before {content: '';
+ position: absolute;
+ z-index: -1;
+ inset: 0;
+ opacity: 0;
+ background:
+ linear-gradient(120deg,
+ transparent,
+ rgba(241, 212, 138, .15),
+ transparent);
+ transform: translatex(-80%);
+ transition:
+ opacity .24s ease,
+ transform .48s ease}
+
+.mods dd a:hover,
+.subs dd a:hover {color: #F1D48A !important;
+ background: #101010 !important;
+ border: 0 !important;
+ transform: translatey(-1px);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18)}
+
+.mods dd a:hover:before,
+.subs dd a:hover:before {opacity: 1;
+ transform: translatex(80%)}
+.board .mainbg .title.top {display:none}
+
+/*=========================================================
+ blocco 4 — lista discussioni / FORUM INTERNO========================================================= */
+
+
+/*=========================================================
+ 4.0 — variabili forum interno========================================================= */:root {--forum-bg: #232224;
+ --forum-row: #0E0E0E;
+ --forum-row-2: #101010;
+ --forum-hover: #171717;
+ --forum-hover-on: #181614;
+
+ --forum-text: #AAAAAA;
+ --forum-muted: #777777;
+ --forum-faint: #555555;
+ --forum-title: #D8D8D8;
+
+ --forum-gold: #F1D48A;
+ --forum-gold-soft: #C49A45;
+
+ --forum-box: #090909;
+ --forum-box-2: #111111}
+
+
+/*=========================================================
+ 4.1 — nascondi header interni non desiderati========================================================= */
+
+.forum .mainbg .title.top,
+.forum .title.top {display: none !important}
+
+.forum .mback .mtitle,
+.forum .mback .mdesc {display: none !important}
+
+.forum .mback {height: 0 !important;
+ max-height: 0 !important;
+ min-height: 0 !important;
+ overflow: hidden !important;
+ padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important}
+
+.forum .title.bottom,
+.forum .title.bottom .left {display: none !important}
+
+.navsub.bottom .left {display:none}
+.navsub.bottom .right {display:none}
+
+/*=========================================================
+ 4.2 — struttura generale lista topic========================================================= */
+
+.forum .skin_tbl {background: var(--forum-bg);
+ border: 0 !important;
+ box-shadow: none !important}
+
+.forum .list > *,
+.forum .big_list > *,
+.forum .main_list > * {position: relative;
+ overflow: hidden;
+ isolation: isolate;
+ background: var(--forum-row) !important;
+ color: var(--forum-text);
+ transition:
+ background .25s ease,
+ color .25s ease,
+ filter .25s ease}
+
+.forum .list > *:nth-child(even),
+.forum .big_list > *:nth-child(even),
+.forum .main_list > *:nth-child(even) {background: var(--forum-row-2) !important}
+
+.forum .list > * > *,
+.forum .big_list > * > *,
+.forum .main_list > * > * {position: relative;
+ z-index: 2}
+
+.forum .list > *:before,
+.forum .big_list > *:before,
+.forum .main_list > *:before {content: '';
+ position: absolute;
+ z-index: 1;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent 0%,
+ rgba(241, 212, 138, .035) 30%,
+ rgba(241, 212, 138, .13) 50%,
+ rgba(241, 212, 138, .035) 70%,
+ transparent 100%);
+ transform: translatex(-80%);
+ transition:
+ opacity .28s ease,
+ transform .62s ease}
+
+.forum .list > *:after,
+.forum .big_list > *:after,
+.forum .main_list > *:after {content: '';
+ position: absolute;
+ z-index: 1;
+ left: 6%;
+ right: 2%;
+ bottom: 0;
+ height: 1px;
+ opacity: 0;
+ pointer-events: none;
+ background: linear-gradient(90deg,
+ transparent,
+ rgba(241, 212, 138, .40),
+ transparent);
+ transform: scalex(.35);
+ transition:
+ opacity .28s ease,
+ transform .38s ease}
+
+.forum .list > *:hover,
+.forum .big_list > *:hover,
+.forum .main_list > *:hover {background:
+ linear-gradient(90deg, rgba(241, 212, 138, .045), transparent 48%),
+ var(--forum-hover) !important}
+
+.forum .list > *:hover:before,
+.forum .big_list > *:hover:before,
+.forum .main_list > *:hover:before {opacity: 1;
+ transform: translatex(80%)}
+
+.forum .list > *:hover:after,
+.forum .big_list > *:hover:after,
+.forum .main_list > *:hover:after {opacity: 1;
+ transform: scalex(1)}
+
+
+/*=========================================================
+ 4.3 — colonne forum========================================================= */
+
+.forum .aa {width: 6%;
+ min-height: 72px;
+ text-align: center}
+
+.forum .bb {width: 42%;
+ padding-top: 13px;
+ padding-bottom: 13px;
+ text-align: left}
+
+.forum .xx {width: 17%;
+ text-align: center}
+
+.forum .yy {width: 14%;
+ text-align: center}
+
+.forum .zz {position: relative;
+ width: 19%;
+ text-align: left}
+
+.forum .zz input {position: absolute;
+ right: 5%;
+ top: 20%}
+
+
+/*=========================================================
+ 4.4 — icona .aa placeholder + hover========================================================= */
+
+.forum .aa img,
+.forum .aa .s {display: none !important}
+
+.forum .aa:before {content: '';
+ display: inline-block;
+ width: 38px;
+ height: 38px;
+ margin: 17px auto;
+ background: url('https://i.imgur.com/SbImeLG.png') center center / contain no-repeat;
+ opacity: .55;
+ filter: grayscale(1) brightness(.82) contrast(1.08);
+ transform: scale(.94);
+ transition:
+ opacity .28s ease,
+ filter .28s ease,
+ transform .32s ease}
+
+.forum .list > *:hover .aa:before,
+.forum .big_list > *:hover .aa:before,
+.forum .main_list > *:hover .aa:before {opacity: .95;
+ filter:
+ grayscale(.15)
+ brightness(1.18)
+ contrast(1.12)
+ drop-shadow(0 0 7px rgba(241, 212, 138, .24))
+ drop-shadow(0 0 15px rgba(196, 154, 69, .14));
+ transform: scale(1.06) rotate(3deg)}
+
+
+/*=========================================================
+ 4.5 — bb: titolo topic + desc========================================================= */
+
+.forum .web {display: block;
+ margin: 0 0 4px 0;
+ font-family: var(--font-forum-title);
+ font-size: 18px;
+ font-weight: normal;
+ line-height: 1.05;
+ letter-spacing: .035em;
+ text-transform: lowercase}
+
+.forum .web a {position: relative;
+ display: inline-block;
+ color: #D8D8D8;
+ border: 0 !important;
+ text-decoration: none;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 2px 2px 0 #161616,
+ 0 0 7px rgba(255, 255, 255, .06);
+ transition:
+ color .25s ease,
+ text-shadow .25s ease,
+ filter .25s ease,
+ transform .25s ease}
+
+.forum .web a:after {content: '';
+ position: absolute;
+ left: 0;
+ right: 0;
+ bottom: -3px;
+ height: 1px;
+ opacity: 0;
+ background: linear-gradient(90deg,
+ rgba(241, 212, 138, .72),
+ transparent);
+ transform: scalex(.25);
+ transform-origin: left;
+ transition:
+ opacity .24s ease,
+ transform .32s ease}
+
+.forum .web a:hover {color: var(--forum-gold);
+ border: 0 !important;
+ filter: brightness(1.08);
+ transform: translatex(2px);
+ text-shadow:
+ 1px 1px 0 #050505,
+ 2px 2px 0 #17110A,
+ 0 0 5px rgba(241, 212, 138, .36),
+ 0 0 14px rgba(196, 154, 69, .22),
+ 0 0 24px rgba(143, 106, 42, .14)}
+
+.forum .web a:hover:after {opacity: 1;
+ transform: scalex(1)}
+
+.forum .desc {margin-top: 4px;
+ color: #7D7D7D;
+ font-family: calibri, arial, sans-serif;
+ font-size: 8px;
+ font-weight: normal;
+ line-height: 1.35;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.forum .desc a {color: #9C9C9C;
+ border: 0 !important}
+
+.forum .desc a:hover {color: var(--forum-gold);
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .25),
+ 0 0 11px rgba(196, 154, 69, .16)}
+
+
+/*=========================================================
+ 4.6 — pagine topic interne .pages2========================================================= */
+
+.forum .pages2 {display: inline-block;
+ margin-left: 6px;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ letter-spacing: .08em;
+ text-transform: uppercase}
+
+.forum .pages2:before,
+.forum .pages2:after {content: ''}
+
+.forum .pages2 li {display: inline-block;
+ margin: 0 1px;
+ padding: 0}
+
+.forum .pages2 li:first-child a {background: transparent !important;
+ border: 0 !important}
+
+.forum .pages2 a:link,
+.forum .pages2 a:visited,
+.forum .pages2 .current {display: inline-block;
+ min-width: 16px;
+ height: 16px;
+ padding: 0 4px;
+ color: #888888 !important;
+ background: #111111;
+ border: 0 !important;
+ font-size: 8px;
+ line-height: 16px;
+ text-align: center;
+ text-shadow: none !important;
+ opacity: 1}
+
+.forum .pages2 a:hover {color: #070707 !important;
+ background: var(--forum-gold);
+ border: 0 !important}
+
+
+/*=========================================================
+ 4.7 — xx: autore topic========================================================= */
+
+.forum .xx {padding-top: 18px;
+ padding-bottom: 18px;
+ color: var(--forum-muted);
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1.3;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.forum .xx a {display: inline-block;
+ width: 150px;
+ max-width: 150px;
+ height: 20px;
+ padding: 0 8px;
+ overflow: hidden;
+ color: #BDBDBD;
+ background: #0A0A0A;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 20px;
+ letter-spacing: .12em;
+ text-align: center;
+ text-overflow: ellipsis;
+ text-transform: uppercase;
+ white-space: nowrap;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ text-shadow .22s ease,
+ box-shadow .22s ease}
+
+.forum .xx a:hover {color: var(--forum-gold);
+ background: #111111;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .20),
+ 0 0 12px rgba(241, 212, 138, .12);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18)}
+
+
+/*=========================================================
+ 4.8 — yy: risposte / VISITE========================================================= */
+
+.forum .yy {padding-top: 15px;
+ padding-bottom: 15px;
+ color: #8A8A8A;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 400;
+ line-height: 1.45;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.forum .yy .replies,
+.forum .yy .views {display: block;
+ margin: 0 0 4px 0}
+
+.forum .yy .replies span,
+.forum .yy .views span {font-size: 0}
+
+.forum .yy .replies span:before {content: 'echi';
+ color: #686868;
+ font-size: 8px;
+ font-weight: 500;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.forum .yy .views span:before {content: 'sguardi';
+ color: #686868;
+ font-size: 8px;
+ font-weight: 500;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.forum .yy em,
+.forum .yy strong {color: #BDBDBD;
+ font-style: normal;
+ font-weight: 700}
+
+
+/*=========================================================
+ 4.9 — zz: ultimo messaggio========================================================= */
+
+.forum .zz {padding: 11px 12px;
+ color: #8B8B8B;
+ background: #090909;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .028);
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 400;
+ line-height: 1.45;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.forum .zz .where,
+.forum .zz .when,
+.forum .zz .who {display: block;
+ margin: 0 0 3px 0}
+
+.forum .zz .where span,
+.forum .zz .who span {font-size: 0}
+
+.forum .zz .where span:before {content: 'nel tomo';
+ color: #5F5F5F;
+ font-size: 8px;
+ font-weight: 500;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.forum .zz .who span:before {content: 'per mano di';
+ color: #5F5F5F;
+ font-size: 8px;
+ font-weight: 500;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.forum .zz .where a,
+.forum .zz .who a {position: relative;
+ display: inline-block;
+ color: #BDBDBD;
+ border: 0 !important;
+ font-weight: 700;
+ transition:
+ color .22s ease,
+ text-shadow .22s ease,
+ transform .22s ease}
+
+.forum .zz .where a:after,
+.forum .zz .who a:after {content: '';
+ position: absolute;
+ left: 0;
+ right: 0;
+ bottom: -2px;
+ height: 1px;
+ opacity: 0;
+ background: linear-gradient(90deg,
+ rgba(241, 212, 138, .68),
+ transparent);
+ transform: scalex(.25);
+ transform-origin: left;
+ transition:
+ opacity .22s ease,
+ transform .28s ease}
+
+.forum .zz .where a:hover,
+.forum .zz .who a:hover {color: var(--forum-gold) !important;
+ border: 0 !important;
+ transform: translatex(2px);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .34),
+ 0 0 13px rgba(196, 154, 69, .20)}
+
+.forum .zz .where a:hover:after,
+.forum .zz .who a:hover:after {opacity: 1;
+ transform: scalex(1)}
+
+.forum .zz .when {color: #686868}
+
+
+/*=========================================================
+ 4.10 — stati speciali topic========================================================= */
+
+.forum .annuncio {background:
+ linear-gradient(90deg, rgba(241, 212, 138, .045), transparent 42%),
+ #11100E !important}
+
+.forum .importante {background:
+ linear-gradient(90deg, rgba(255, 255, 255, .035), transparent 42%),
+ #121212 !important}
+
+.forum .calda {background:
+ linear-gradient(90deg, rgba(196, 154, 69, .070), transparent 45%),
+ #15120E !important}
+
+.forum .chiusa {background: #0A0A0A !important;
+ opacity: .72}
+
+.forum .spostata {background: #0B0B0B !important}
+
+.forum .annuncio .bb:before,
+.forum .importante .bb:before,
+.forum .calda .bb:before,
+.forum .chiusa .bb:before,
+.forum .spostata .bb:before {display: inline-block;
+ margin: 0 0 5px 0;
+ padding: 3px 6px;
+ color: #090909;
+ background: #AAAAAA;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 1;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.forum .annuncio .bb:before {content: 'editto';
+ background: #D3BE82}
+
+.forum .importante .bb:before {content: 'sigillo';
+ background: #B8B8B8}
+
+.forum .calda .bb:before {content: 'fiamma';
+ background: #C49A45}
+
+.forum .chiusa .bb:before {content: 'chiusa';
+ color: #A8A8A8;
+ background: #181818}
+
+.forum .spostata .bb:before {content: 'traslata';
+ color: #A8A8A8;
+ background: #151515}
+
+.forum .chiusa .web a {color: #777777;
+ text-decoration: line-through;
+ text-shadow: none}
+
+.forum .spostata .web a {color: #8A8A8A;
+ font-style: italic;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 6px rgba(255, 255, 255, .035)}
+
+.forum .annuncio:hover,
+.forum .importante:hover,
+.forum .calda:hover,
+.forum .chiusa:hover,
+.forum .spostata:hover {opacity: 1;
+ background:
+ linear-gradient(90deg, rgba(241, 212, 138, .055), transparent 48%),
+ var(--forum-hover-on) !important}
+
+
+/*=========================================================
+ 4.11 — navsub, buttons, nuova discussione========================================================= */
+
+.forum .navsub {margin: 8px auto;
+ padding: 0;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.forum .navsub.top {margin-bottom: 8px}
+
+.forum .navsub.bottom {margin-top: 10px}
+
+.forum .navsub .left,
+.forum .navsub .right {display: inline-block;
+ vertical-align: middle}
+
+.forum .navsub .right {float: right}
+
+.forum .buttons {padding: 0;
+ text-align: right}
+
+.forum .buttons a {display: inline-block;
+ margin: 0 0 0 4px;
+ border: 0 !important}
+
+.forum .buttons span,
+.forum .navsub.top .right .buttons a span {position: relative;
+ display: inline-block;
+ height: 24px;
+ padding: 0 10px;
+ overflow: hidden;
+ color: #BDBDBD;
+ background: #0A0A0A;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 24px;
+ letter-spacing: .13em;
+ text-transform: uppercase;
+ text-shadow: none;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ box-shadow .22s ease,
+ text-shadow .22s ease}
+
+/* Sostituisce "Nuova Disc." */
+.forum .navsub.top .right .buttons a span {font-size: 0 !important}
+
+.forum .navsub.top .right .buttons a span:before {content: 'nuova pergamena';
+ font-size: 8px}
+
+.forum .buttons span:after,
+.forum .navsub.top .right .buttons a span:after {content: '';
+ position: absolute;
+ inset: 0;
+ opacity: 0;
+ background:
+ linear-gradient(120deg,
+ transparent,
+ rgba(241, 212, 138, .16),
+ transparent);
+ transform: translatex(-80%);
+ transition:
+ opacity .24s ease,
+ transform .48s ease}
+
+.forum .buttons a:hover span {color: var(--forum-gold);
+ background: #101010;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .18),
+ 0 0 12px rgba(241, 212, 138, .10);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18)}
+
+.forum .buttons a:hover span:after {opacity: 1;
+ transform: translatex(80%)}
+
+
+/*=========================================================
+ 4.12 — paginazione compatta========================================================= */
+
+.forum .pages {display: inline-block;
+ margin: 0;
+ padding: 0;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.forum .pages li {display: inline-block;
+ margin: 0 2px 2px 0;
+ padding: 0;
+ vertical-align: middle}
+
+.forum .pages .current:before,
+.forum .pages .current:after,
+.forum .pages .lastpost:before,
+.forum .pages .lastpost:after {content: ''}
+
+.forum .pages li a,
+.forum .pages .current {display: inline-block;
+ min-width: 20px;
+ height: 20px;
+ padding: 0 6px;
+ color: #8A8A8A;
+ background: #0A0A0A;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 20px;
+ text-align: center;
+ text-transform: uppercase}
+
+.forum .pages .current {color: #090909;
+ background: var(--forum-gold);
+ box-shadow: none}
+
+.forum .pages li a:hover {color: var(--forum-gold);
+ background: #111111;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .18),
+ 0 0 10px rgba(241, 212, 138, .10)}
+
+.forum .pages .jump a,
+.forum .pages .lastpost a,
+.forum .pages .first a,
+.forum .pages .last a {color: #777777;
+ background: #090909}
+
+
+/*=========================================================
+ 4.13 — focus / SELEZIONE MODERAZIONE========================================================= */
+
+.forum .focus,
+.forum .focus:nth-child(even) {color: #F1D48A !important;
+ background:
+ linear-gradient(90deg, rgba(241, 212, 138, .09), transparent 58%),
+ #17130C !important}
+
+.forum .focus * {color: #F1D48A !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18)}
+
+/*=========================================================
+ blocco 4 — fix button nuova discussione / NAVSUB========================================================= */
+
+
+/* NAVSUB FUORI DA .FORUM */
+
+.navsub {width: var(--wrap);
+ max-width: var(--wrap);
+ margin: 8px auto;
+ padding: 0;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.navsub.top {margin-bottom: 8px}
+
+.navsub.bottom {margin-top: 10px}
+
+.navsub .left,
+.navsub .right {display: inline-block;
+ vertical-align: middle}
+
+.navsub .right {float: right}
+
+
+/* BUTTONS GENERALI DELLA NAVSUB */
+
+.navsub .buttons,
+.navsub.top .right .buttons,
+.navsub.bottom .right .buttons {margin: 0;
+ padding: 0;
+ text-align: right}
+
+.navsub .buttons a,
+.navsub.top .right .buttons a,
+.navsub.bottom .right .buttons a {display: inline-block;
+ margin: 0 0 0 4px;
+ padding: 0;
+ border: 0 !important;
+ background: transparent !important;
+ text-decoration: none}
+
+
+/* SE FORUMFREE USA IMMAGINI NEL BOTTONE BASE, LE NASCONDIAMO */
+
+.navsub .buttons a img,
+.navsub.top .right .buttons a img,
+.navsub.bottom .right .buttons a img {display: none !important}
+
+
+/* BOX DEL BOTTONE */
+
+.navsub .buttons a span,
+.navsub.top .right .buttons a span,
+.navsub.bottom .right .buttons a span,
+.navsub .buttons a strong,
+.navsub.top .right .buttons a strong,
+.navsub.bottom .right .buttons a strong {position: relative;
+ display: inline-block !important;
+ height: 24px;
+ min-width: 120px;
+ padding: 0 11px;
+ overflow: hidden;
+ color: #BDBDBD !important;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: var(--font-board-small);
+ font-size: 8px !important;
+ font-weight: 700;
+ line-height: 24px;
+ letter-spacing: .13em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow: none !important;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ box-shadow .22s ease,
+ text-shadow .22s ease}
+
+
+/* SOSTITUISCE IL TESTO "NUOVA DISC." */
+
+.navsub.top .right .buttons a span,
+.navsub.bottom .right .buttons a span,
+.navsub .buttons a span {font-size: 0 !important}
+
+.navsub.top .right .buttons a span:before,
+.navsub.bottom .right .buttons a span:before,
+.navsub .buttons a span:before {content: 'nuova pergamena';
+ font-size: 8px !important}
+
+
+/* SHIMMER COERENTE */
+
+.navsub .buttons a span:after,
+.navsub.top .right .buttons a span:after,
+.navsub.bottom .right .buttons a span:after,
+.navsub .buttons a strong:after,
+.navsub.top .right .buttons a strong:after,
+.navsub.bottom .right .buttons a strong:after {content: '';
+ position: absolute;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent,
+ rgba(241, 212, 138, .16),
+ transparent);
+ transform: translatex(-80%);
+ transition:
+ opacity .24s ease,
+ transform .48s ease}
+
+.navsub .buttons a:hover span,
+.navsub.top .right .buttons a:hover span,
+.navsub.bottom .right .buttons a:hover span,
+.navsub .buttons a:hover strong,
+.navsub.top .right .buttons a:hover strong,
+.navsub.bottom .right .buttons a:hover strong {color: #F1D48A !important;
+ background: #101010 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .18),
+ 0 0 12px rgba(241, 212, 138, .10);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18) !important}
+
+.navsub .buttons a:hover span:after,
+.navsub.top .right .buttons a:hover span:after,
+.navsub.bottom .right .buttons a:hover span:after,
+.navsub .buttons a:hover strong:after,
+.navsub.top .right .buttons a:hover strong:after,
+.navsub.bottom .right .buttons a:hover strong:after {opacity: 1;
+ transform: translatex(80%)}
+
+/*=========================================================
+ blocco 5a — topic aperto: header, bottoni, post base========================================================= */
+
+
+/*=========================================================
+ 5a.0 — variabili topic========================================================= */:root {--topic-wrap: #232224;
+ --topic-bg: #0E0E0E;
+ --topic-bg-2: #101010;
+ --topic-head: #080808;
+ --topic-head-2: #111111;
+
+ --topic-text: #AAAAAA;
+ --topic-muted: #777777;
+ --topic-faint: #555555;
+
+ --topic-title: #D8D8D8;
+ --topic-gold: #F1D48A;
+ --topic-gold-soft: #C49A45;
+
+ --topic-user-accent: #C9B27A;
+ --topic-user-accent-dark: #17130C}
+
+
+/*=========================================================
+ 5a.1 — navsub topic / BOTTONI RISPOSTA E NUOVA DISCUSSIONE========================================================= */
+
+.topic .navsub {width: var(--wrap);
+ max-width: var(--wrap);
+ margin: 8px auto;
+ padding: 0;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.topic .navsub.top {margin-bottom: 8px}
+
+.topic .navsub.bottom {margin-top: 10px}
+
+.topic .navsub .left,
+.topic .navsub .right {display: inline-block;
+ vertical-align: middle}
+
+.topic .navsub .right {float: right}
+
+.topic .navsub .buttons,
+.topic .navsub.top .buttons,
+.topic .navsub.bottom .buttons {margin: 0;
+ padding: 0;
+ text-align: right}
+
+.topic .navsub .buttons a {display: inline-block;
+ margin: 0 0 0 4px;
+ padding: 0;
+ border: 0 !important;
+ background: transparent !important;
+ text-decoration: none}
+
+.topic .navsub .buttons a img {display: none !important}
+
+.topic .navsub .buttons a span,
+.topic .navsub .buttons a strong {position: relative;
+ display: inline-block !important;
+ height: 24px;
+ min-width: 120px;
+ padding: 0 11px;
+ overflow: hidden;
+ color: #BDBDBD !important;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: var(--font-board-small);
+ font-size: 0 !important;
+ font-weight: 700;
+ line-height: 24px;
+ letter-spacing: .13em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow: none !important;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ box-shadow .22s ease,
+ text-shadow .22s ease}
+
+/* Primo bottone: rispondi */
+.topic .navsub.top .buttons a:nth-of-type(1) span:before,
+.topic .navsub.bottom .buttons a:nth-of-type(1) span:before {content: 'rispondi';
+ font-size: 8px !important}
+
+/* Secondo bottone: nuova discussione */
+.topic .navsub.top .buttons a:nth-of-type(2) span:before,
+.topic .navsub.bottom .buttons a:nth-of-type(2) span:before {content: 'nuova pergamena';
+ font-size: 8px !important}
+
+/* Fallback se ForumFree usa strong invece di span */
+.topic .navsub.top .buttons a:nth-of-type(1) strong:before,
+.topic .navsub.bottom .buttons a:nth-of-type(1) strong:before {content: 'rispondi';
+ font-size: 8px !important}
+
+.topic .navsub.top .buttons a:nth-of-type(2) strong:before,
+.topic .navsub.bottom .buttons a:nth-of-type(2) strong:before {content: 'nuova pergamena';
+ font-size: 8px !important}
+
+/* Shimmer bottoni */
+.topic .navsub .buttons a span:after,
+.topic .navsub .buttons a strong:after {content: '';
+ position: absolute;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent,
+ rgba(241, 212, 138, .16),
+ transparent);
+ transform: translatex(-80%);
+ transition:
+ opacity .24s ease,
+ transform .48s ease}
+
+.topic .navsub .buttons a:hover span,
+.topic .navsub .buttons a:hover strong {color: var(--topic-gold) !important;
+ background: #101010 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .18),
+ 0 0 12px rgba(241, 212, 138, .10);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .30),
+ 0 0 12px rgba(196, 154, 69, .18) !important}
+
+.topic .navsub .buttons a:hover span:after,
+.topic .navsub .buttons a:hover strong:after {opacity: 1;
+ transform: translatex(80%)}
+
+
+/*=========================================================
+ 5a.2 — titolo topic / MTITLE========================================================= */
+
+.topic .skin_tbl {background: var(--topic-wrap);
+ border: 0 !important;
+ box-shadow: none !important}
+
+.topic .skin_tbl .mback {height: 46px;
+ max-height: 50px;
+ background: #0B0B0B !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+.topic .skin_tbl .mback .mtitle {height: 46px;
+ max-height: 50px;
+ padding: 0 20px;
+ color: var(--topic-gold);
+ background: transparent !important;
+ border: 0 !important;
+ font-family: var(--font-board-small);
+ font-size: 10px;
+ font-weight: 700;
+ line-height: 46px;
+ letter-spacing: .20em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .28),
+ 0 0 13px rgba(196, 154, 69, .18)}
+
+.topic .skin_tbl .mback .mdesc {display: none !important}
+
+.topic .skin_tbl .mainbg .title.top {display: none !important}
+
+
+/*=========================================================
+ 5a.3 — struttura base post========================================================= */
+
+.topic .post {position: relative;
+ width: 100%;
+ margin: 0 auto 16px auto !important;
+ padding: 0;
+ overflow: hidden;
+ isolation: isolate;
+ background: var(--topic-bg) !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ color: var(--topic-text)}
+
+.topic .post:nth-child(even) {background: var(--topic-bg-2) !important}
+
+/* Shimmer leggero sull'intero post */
+.topic .post:before {content: '';
+ position: absolute;
+ z-index: 1;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent 0%,
+ rgba(241, 212, 138, .025) 30%,
+ rgba(241, 212, 138, .09) 50%,
+ rgba(241, 212, 138, .025) 70%,
+ transparent 100%);
+ transform: translatex(-80%);
+ transition:
+ opacity .28s ease,
+ transform .70s ease}
+
+.topic .post:hover:before {opacity: 1;
+ transform: translatex(80%)}
+
+.topic .post > * {position: relative;
+ z-index: 2}
+
+
+/*=========================================================
+ 5a.4 — header del singolo post / TITLE2 TOP========================================================= */
+
+.topic .title2.top,
+.topic .post .title2.top {position: relative;
+ min-height: 42px;
+ margin: 0;
+ padding: 0;
+ overflow: hidden;
+ background: var(--topic-head) !important;
+ border: 0 !important;
+ box-shadow:
+ inset 0 -1px 0 rgba(255, 255, 255, .025);
+ color: var(--topic-muted);
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1;
+ letter-spacing: .11em;
+ text-transform: lowercase}
+
+/* linea shimmer in basso */
+.topic .title2.top:after,
+.topic .post .title2.top:after {content: '';
+ position: absolute;
+ left: 0;
+ right: 0;
+ bottom: 0;
+ height: 1px;
+ opacity: .42;
+ background: linear-gradient(90deg,
+ transparent,
+ rgba(241, 212, 138, .34),
+ transparent)}
+
+
+/*=========================================================
+ 5a.5 — nick nella barra del post========================================================= */
+
+.topic .title2.top .left {float: left;
+ width: auto;
+ min-height: 42px;
+ padding: 0;
+ text-align: left}
+
+.topic .title2.top .left .nick,
+.topic .title2.top .left .nick a {color: inherit}
+
+.topic .title2.top .left .nick {position: relative;
+ display: inline-block;
+ min-width: 190px;
+ height: 42px;
+ margin: 0 !important;
+ padding: 0 18px;
+ overflow: hidden;
+ color: var(--topic-user-accent);
+ background:
+ linear-gradient(180deg, #1E1E1E, #121212) !important;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: var(--font-title);
+ font-size: 25px;
+ font-weight: normal;
+ line-height: 42px;
+ letter-spacing: .05em;
+ text-transform: lowercase;
+ vertical-align: top;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 5px rgba(241, 212, 138, .20),
+ 0 0 14px rgba(196, 154, 69, .10);
+ transition:
+ color .25s ease,
+ background .25s ease,
+ text-shadow .25s ease}
+
+.topic .title2.top .left .nick:before {content: '';
+ position: absolute;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent,
+ rgba(241, 212, 138, .13),
+ transparent);
+ transform: translatex(-80%);
+ transition:
+ opacity .24s ease,
+ transform .52s ease}
+
+.topic .post:hover .title2.top .left .nick {color: var(--topic-gold);
+ background:
+ linear-gradient(180deg, #252525, #151515) !important;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 5px rgba(241, 212, 138, .34),
+ 0 0 14px rgba(196, 154, 69, .20)}
+
+.topic .post:hover .title2.top .left .nick:before {opacity: 1;
+ transform: translatex(80%)}
+
+
+/*=========================================================
+ 5a.6 — info / AZIONI POST A SINISTRA E LOWERCASE========================================================= */
+
+/* Parte destra/sinistra dell'header: la rendiamo compatta e coerente */
+.topic .title2.top .right,
+.topic .title2.top .center,
+.topic .title2.top .yy,
+.topic .title2.top .zz,
+.topic .post .top .right,
+.topic .post .top .center {min-height: 42px;
+ padding: 0 12px;
+ color: var(--topic-muted);
+ background: transparent !important;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 400;
+ line-height: 42px;
+ letter-spacing: .08em;
+ text-align: left;
+ text-transform: lowercase}
+
+/* Link azioni: cita, modifica, like/dislike, numero post */
+.topic .title2.top a,
+.topic .post .top a,
+.topic .title2.top .right a,
+.topic .post .top .right a {display: inline-block;
+ margin: 0 2px;
+ padding: 0 5px;
+ color: #8A8A8A;
+ background: #0D0D0D;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .025);
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 500;
+ line-height: 18px;
+ letter-spacing: .08em;
+ text-transform: lowercase;
+ text-shadow: none;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ box-shadow .22s ease,
+ text-shadow .22s ease}
+
+.topic .title2.top a:hover,
+.topic .post .top a:hover,
+.topic .title2.top .right a:hover,
+.topic .post .top .right a:hover {color: var(--topic-gold);
+ background: #111111;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .16),
+ 0 0 10px rgba(241, 212, 138, .08);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .28),
+ 0 0 11px rgba(196, 154, 69, .16)}
+
+/* Piccoli testi generici nell'header */
+.topic .title2.top span,
+.topic .post .top span,
+.topic .title2.top em,
+.topic .post .top em {color: #6F6F6F;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ font-style: normal;
+ font-weight: 400;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+
+/*=========================================================
+ 5a.7 — center del post: colonna profilo + colonna testo========================================================= */
+
+.topic .post .center {width: 100%;
+ margin: 0;
+ padding: 0;
+ background: transparent !important;
+ text-align: left}
+
+.topic .post .center .left {width: 235px;
+ min-height: 300px;
+ margin: 0;
+ padding: 18px 17px;
+ vertical-align: top;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ box-shadow:
+ inset -1px 0 0 rgba(255, 255, 255, .025);
+ text-align: center}
+
+.topic .post .center .right {width: auto;
+ min-height: 300px;
+ margin: 0;
+ padding: 20px 24px;
+ vertical-align: top;
+ background: transparent !important;
+ border: 0 !important;
+ text-align: left}
+
+/* Fallback se ForumFree usa direttamente .post .left / .post .right */
+.topic .post .left {background: #0A0A0A}
+
+.topic .post .right {background: transparent}
+
+
+/*=========================================================
+ 5a.8 — bottoni / MINI BOTTONI NEL TOPIC========================================================= */
+
+.topic .buttons,
+.topic .mini_buttons {font-family: var(--font-board-small);
+ font-size: 8px;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.topic .buttons a,
+.topic .mini_buttons a {border: 0 !important;
+ text-decoration: none}
+
+.topic .buttons img,
+.topic .mini_buttons img {display: none !important}
+
+.topic .buttons span,
+.topic .mini_buttons span {display: inline-block;
+ min-height: 20px;
+ padding: 0 8px;
+ color: #9A9A9A;
+ background: #0A0A0A;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .025);
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 20px;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.topic .buttons a:hover span,
+.topic .mini_buttons a:hover span {color: var(--topic-gold);
+ background: #111111;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .16),
+ 0 0 10px rgba(241, 212, 138, .08);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .26),
+ 0 0 10px rgba(196, 154, 69, .15)}
+
+
+/*=========================================================
+ 5a.9 — pagine topic compatte========================================================= */
+
+.topic .pages,
+.topic .pages2 {display: inline-block;
+ margin: 0;
+ padding: 0;
+ font-family: var(--font-board-small);
+ font-size: 8px;
+ line-height: 1;
+ letter-spacing: .1em;
+ text-transform: uppercase}
+
+.topic .pages li,
+.topic .pages2 li {display: inline-block;
+ margin: 0 2px 2px 0;
+ padding: 0;
+ vertical-align: middle}
+
+.topic .pages li a,
+.topic .pages2 li a,
+.topic .pages .current,
+.topic .pages2 .current {display: inline-block;
+ min-width: 20px;
+ height: 20px;
+ padding: 0 6px;
+ color: #8A8A8A;
+ background: #0A0A0A;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 20px;
+ text-align: center}
+
+.topic .pages .current,
+.topic .pages2 .current {color: #090909;
+ background: var(--topic-gold);
+ box-shadow: none}
+
+.topic .pages li a:hover,
+.topic .pages2 li a:hover {color: var(--topic-gold);
+ background: #111111;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .18),
+ 0 0 10px rgba(241, 212, 138, .10)}
+
+/*=========================================================
+ blocco 5b — fix sicuro profilo + contenuto post========================================================= */
+
+
+/*=========================================================
+ 5b.0 — fix nick nella title2.top========================================================= */
+
+/* Forza il nick nella barra del post: Pirata One, grande, lowercase */
+.topic .title2.top .left .nick,
+.topic .title2.top .left .nick a,
+.topic .title2.top .left a.nick,
+.topic .post .title2.top .left .nick,
+.topic .post .title2.top .left .nick a,
+.topic .post .title2.top .left a.nick {display: inline-block !important;
+ min-width: 190px;
+ height: 42px;
+ margin: 0 !important;
+ padding: 0 18px !important;
+ color: #C9B27A !important;
+ background:
+ linear-gradient(180deg, #1E1E1E, #121212) !important;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: var(--font-title) !important;
+ font-size: 28px !important;
+ font-weight: normal !important;
+ line-height: 42px !important;
+ letter-spacing: .05em;
+ text-transform: lowercase !important;
+ text-align: left;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 5px rgba(241, 212, 138, .20),
+ 0 0 14px rgba(196, 154, 69, .10)}
+
+.topic .post:hover .title2.top .left .nick,
+.topic .post:hover .title2.top .left .nick a,
+.topic .post:hover .title2.top .left a.nick {color: #F1D48A !important;
+ background:
+ linear-gradient(180deg, #252525, #151515) !important;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 5px rgba(241, 212, 138, .34),
+ 0 0 14px rgba(196, 154, 69, .20)}
+
+
+/*=========================================================
+ 5b.1 — non toccare title2.top .right========================================================= */
+
+/* Reset di sicurezza: la barra destra del post resta piccola e non prende Libre Franklin */
+.topic .title2.top .right,
+.topic .post .title2.top .right,
+.topic .title2.top .right *,
+.topic .post .title2.top .right * {font-family: 'Roboto', Arial, sans-serif !important;
+ font-size: 8px !important;
+ line-height: 18px;
+ letter-spacing: .08em;
+ text-transform: lowercase;
+ text-align: left}
+
+
+/*=========================================================
+ 5b.2 — profilo laterale / DETAILS========================================================= */
+
+.topic .post .center > .left .details,
+.topic .post .left .details,
+.topic .details {width: 100%;
+ margin: 0 auto;
+ padding: 0;
+ color: #8A8A8A;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ line-height: 1.35;
+ letter-spacing: .08em;
+ text-align: center;
+ text-transform: uppercase}
+
+/* Niente flex, niente riordino: lasciamo gruppo/avatar/rank dove ForumFree li mette */
+.topic .details .u_group,
+.topic .details .avatar,
+.topic .details .signature,
+.topic .details .u_posts,
+.topic .details .u_status {order: initial !important}
+
+
+/*=========================================================
+ 5b.3 — avatar scenografico ma stabile========================================================= */
+
+.topic .details .avatar {position: relative;
+ display: block;
+ width: 200px;
+ max-width: 200px;
+ height: auto;
+ max-height: 230px;
+ margin: 0 auto 12px auto;
+ padding: 5px;
+ overflow: hidden;
+ background: #070707;
+ border: 0 !important;
+ outline: 1px solid rgba(255, 255, 255, .08);
+ outline-offset: 3px;
+ box-shadow:
+ 0 18px 32px rgba(0, 0, 0, .70),
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ transition:
+ filter .30s ease,
+ transform .30s ease,
+ box-shadow .30s ease,
+ outline-color .30s ease}
+
+.topic .details .avatar:before {content: '';
+ position: absolute;
+ z-index: 2;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent 0%,
+ rgba(241, 212, 138, .04) 30%,
+ rgba(241, 212, 138, .18) 50%,
+ rgba(241, 212, 138, .04) 70%,
+ transparent 100%);
+ transform: translatex(-85%);
+ transition:
+ opacity .28s ease,
+ transform .62s ease}
+
+.topic .details .avatar img,
+.topic .details img.avatar {display: block !important;
+ width: 100% !important;
+ max-width: 200px !important;
+ height: auto !important;
+ max-height: 230px !important;
+ object-fit: cover;
+ object-position: top center;
+ filter:
+ grayscale(.08)
+ brightness(.92)
+ contrast(1.05);
+ transition:
+ filter .30s ease,
+ transform .30s ease}
+
+.topic .details .avatar:hover {outline-color: rgba(241, 212, 138, .22);
+ box-shadow:
+ 0 22px 42px rgba(0, 0, 0, .82),
+ 0 0 18px rgba(241, 212, 138, .13),
+ inset 0 0 0 1px rgba(241, 212, 138, .13);
+ transform: translatey(-2px)}
+
+.topic .details .avatar:hover:before {opacity: 1;
+ transform: translatex(85%)}
+
+.topic .details .avatar:hover img,
+.topic .details img.avatar:hover {filter:
+ grayscale(0)
+ brightness(1.05)
+ contrast(1.08)
+ drop-shadow(0 0 9px rgba(241, 212, 138, .16));
+ transform: scale(1.025)}
+
+
+/*=========================================================
+ 5b.4 — signature / U_TITLE / U_RANK========================================================= */
+
+.topic .details .signature {width: 200px;
+ margin: 0 auto 8px auto;
+ padding: 0;
+ color: #777777;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ line-height: 1.35;
+ letter-spacing: .08em;
+ text-align: center;
+ text-transform: uppercase}
+
+.topic .details .signature .u_title,
+.topic .details .u_title {display: block;
+ margin: 0 0 4px 0;
+ color: #BDBDBD;
+ font-family: var(--font-title) !important;
+ font-size: 18px;
+ font-weight: normal;
+ line-height: 1;
+ letter-spacing: .04em;
+ text-transform: lowercase;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 8px rgba(255, 255, 255, .06)}
+
+.topic .details .signature .u_rank,
+.topic .details .u_rank,
+.topic .details .u_title {display: none}
+
+
+/*=========================================================
+ 5b.5 — gruppo utente, lasciato dove sta========================================================= */
+
+.topic .details .u_group {width: 200px;
+ margin: 0 auto 7px auto;
+ padding: 0;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ letter-spacing: .08em;
+ text-align: center;
+ text-transform: uppercase}
+
+.topic .details .u_group dt {display: none !important}
+
+.topic .details .u_group dd {display: block;
+ width: 200px;
+ min-height: 22px;
+ margin: 0;
+ padding: 0 8px;
+ overflow: hidden;
+ color: #C9B27A;
+ background:
+ linear-gradient(180deg, #171717, #0D0D0D);
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .14),
+ 0 0 10px rgba(241, 212, 138, .06);
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 22px;
+ letter-spacing: .14em;
+ text-align: center;
+ text-overflow: ellipsis;
+ text-transform: uppercase;
+ white-space: nowrap}
+
+.topic .details .u_group dd a {color: inherit !important;
+ border: 0 !important}
+
+
+/*=========================================================
+ 5b.6 — messaggi / U_POSTS========================================================= */
+
+.topic .details .u_posts {display: block;
+ width: 200px;
+ margin: 0 auto 6px auto;
+ padding: 0;
+ color: #8A8A8A;
+ background: #0D0D0D;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .028);
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ line-height: 22px;
+ letter-spacing: .08em;
+ text-align: center;
+ text-transform: lowercase}
+
+.topic .details .u_posts dt,
+.topic .details .u_posts dd {display: inline-block;
+ margin: 0;
+ padding: 0}
+
+.topic .details .u_posts dt {font-size: 0}
+
+.topic .details .u_posts dt:before {content: 'cronache';
+ color: #626262;
+ font-size: 8px;
+ font-weight: 500;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+.topic .details .u_posts dt:after {content: ': ';
+ color: #626262;
+ font-size: 8px}
+
+.topic .details .u_posts dd {color: #BDBDBD;
+ font-weight: 700}
+
+
+/*=========================================================
+ 5b.7 — status========================================================= */
+
+.topic .details .u_status {display: block;
+ width: 200px;
+ margin: 0 auto;
+ padding: 0;
+ color: #8A8A8A;
+ background: #0D0D0D;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .028);
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ line-height: 22px;
+ letter-spacing: .08em;
+ text-align: center;
+ text-transform: lowercase}
+
+.topic .details .u_status dt {display: none !important}
+
+.topic .details .u_status dd {display: block;
+ margin: 0;
+ padding: 0 7px;
+ font-size: 0}
+
+.topic .details .u_status dd:before {content: 'dead';
+ color: #777777;
+ font-size: 8px;
+ font-weight: 700;
+ letter-spacing: .12em;
+ text-transform: lowercase}
+
+.topic .details .u_status .online:before,
+.topic .details .u_status .box_online:before,
+.topic .details .u_status dd.online:before,
+.topic .details .u_status dd:has(.box_online):before {content: 'alive';
+ color: #A6B889;
+ font-size: 8px;
+ font-weight: 700}
+
+.topic .details .u_status .anonimo:before,
+.topic .details .u_status .anonymous:before,
+.topic .details .u_status .hidden:before,
+.topic .details .u_status .invisible:before,
+.topic .details .u_status .box_anonimo:before,
+.topic .details .u_status .box_hidden:before,
+.topic .details .u_status dd.anonimo:before,
+.topic .details .u_status dd.hidden:before,
+.topic .details .u_status dd:has(.box_anonimo):before,
+.topic .details .u_status dd:has(.box_hidden):before {content: 'killed';
+ color: #9A7D7D;
+ font-size: 8px;
+ font-weight: 700}
+
+
+/*=========================================================
+ 5b.8 — contenuto post: solo la colonna testo vera========================================================= */
+
+/* Niente più .topic .center .right generico: quello sballava la title2.top */
+.topic .post .center > .right,
+.topic .post .center > .right .color {color: #B7B7B7;
+ background: transparent !important;
+ font-family: 'Libre Franklin', Arial, sans-serif;
+ font-size: 15px;
+ font-weight: 400;
+ line-height: 17px;
+ text-align: justify}
+
+/* Fallback più stretto: solo se .color è dentro .post */
+.topic .post .color {color: #B7B7B7;
+ background: transparent !important;
+ font-family: 'Libre Franklin', Arial, sans-serif;
+ font-size: 15px;
+ font-weight: 400;
+ line-height: 17px;
+ text-align: justify}
+
+.topic .post .center > .right p,
+.topic .post .color p {margin: 0 0 12px 0}
+
+.topic .post .center > .right b,
+.topic .post .color b,
+.topic .post .center > .right strong,
+.topic .post .color strong {color: #D0D0D0;
+ font-weight: 700}
+
+.topic .post .center > .right i,
+.topic .post .color i,
+.topic .post .center > .right em,
+.topic .post .color em {color: #C2C2C2}
+
+.topic .post .center > .right a,
+.topic .post .color a {color: #F1D48A;
+ border: 0 !important;
+ text-decoration: none;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .18);
+ transition:
+ color .22s ease,
+ text-shadow .22s ease}
+
+.topic .post .center > .right a:hover,
+.topic .post .color a:hover {color: #F6D982;
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .36),
+ 0 0 13px rgba(196, 154, 69, .20)}
+
+.topic .post .center > .right img,
+.topic .post .color img {max-width: 100%;
+ height: auto}
+
+/*=========================================================
+ 5b.10 — quote / CODE / SPOILER BASE, SENZA TOCCARE HEADER========================================================= */
+
+.topic .post blockquote,
+.topic .post .quote,
+.topic .post .quotebox,
+.topic .post .quote_main,
+.topic .post .citazione {margin: 12px 0;
+ padding: 12px 14px;
+ color: #A8A8A8;
+ background:
+ linear-gradient(90deg, rgba(241, 212, 138, .035), transparent 52%),
+ #090909;
+ border: 0 !important;
+ box-shadow:
+ inset 2px 0 0 rgba(241, 212, 138, .38),
+ inset 0 0 0 1px rgba(255, 255, 255, .028);
+ font-family: 'Libre Franklin', Arial, sans-serif;
+ font-size: 14px;
+ line-height: 17px;
+ text-align: justify}
+
+.topic .post code,
+.topic .post pre,
+.topic .post .code,
+.topic .post .codebox,
+.topic .post .codemain {display: block;
+ margin: 12px 0;
+ padding: 12px 14px;
+ overflow: auto;
+ color: #BDBDBD;
+ background: #070707;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: consolas, 'Courier New', monospace;
+ font-size: 11px;
+ line-height: 1.45;
+ text-align: left;
+ white-space: pre-wrap}
+
+.topic .post .spoiler,
+.topic .post .spoilerbox,
+.topic .post .spoiler_body {margin: 12px 0;
+ padding: 12px 14px;
+ color: #A8A8A8;
+ background: #090909;
+ border: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .030);
+ font-family: 'Libre Franklin', Arial, sans-serif;
+ font-size: 14px;
+ line-height: 17px;
+ text-align: justify}
+
+/*=========================================================
+ fix finale blocco 5 — nick + hover post========================================================= */
+
+
+/* IMPORTANTE:
+ assicurati che nel blocco 1 ci sia pirata one:
+ @import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=UnifrakturMaguntia&family=Libre+Franklin:wght@300; 400; 500; 600; 700&family=roboto:wght@300; 400; 500; 700&family=jost:wght@400; 500; 600; 700&display=swap');
+*/
+
+
+/*=========================================================
+ 1 — fix nick menuwrap + topic========================================================= */
+
+.menuwrap .nick,
+.menuwrap .nick *,
+.menuwrap a:has(.nick),
+.menuwrap a:has(.nick) *,
+.topic .title2.top .left .nick,
+.topic .title2.top .left .nick *,
+.topic .title2.top .left a.nick,
+.topic .title2.top .left a.nick *,
+.topic .post .title2.top .left .nick,
+.topic .post .title2.top .left .nick *,
+.topic .post .title2.top .left a.nick,
+.topic .post .title2.top .left a.nick * {font-family: 'Pirata One', Georgia, serif !important;
+ font-weight: normal !important;
+ text-transform: lowercase !important}
+
+
+/* NICK NEL MENUWRAP */
+
+.menuwrap .nick,
+.menuwrap .nick a {color: #E2E2E2 !important;
+ background: #151515 !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-size: 26px !important;
+ line-height: 40px !important;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 7px rgba(241, 212, 138, .12) !important}
+
+/* Toglie eventuali lineette/bordi creati da pseudo-elementi */
+.menuwrap .nick:before,
+.menuwrap .nick:after,
+.menuwrap .nick a:before,
+.menuwrap .nick a:after {display: none !important;
+ content: none !important}
+
+
+/* NICK NEL TOPIC */
+
+.topic .title2.top .left .nick,
+.topic .title2.top .left a.nick,
+.topic .post .title2.top .left .nick,
+.topic .post .title2.top .left a.nick {display: inline-flex !important;
+ align-items: center !important;
+ justify-content: center !important;
+ min-width: 190px;
+ height: 42px !important;
+ margin: 0 !important;
+ padding: 0 18px !important;
+ overflow: hidden;
+ color: #C9B27A !important;
+ background: #151515 !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Pirata One', Georgia, serif !important;
+ font-size: 31px !important;
+ font-weight: normal !important;
+ line-height: 42px !important;
+ letter-spacing: .05em;
+ text-align: center !important;
+ text-transform: lowercase !important;
+ vertical-align: top;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 8px rgba(241, 212, 138, .16) !important}
+
+.topic .title2.top .left .nick a,
+.topic .post .title2.top .left .nick a {display: inline-flex !important;
+ align-items: center !important;
+ justify-content: center !important;
+ width: 100%;
+ height: 100%;
+ margin: 0 !important;
+ padding: 0 !important;
+ color: inherit !important;
+ background: transparent !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Pirata One', Georgia, serif !important;
+ font-size: 31px !important;
+ font-weight: normal !important;
+ line-height: 42px !important;
+ text-align: center !important;
+ text-transform: lowercase !important}
+
+/* Toglie bordi laterali / shimmer sul nick topic */
+.topic .title2.top .left .nick:before,
+.topic .title2.top .left .nick:after,
+.topic .title2.top .left .nick a:before,
+.topic .title2.top .left .nick a:after,
+.topic .title2.top .left a.nick:before,
+.topic .title2.top .left a.nick:after {display: none !important;
+ content: none !important}
+
+/* Hover nick molto sobrio */
+.topic .post:hover .title2.top .left .nick,
+.topic .post:hover .title2.top .left .nick a,
+.topic .post:hover .title2.top .left a.nick,
+.menuwrap .nick:hover,
+.menuwrap .nick:hover a {color: #F1D48A !important;
+ background: #171717 !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 8px rgba(241, 212, 138, .22) !important}
+
+
+/*=========================================================
+ 2 — toglie shimmer fastidioso sul post========================================================= */
+
+/* Spegne lo shimmer dell'intero post */
+.topic .post:before,
+.topic .post:hover:before {display: none !important;
+ content: none !important;
+ opacity: 0 !important;
+ transform: none !important}
+
+/* Spegne eventuale shimmer della title2 */
+.topic .title2.top:after,
+.topic .post .title2.top:after {display: none !important;
+ content: none !important}
+
+/* Spegne shimmer/ombre sui link dentro il corpo del messaggio */
+.topic .post .center .right a,
+.topic .post .center .right a:hover,
+.topic .post .color a,
+.topic .post .color a:hover {text-shadow: none !important;
+ filter: none !important}
+
+/* Hover link nel testo: solo cambio colore, niente bagliore */
+.topic .post .center .right a:hover,
+.topic .post .color a:hover {color: #F1D48A !important;
+ background: transparent !important;
+ border: 0 !important}
+
+
+/*=========================================================
+ 3 — line-height testo post piÙ comodo========================================================= */
+
+.topic .post .center .right,
+.topic .post .center .right .color,
+.topic .post .color {line-height: 20px !important}
+
+.topic .title.bottom {display:none}
+
+/*=========================================================
+ blocco 5 — risposta rapida / FAST SEND========================================================= */
+
+.topic .fast.send,
+.fast.send {width: var(--wrap);
+ max-width: var(--wrap);
+ margin: 18px auto 0 auto;
+ padding: 0;
+ background: #232224 !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ color: #AAAAAA;
+ font-family: 'Roboto', Arial, sans-serif;
+ text-align: left}
+
+/* intestazione risposta rapida */
+.topic .fast.send .mback,
+.fast.send .mback,
+.topic .fast.send .title,
+.fast.send .title {height: 38px;
+ max-height: 42px;
+ margin: 0;
+ padding: 0;
+ background: #0B0B0B !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+.topic .fast.send .mtitle,
+.fast.send .mtitle,
+.topic .fast.send .title *,
+.fast.send .title * {color: #F1D48A !important;
+ font-family: 'Jost', Arial, sans-serif !important;
+ font-size: 8px !important;
+ font-weight: 700 !important;
+ line-height: 38px !important;
+ letter-spacing: .18em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .24),
+ 0 0 12px rgba(196, 154, 69, .16)}
+
+/* corpo risposta rapida */
+.topic .fast.send .mainbg,
+.fast.send .mainbg,
+.topic .fast.send .body,
+.fast.send .body {padding: 14px;
+ background: #0E0E0E !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+/* textarea */
+.topic .fast.send textarea,
+.fast.send textarea,
+.topic textarea {display: block;
+ width: 100% !important;
+ min-height: 170px;
+ margin: 0;
+ padding: 16px;
+ resize: vertical;
+ color: #B7B7B7;
+ background: #080808 !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: 'Libre Franklin', Arial, sans-serif;
+ font-size: 14px;
+ font-weight: 400;
+ line-height: 20px;
+ text-align: justify}
+
+.topic .fast.send textarea:focus,
+.fast.send textarea:focus {color: #C8C8C8;
+ background: #0A0A0A !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(241, 212, 138, .16),
+ 0 0 14px rgba(241, 212, 138, .06)}
+
+/* toolbar / opzioni */
+.topic .fast.send .buttons,
+.fast.send .buttons,
+.topic .fast.send .options,
+.fast.send .options,
+.topic .fast.send .bbcode,
+.fast.send .bbcode {margin: 10px 0 0 0;
+ padding: 0;
+ color: #777777;
+ font-family: 'Jost', Arial, sans-serif;
+ font-size: 8px;
+ letter-spacing: .12em;
+ text-transform: uppercase}
+
+.topic .fast.send label,
+.fast.send label {color: #777777;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+/* input/select piccoli */
+.topic .fast.send input {height: 24px;
+ margin: 0 4px 4px 0;
+ padding: 0 8px;
+ color: #AAAAAA;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow:
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 8px;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+/* bottoni invio / anteprima */
+.topic .fast.send input {display: inline-block;
+ height: 24px;
+ min-width: 110px;
+ margin: 10px 4px 0 0;
+ padding: 0 11px;
+ color: #BDBDBD !important;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Jost', Arial, sans-serif;
+ font-size: 8px !important;
+ font-weight: 700;
+ line-height: 24px;
+ letter-spacing: .13em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow: none !important;
+ cursor: pointer;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ text-shadow .22s ease}
+
+.topic .fast.send input[type="submit"]:hover,
+.topic .fast.send input[type="button"]:hover,
+.topic .fast.send button:hover,
+.fast.send input[type="submit"]:hover,
+.fast.send input[type="button"]:hover,
+.fast.send button:hover {color: #F1D48A !important;
+ background: #111111 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .25),
+ 0 0 10px rgba(196, 154, 69, .14) !important}
+
+/* eventuali link dentro la risposta rapida */
+.topic .fast.send a,
+.fast.send a {color: #C9B27A;
+ border: 0 !important;
+ text-decoration: none;
+ text-shadow: none !important}
+
+.topic .fast.send a:hover,
+.fast.send a:hover {color: #F1D48A;
+ border: 0 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .22)}
+
+/* toglie immagini/bordi base dei bottoni se ForumFree li mette */
+.topic .fast.send .buttons img,
+.fast.send .buttons img {display: none !important}
+
+/*=========================================================
+ fix risposta rapida — left / RIGHT BUTTONS========================================================= */
+
+
+/* CONTENITORI LEFT / RIGHT */
+
+.topic .fast.send .left,
+.fast.send .left {display: inline-block;
+ width: 58%;
+ margin: 10px 0 0 0;
+ padding: 0;
+ text-align: left;
+ vertical-align: middle}
+
+.topic .fast.send .right,
+.fast.send .right {display: inline-block;
+ width: 40%;
+ margin: 10px 0 0 0;
+ padding: 0;
+ text-align: right;
+ vertical-align: middle}
+
+
+/* RESET BOTTONI / LINK INTERNI */
+
+.topic .fast.send .left a,
+.topic .fast.send .right a,
+.fast.send .left a,
+.fast.send .right a {display: inline-block;
+ margin: 0 3px 4px 0;
+ padding: 0;
+ color: inherit;
+ background: transparent !important;
+ border: 0 !important;
+ text-decoration: none}
+
+.topic .fast.send .left img,
+.topic .fast.send .right img,
+.fast.send .left img,
+.fast.send .right img {display: none !important}
+
+
+/* BOTTONI GENERICI LEFT */
+
+.topic .fast.send .left a span,
+.topic .fast.send .left a strong,
+.topic .fast.send .left input,
+.topic .fast.send .left button,
+.fast.send .left a span,
+.fast.send .left a strong,
+.fast.send .left input,
+.fast.send .left button {display: inline-block !important;
+ height: 22px;
+ min-width: 28px;
+ margin: 0 3px 4px 0;
+ padding: 0 8px;
+ color: #8F8F8F !important;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Jost', Arial, sans-serif !important;
+ font-size: 8px !important;
+ font-weight: 700;
+ line-height: 22px;
+ letter-spacing: .11em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow: none !important;
+ cursor: pointer;
+ transition:
+ color .20s ease,
+ background .20s ease}
+
+
+/* BOTTONI PRINCIPALI RIGHT */
+
+.topic .fast.send .right a span,
+.topic .fast.send .right a strong,
+.topic .fast.send .right input,
+.topic .fast.send .right button,
+.fast.send .right a span,
+.fast.send .right a strong,
+.fast.send .right input,
+.fast.send .right button {display: inline-block !important;
+ height: 24px;
+ min-width: 110px;
+ margin: 0 0 4px 4px;
+ padding: 0 11px;
+ color: #BDBDBD !important;
+ background: #0A0A0A !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Jost', Arial, sans-serif !important;
+ font-size: 8px !important;
+ font-weight: 700;
+ line-height: 24px;
+ letter-spacing: .13em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow: none !important;
+ cursor: pointer;
+ transition:
+ color .22s ease,
+ background .22s ease,
+ text-shadow .22s ease}
+
+
+/* HOVER LEFT — strumenti piccoli */
+
+.topic .fast.send .left a:hover span,
+.topic .fast.send .left a:hover strong,
+.topic .fast.send .left input:hover,
+.topic .fast.send .left button:hover,
+.fast.send .left a:hover span,
+.fast.send .left a:hover strong,
+.fast.send .left input:hover,
+.fast.send .left button:hover {color: #F1D48A !important;
+ background: #111111 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .20)}
+
+
+/* HOVER RIGHT — bottoni invio/anteprima più evidenti */
+
+.topic .fast.send .right a:hover span,
+.topic .fast.send .right a:hover strong,
+.topic .fast.send .right input:hover,
+.topic .fast.send .right button:hover,
+.fast.send .right a:hover span,
+.fast.send .right a:hover strong,
+.fast.send .right input:hover,
+.fast.send .right button:hover {color: #F1D48A !important;
+ background: #111111 !important;
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .28),
+ 0 0 10px rgba(196, 154, 69, .16) !important}
+
+
+/* SUBMIT: leggermente più importante del resto */
+
+.topic .fast.send .right input[type="submit"],
+.topic .fast.send .right button[type="submit"],
+.fast.send .right input[type="submit"],
+.fast.send .right button[type="submit"] {color: #0A0A0A !important;
+ background: #C9B27A !important;
+ font-weight: 700;
+ text-shadow: none !important}
+
+.topic .fast.send .right input[type="submit"]:hover,
+.topic .fast.send .right button[type="submit"]:hover,
+.fast.send .right input[type="submit"]:hover,
+.fast.send .right button[type="submit"]:hover {color: #070707 !important;
+ background: #F1D48A !important;
+ text-shadow: none !important}
+
+
+/* SE FORUMFREE METTE TABELLE DENTRO LEFT/RIGHT */
+
+.topic .fast.send .left table,
+.topic .fast.send .right table,
+.fast.send .left table,
+.fast.send .right table {width: auto !important;
+ margin: 0 !important;
+ padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important}
+
+.topic .fast.send .left td,
+.topic .fast.send .right td,
+.fast.send .left td,
+.fast.send .right td {padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important}
+
+ {display:none}
+
+/*=========================================================
+ blocco 6a — profilo utente / PROFILE
+ ispirato alla struttura compatta che hai mandato========================================================= */
+
+
+/*=========================================================
+ 6a.0 — contenitore generale profilo========================================================= */
+
+#profile .profile .skin_tbl {width: var(--wrap);
+ max-width: var(--wrap);
+ margin: 0 auto 18px auto;
+ padding: 0;
+ background: #232224 !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ overflow: hidden}
+
+#profile .profile .mainbg {background: #232224 !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+
+/*=========================================================
+ 6a.1 — tabs profilo========================================================= */
+
+#profile .profile .tabs {width: var(--wrap);
+ max-width: var(--wrap);
+ height: 42px;
+ margin: 0 auto 0 auto;
+ padding: 0;
+ overflow: hidden;
+ background: #060606 !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ text-align: center;
+ font-family: 'Jost', Arial, sans-serif}
+
+#profile .profile .tabs li,
+#profile .profile .tabs .reserved,
+#profile .profile .tabs #t1,
+#profile .profile .tabs #t2,
+#profile .profile .tabs #t3,
+#profile .profile .tabs #t4,
+#profile .profile .tabs #t5 {display: inline-block;
+ width: 150px;
+ height: 42px;
+ margin: 0;
+ padding: 0;
+ vertical-align: top;
+ background: transparent !important;
+ border: 0 !important}
+
+#profile .profile .tabs a,
+#profile .profile .tabs span {display: block;
+ width: 100%;
+ height: 42px;
+ padding: 0;
+ color: #777777;
+ background: #080808 !important;
+ border: 0 !important;
+ box-shadow: inset 1px 0 0 rgba(255, 255, 255, .018);
+ font-family: 'Jost', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 700 !important;
+ line-height: 42px;
+ letter-spacing: .18em;
+ text-align: center;
+ text-transform: uppercase;
+ text-shadow: none !important}
+
+#profile .profile .tabs a:hover {color: #F1D48A !important;
+ background: #101010 !important;
+ border: 0 !important}
+
+#profile .profile .tabs .current a,
+#profile .profile .tabs .current span,
+#profile .profile .tabs #t1.current a,
+#profile .profile .tabs #t2.current a,
+#profile .profile .tabs #t3.current a,
+#profile .profile .tabs #t4.current a,
+#profile .profile .tabs #t5.current a {color: #F1D48A !important;
+ background: #15130E !important;
+ box-shadow:
+ inset 0 -2px 0 rgba(241, 212, 138, .55),
+ inset 1px 0 0 rgba(255, 255, 255, .025);
+ text-shadow:
+ 0 0 5px rgba(241, 212, 138, .24),
+ 0 0 10px rgba(196, 154, 69, .14) !important}
+
+
+/*=========================================================
+ 6a.2 — header profilo: left come banner orizzontale========================================================= */
+
+#profile .profile .left {display: block !important;
+ position: relative;
+ width: 100% !important;
+ height: 166px !important;
+ min-height: 166px;
+ padding: 0 0 180px 290px;
+ overflow: hidden;
+ background:
+ linear-gradient(90deg, #090909 0%, #111111 42%, #0B0B0B 100%) !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ text-align: left}
+
+#profile .profile .left h2 {margin: 0;
+ padding: 0;
+ background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+
+/*=========================================================
+ 6a.3 — avatar profilo nell'HEADER========================================================= */
+
+#profile .profile .avatar {position: relative;
+ display: block;
+ float: left;
+ width: 108px;
+ height: 108px;
+ margin: 8px 28px 0 8px;
+ padding: 5px;
+ overflow: hidden;
+ background: #050505;
+ border: 0 !important;
+ outline: 1px solid rgba(255, 255, 255, .08);
+ outline-offset: 4px;
+ box-shadow:
+ 0 18px 32px rgba(0, 0, 0, .78),
+ inset 0 0 0 1px rgba(255, 255, 255, .035);
+ transition:
+ transform .45s ease,
+ outline-color .35s ease,
+ box-shadow .35s ease}
+
+#profile .profile .avatar:before {content: '';
+ position: absolute;
+ z-index: 2;
+ inset: 0;
+ opacity: 0;
+ pointer-events: none;
+ background:
+ linear-gradient(120deg,
+ transparent 0%,
+ rgba(241, 212, 138, .04) 30%,
+ rgba(241, 212, 138, .18) 50%,
+ rgba(241, 212, 138, .04) 70%,
+ transparent 100%);
+ transform: translatex(-85%);
+ transition:
+ opacity .28s ease,
+ transform .62s ease}
+
+#profile .profile .avatar img {display: block !important;
+ width: 100% !important;
+ height: 100% !important;
+ max-width: 108px !important;
+ max-height: 108px !important;
+ object-fit: cover;
+ object-position: top center;
+ filter:
+ grayscale(.18)
+ brightness(.92)
+ contrast(1.08);
+ transition:
+ filter .35s ease,
+ transform .35s ease}
+
+#profile .profile .avatar:hover {outline-color: rgba(241, 212, 138, .24);
+ box-shadow:
+ 0 22px 38px rgba(0, 0, 0, .86),
+ 0 0 18px rgba(241, 212, 138, .10),
+ inset 0 0 0 1px rgba(241, 212, 138, .12);
+ transform: translatey(-2px)}
+
+#profile .profile .avatar:hover:before {opacity: 1;
+ transform: translatex(85%)}
+
+#profile .profile .avatar:hover img {filter:
+ grayscale(0)
+ brightness(1.05)
+ contrast(1.08);
+ transform: scale(1.04)}
+
+
+/*=========================================================
+ 6a.4 — nick profilo========================================================= */
+
+#profile .profile .left .nick,
+#profile .profile .left .nick a {display: block;
+ width: auto;
+ max-width: 760px;
+ height: 52px;
+ margin: 24px 0 0 0 !important;
+ padding: 0;
+ overflow: hidden;
+ color: #C9B27A !important;
+ background: transparent !important;
+ border: 0 !important;
+ outline: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Pirata One', Georgia, serif !important;
+ font-size: 46px !important;
+ font-weight: normal !important;
+ line-height: 52px !important;
+ letter-spacing: .05em;
+ text-align: left !important;
+ text-transform: lowercase !important;
+ text-shadow:
+ 1px 1px 0 #050505,
+ 0 0 8px rgba(241, 212, 138, .18) !important}
+
+#profile .profile .left .nick:after {content: 'are you watching?';
+ display: block;
+ margin-top: 2px;
+ color: #777777;
+ font-family: 'Jost', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 10px;
+ letter-spacing: .22em;
+ text-transform: uppercase;
+ text-shadow: none}
+
+#profile .profile .left .nick:hover,
+#profile .profile .left .nick a:hover {color: #F1D48A !important}
+
+
+/*=========================================================
+ 6a.5 — mini buttons / STATUS / ELEMENTI NASCOSTI========================================================= */
+
+#profile .profile .mini_buttons {display: none !important}
+
+#profile .profile-title,
+#profile .profile-location,
+#profile .profile-www,
+#profile .profile-friends,
+#profile .profile-lang,
+#profile .profile-location,
+#profile .u_status {display: none !important}
+
+
+/*=========================================================
+ 6a.6 — right / CONTENUTO INFO========================================================= */
+
+
+
+#profile .profile .right a {color: #C9B27A;
+ border: 0 !important;
+ font-weight: bold;
+ text-decoration: none}
+
+#profile .profile .right a:hover {color: #F1D48A;
+ border: 0 !important}
+
+
+/*=========================================================
+ 6a.7 — main list / DL INFO PROFILO — VERSIONE STABILE========================================================= */
+
+/* Prende SOLO la lista info dentro la colonna destra del profilo */
+#profile .profile .right .main_list,
+#profile .profile .right .list {display: block !important;
+ width: 100%;
+ margin: 0;
+ padding: 0;
+ background: transparent !important;
+ border: 0 !important;
+ list-style: none}
+
+/* Ogni informazione è una riga intera */
+#profile .profile .right .main_list dl,
+#profile .profile .right .list dl,
+#profile .profile .right dl {display: flex !important;
+ width: 100%;
+ min-height: 38px;
+ margin: 0 0 6px 0 !important;
+ padding: 0;
+ overflow: hidden;
+ color: #A8A8A8;
+ background: #1B1A1C !important;
+ border: 0 !important;
+ box-shadow: none !important;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 9px;
+ line-height: 1.3;
+ letter-spacing: 1px;
+ text-transform: lowercase}
+
+#profile .profile .right .main_list dl:nth-child(even),
+#profile .profile .right .list dl:nth-child(even),
+#profile .profile .right dl:nth-child(even) {background: #181719 !important}
+
+#profile .profile .right .main_list dl:hover,
+#profile .profile .right .list dl:hover,
+#profile .profile .right dl:hover {background: #202020 !important}
+
+/* Label a sinistra */
+#profile .profile .right .main_list dt,
+#profile .profile .right .list dt,
+#profile .profile .right dt {flex: 0 0 190px;
+ display: flex !important;
+ align-items: center;
+ justify-content: flex-start;
+ min-height: 38px;
+ margin: 0;
+ padding: 0 15px;
+ color: #6F6F6F;
+ background: #111111;
+ font-family: 'Jost', Arial, sans-serif;
+ font-size: 8px;
+ font-weight: 700;
+ line-height: 1.2;
+ letter-spacing: .16em;
+ text-transform: uppercase}
+
+/* Valore a destra */
+#profile .profile .right .main_list dd,
+#profile .profile .right .list dd,
+#profile .profile .right dd {flex: 1;
+ display: flex !important;
+ align-items: center;
+ justify-content: flex-start;
+ min-height: 38px;
+ margin: 0;
+ padding: 0 15px;
+ color: #BDBDBD;
+ background: transparent !important;
+ font-family: 'Roboto', Arial, sans-serif;
+ font-size: 9px;
+ line-height: 1.35;
+ letter-spacing: .08em;
+ text-transform: lowercase}
+
+/* Link nei valori */
+#profile .profile .right .main_list dd a,
+#profile .profile .right .list dd a,
+#profile .profile .right dd a {color: #C9B27A;
+ border: 0 !important;
+ font-weight: 700;
+ text-decoration: none}
+
+#profile .profile .right .main_list dd a:hover,
+#profile .profile .right .list dd a:hover,
+#profile .profile .right dd a:hover {color: #F1D48A;
+ border: 0 !important}
+
+/* Pulizia elementi interni */
+#profile .profile .right .main_list div,
+#profile .profile .right .list div {background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+/* Campi lunghi: non rompono tutto */
+#profile .profile .right .main_list dd,
+#profile .profile .right .list dd {overflow: hidden;
+ text-overflow: ellipsis}
+
+/* Friends / interests scrollabili ma ordinati */
+#profile .profile-friends dd,
+#profile .profile-interests dd {align-items: flex-start;
+ max-height: 54px;
+ overflow: auto;
+ padding-top: 10px;
+ padding-bottom: 10px;
+ line-height: 14px}
+
+/* Evita che tracker/utenti/dettagli sotto vengano presi da questa grafica */
+#profiletracker .main_list,
+#last_user_visited .main_list,
+#profiletracker dl,
+#last_user_visited dl {display: block !important}
+
+
+
+/*=========================================================
+ 6a.8 — campi specifici========================================================= */
+
+#profile .profile-friends dd {height: 48px;
+ overflow: auto;
+ line-height: 14px}
+
+#profile .profile-interests dd {height: 36px;
+ overflow: auto;
+ line-height: 14px}
+
+#profile .profile-scripts dd,
+#profile .profile-lastvisit dd,
+#profile .profile-register dd {color: #C9C9C9}
+
+
+/*=========================================================
+ 6a.9 — profile tracker / LAST VISITED========================================================= */
+
+#profiletracker .title.top {display: none !important}
+
+#profiletracker,
+#last_user_visited {height: 165px;
+ overflow: auto;
+ background: #101010 !important;
+ border: 0 !important;
+ box-shadow: none !important}
+
+/*=========================================================
+ fix blocco 6 — mostra solo il tab attivo profilo========================================================= */
+
+
+/* Nasconde tutti i contenuti dei tab */
+#profile .profile .right #tab1,
+#profile .profile .right #tab2,
+#profile .profile .right #tab3,
+#profile .profile .right #tab4,
+#profile .profile .right #tab5 {display: none !important}
+
+
+/* Mostra il tab attivo se ForumFree mette .current sul contenuto */
+#profile .profile .right #tab1.current,
+#profile .profile .right #tab2.current,
+#profile .profile .right #tab3.current,
+#profile .profile .right #tab4.current,
+#profile .profile .right #tab5.current {display: block !important}
+
+
+/* Mostra il contenuto collegato al tab corrente */
+#profile .profile:has(#t1.current) .right #tab1,
+#profile .profile:has(#t1 a.current) .right #tab1 {display: block !important}
+
+#profile .profile:has(#t2.current) .right #tab2,
+#profile .profile:has(#t2 a.current) .right #tab2 {display: block !important}
+
+#profile .profile:has(#t3.current) .right #tab3,
+#profile .profile:has(#t3 a.current) .right #tab3 {display: block !important}
+
+#profile .profile:has(#t4.current) .right #tab4,
+#profile .profile:has(#t4 a.current) .right #tab4 {display: block !important}
+
+#profile .profile:has(#t5.current) .right #tab5,
+#profile .profile:has(#t5 a.current) .right #tab5 {display: block !important}
+
+
+/* Fallback: se non c'è nessun current, mostra solo informazioni */
+#profile .profile:not(:has(#t1.current)):not(:has(#t1 a.current)):not(:has(#t2.current)):not(:has(#t2 a.current)):not(:has(#t3.current)):not(:has(#t3 a.current)):not(:has(#t4.current)):not(:has(#t4 a.current)):not(:has(#t5.current)):not(:has(#t5 a.current)) .right #tab1 {display: block !important}
+
+
+/* Mantiene il layout interno del tab visibile */
+#profile .profile .right #tab1 dl,
+#profile .profile .right #tab2 dl,
+#profile .profile .right #tab3 dl,
+#profile .profile .right #tab4 dl,
+#profile .profile .right #tab5 dl {display: flex !important}
+
+/*=========================================================
+ 1 — scrollbar globale========================================================= */
+
+html {scrollbar-width: thin;
+ scrollbar-color: #2A2A2A #070707}::-webkit-scrollbar {width: 9px;
+ height: 9px}::-webkit-scrollbar-track {background: #070707}::-webkit-scrollbar-thumb {background: #242424;
+ border: 2px solid #070707}::-webkit-scrollbar-thumb:hover {background: #333333}::-webkit-scrollbar-corner {background: #070707}
+
+
+/* Scrollbar interne più piccole */
+
+textarea::-webkit-scrollbar,
+div::-webkit-scrollbar,
+.list::-webkit-scrollbar,
+.main_list::-webkit-scrollbar,
+#profiletracker::-webkit-scrollbar,
+#last_user_visited::-webkit-scrollbar {width: 6px;
+ height: 6px}
+
+textarea::-webkit-scrollbar-track,
+div::-webkit-scrollbar-track,
+.list::-webkit-scrollbar-track,
+.main_list::-webkit-scrollbar-track,
+#profiletracker::-webkit-scrollbar-track,
+#last_user_visited::-webkit-scrollbar-track {background: #080808}
+
+textarea::-webkit-scrollbar-thumb,
+div::-webkit-scrollbar-thumb,
+.list::-webkit-scrollbar-thumb,
+.main_list::-webkit-scrollbar-thumb,
+#profiletracker::-webkit-scrollbar-thumb,
+#last_user_visited::-webkit-scrollbar-thumb {background: #252525;
+ border: 1px solid #080808}
