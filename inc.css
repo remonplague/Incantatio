@@ -4336,3 +4336,5 @@ html body .wg-topbar::after{left:auto!important}
 .in-ds .al3-sh-foot, .in-ds .al3-sh-foot *{text-align:center!important}
 /* nei post fuori gioco la scheda dell'account resta centrata */
 .olf-chips{text-align:center}
+.in-ds .ex-stats.is-big{justify-items:stretch!important}
+.in-ds .av-st.ex-cnt, .in-ds .ex-abil{width:100%!important; max-width:none!important; justify-self:stretch!important; box-sizing:border-box}
