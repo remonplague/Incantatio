@@ -1193,3 +1193,12 @@ html.inc-skin .menuwrap, html.inc-skin .menuwrap:not(.Ghost) { overflow: visible
 html.inc-skin .inc-cp-i, html.inc-skin .inc-cp-i * { text-align: left; }
 html.inc-skin .inc-cp-meta { justify-content: flex-start; }
 html.inc-skin .inc-cp-count { text-align: center; }
+/* v6.2 */
+html.inc-skin li.inc-comp-post table.color td, html.inc-skin li.inc-sheet-post table.color td { display: block !important; width: auto !important; max-width: none !important; }
+html.inc-skin li.inc-comp-post table.color td:empty, html.inc-skin li.inc-sheet-post table.color td:empty { display: none !important; }
+html.inc-skin .inc-rev .inc-sec-h::after { text-align: center; }
+html.inc-skin .forum .title.bottom .Sub form { display: none !important; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub { min-width: 0; overflow: hidden; }
+html.inc-skin li.inc-sub > .zz, html.inc-skin li.inc-sub > .zz * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: normal !important; }
+html.inc-skin .inc-front-lede { text-align: left; }
+html.inc-skin.inc-lumos .inc-sh .inc-crumbs, html.inc-skin.inc-lumos .inc-sh .inc-crumbs a { color: var(--ink) !important; text-shadow: 0 0 8px rgba(244, 236, 220, .9); }
