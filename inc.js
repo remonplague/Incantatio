@@ -1431,6 +1431,538 @@
   }
   I.comp = { render: render };
 
+  /* =====================================================================
+     v7 · GLI STRUMENTI DELLA REDAZIONE
+     la barra del Ministero, i segnalibri, il taccuino con i turni,
+     l'archivio (ricerca), il bollettino, la tessera, l'albo, la posta
+     ===================================================================== */
+  ICO.quote = '<path d="M10 7H6.5A2.5 2.5 0 0 0 4 9.5V12h5v5H4M20 7h-3.5A2.5 2.5 0 0 0 14 9.5V12h5v5h-5"/>';
+  ICO.trash = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';
+  ICO.note = '<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7z"/><path d="M7 3v18M10.5 8h5M10.5 12h5M10.5 16h3M4.5 7h4M4.5 12h4M4.5 17h4"/>';
+  ICO.dots = '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>';
+  ICO.flag = '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>';
+  ICO.chat = '<path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8 9h8M8 12h5"/>';
+  ICO.up = '<path d="M6 15l6-6 6 6"/>';
+  ICO.castle = '<path d="M4 21V10h2.5V7H9v3h1.5V4h3v6H15V7h2.5v3H20v11z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>';
+  ICO.mail = '<path d="M3.5 6h17v12h-17z"/><path d="M3.5 6l8.5 7 8.5-7"/>';
+  ICO.gear = '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>';
+  ICO.out = '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>';
+
+  var X = {};
+  function xPool(list, n, fn) {
+    var i = 0, out = new Array(list.length);
+    function next() {
+      if (i >= list.length) return Promise.resolve();
+      var k = i++;
+      return Promise.resolve().then(function () { return fn(list[k], k); }).then(function (r) { out[k] = r; }, function () {}).then(next);
+    }
+    var ps = [];
+    for (var j = 0; j < Math.min(n, list.length); j++) ps.push(next());
+    return Promise.all(ps).then(function () { return out; });
+  }
+  function xAvatar(src, name, cls) {
+    var ini = esc(String(name || "?").trim().charAt(0).toUpperCase());
+    return '<span class="inc-ava' + (cls ? " " + cls : "") + '">' + (src && !/avatar_nn/.test(src) ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "<b>" + ini + "</b>") + "</span>";
+  }
+  function xDay(t) { return t.day.charAt(0).toUpperCase() + t.day.slice(1) + " " + t.n + " " + t.m + " " + t.y; }
+
+  /* ---------- la barra del Ministero (al posto del menu di ForumFree) ---------- */
+  var XBAR = [
+    [/^messenger/i, "owl", "Gufi"],
+    [/^discussioni/i, "chat", "Discussioni"],
+    [/^notifiche/i, "bell", "Avvisi"],
+    [/^amministrazione/i, "crown", "Pannello"],
+    [/^moderazione/i, "key", "Moderazione"]
+  ];
+  function xDeco(li, a, icon, label) {
+    li.classList.add("inc-mb-i");
+    a.title = label;
+    var orig;
+    function sync() {
+      orig = q(":scope > .inc-mb-orig", a);
+      if (!orig) {
+        orig = d.createElement("span");
+        orig.className = "inc-mb-orig";
+        a.appendChild(orig);
+      }
+      if (!q(":scope > .inc-mb-ico", a)) a.insertAdjacentHTML("afterbegin", '<span class="inc-mb-ico">' + ico(icon, 16) + '</span><span class="inc-mb-lab">' + esc(label) + '</span><i class="inc-mb-n"></i>');
+      Array.prototype.slice.call(a.childNodes).forEach(function (n) {
+        if (n === orig || (n.classList && /inc-mb-(ico|lab|n)\b/.test(n.className))) return;
+        orig.appendChild(n);
+      });
+      var m = (orig.textContent.match(/\d+/) || [])[0], nb = q(":scope > .inc-mb-n", a);
+      if (nb) nb.textContent = m && +m > 0 ? (+m > 99 ? "99+" : m) : "";
+      li.classList.toggle("has-n", !!(m && +m > 0));
+    }
+    sync();
+    var mo = new MutationObserver(function () { mo.disconnect(); sync(); mo.observe(a, { childList: true, characterData: true, subtree: true }); });
+    mo.observe(a, { childList: true, characterData: true, subtree: true });
+  }
+  function xMine(li) {
+    var ul = q(":scope > ul", li);
+    if (!ul) return;
+    qa(":scope > li > a", ul).forEach(function (a) {
+      var k = fold(txt(a)), n = /esci/.test(k) ? "out" : /notifiche dagli/.test(k) ? "bell" : /avatar|album|upload/.test(k) ? "eye" : /firma/.test(k) ? "quill" : /password/.test(k) ? "key" : /impostazioni|opzioni/.test(k) ? "gear" : "seal";
+      a.insertAdjacentHTML("afterbegin", ico(n, 14));
+    });
+    I.d.mine().then(function (l) {
+      if (!l.length) return;
+      ul.insertAdjacentHTML("afterbegin", '<li class="inc-mb-h">I tuoi personaggi</li>' + l.slice(0, 8).map(function (c) {
+        return '<li class="inc-mb-pg"><a href="/?t=' + c.t + '">' + xAvatar(c.ritratto, c.nome, "is-s") + esc(c.nome) + "</a></li>";
+      }).join("") + '<li class="inc-mb-h">Il tuo account</li>');
+    });
+  }
+  function xBar() {
+    var mw = q(".menuwrap");
+    if (!mw || mw.getAttribute("data-inc2")) return;
+    mw.setAttribute("data-inc2", "1");
+    if (mw.parentNode && mw.parentNode !== d.body) mw.parentNode.classList.add("inc-barwrap");
+    var dt = q(".inc-mb-date", mw);
+    if (dt) {
+      var t = icDate(), mo = moon(t.d);
+      dt.innerHTML = '<span class="inc-mb-day">' + moonSvg(mo.frac, 13) + esc(xDay(t)) + '</span><span class="inc-mb-clock" title="Ora nelle Highlands"></span>';
+      var ck = q(".inc-mb-clock", dt);
+      var tick = function () { try { ck.textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); } catch (e) {} };
+      tick();
+      setInterval(tick, 20000);
+    }
+    qa(":scope > ul > li", mw).forEach(function (li) {
+      var a = li.firstElementChild;
+      if (!a) return;
+      var lab = txt(a), subs = qa(":scope > ul a", li).map(txt).join("|");
+      if (/(^|\s)user\d+/.test(a.className || "")) {
+        li.classList.add("inc-mb-me");
+        a.insertAdjacentHTML("beforeend", ico("chev", 11));
+        xMine(li);
+        return;
+      }
+      if (li.classList.contains("icon")) {
+        if (/rss/.test(li.className) || q(".search, form", li)) li.classList.add("inc-mb-off");
+        else if (/preferiti|crea il tuo/i.test(subs)) xDeco(li, a, "dots", "Altro");
+        else if (/utenti|staff|online/i.test(subs)) xDeco(li, a, "users", "Albo");
+        else li.classList.add("inc-mb-off");
+        return;
+      }
+      for (var i = 0; i < XBAR.length; i++) if (XBAR[i][0].test(lab)) { xDeco(li, a, XBAR[i][1], XBAR[i][2]); return; }
+    });
+  }
+
+  /* ---------- i segnalibri: le linguette sul bordo destro della gazzetta ---------- */
+  function xRail() {
+    if (q(".inc-rail") || !q("#inc-mast")) return;
+    var f = fid(), cp = d.body.classList.contains("inc-cp-page");
+    function inS(x) { return !!f && (f === x || PARENT[f] === x); }
+    var area = areaOf(f) || (PARENT[f] ? areaOf(PARENT[f]) : "");
+    var items = [
+      ["/", ico("castle", 17), "Prima pagina", d.body.id === "board"],
+      ["/?f=" + S.bacheca, ico("scroll", 17), "Bacheca", inS(S.bacheca)],
+      ["/?f=" + S.manuale, ico("book", 17), "Il Manuale", inS(S.manuale) && !cp],
+      [compHref("incantesimi"), ico("wand", 17), "Il Compendio", cp],
+      ["/?f=" + S.schedario, ico("seal", 17), "Lo Schedario", inS(S.schedario) || [S.approvate, S.cimitero, S.png].indexOf(f) > -1],
+      ["/?f=" + S.cercasi, ico("heart", 17), "Cercasi", CERCASI.indexOf(f) > -1],
+      "Luoghi"
+    ].concat(Object.keys(TREE).map(function (a) {
+      return ["/?f=" + TREE[a][0][0], '<b class="inc-rl-num">' + AREAS[a].num + "</b>", AREAS[a].n, area === a];
+    })).concat(["Fuori", ["/?f=" + S.chiacchiere, ico("fire", 17), "Fuori dal gioco", [S.chiacchiere, S.giochi, S.alleanze, S.concluse].indexOf(f) > -1]]);
+    var nav = el("nav", "inc-rail");
+    nav.setAttribute("aria-label", "Segnalibri");
+    nav.innerHTML = '<div class="inc-rl-list">' + items.map(function (r) {
+      if (typeof r === "string") return '<span class="inc-rl-g">' + r + "</span>";
+      return '<a class="inc-rl-i' + (r[3] ? " on" : "") + '" href="' + r[0] + '"' + (r[3] ? ' aria-current="page"' : "") + '><span class="inc-rl-lab">' + esc(r[2]) + '</span><span class="inc-rl-tab">' + r[1] + "</span></a>";
+    }).join("") + '</div><div class="inc-rl-list inc-rl-foot">' +
+      (myId() ? '<button type="button" class="inc-rl-i" data-x="nb"><span class="inc-rl-lab">Il taccuino</span><span class="inc-rl-tab">' + ico("note", 17) + '<i class="inc-rl-n"></i></span></button>' : "") +
+      '<button type="button" class="inc-rl-i" data-x="find"><span class="inc-rl-lab">Archivio</span><span class="inc-rl-tab">' + ico("search", 17) + "</span></button>" +
+      '<button type="button" class="inc-rl-i inc-theme"><span class="inc-rl-lab"><b>' + (isLumos() ? "Nox" : "Lumos") + '</b></span><span class="inc-rl-tab">' + ico("moon", 16, "is-moon") + ico("sun", 16, "is-sun") + "</span></button>" +
+      '<button type="button" class="inc-rl-i" data-x="up"><span class="inc-rl-lab">Torna su</span><span class="inc-rl-tab">' + ico("up", 17) + "</span></button></div>";
+    d.body.appendChild(nav);
+    H.classList.add("inc-has-rail");
+    if (myId()) setTimeout(function () {
+      xTurns().then(function (r) {
+        var n = r.next.length, b = q(".inc-rl-n", nav);
+        if (b) b.textContent = n ? String(n) : "";
+        nav.classList.toggle("has-turn", n > 0);
+      });
+    }, 2500);
+  }
+
+  /* ---------- finestre: taccuino e archivio ---------- */
+  function xLayer(cls, html) {
+    xClose();
+    var o = el("div", "inc-layer " + cls, '<div class="inc-layer-bg" data-x="close"></div><div class="inc-layer-box" role="dialog" aria-modal="true">' + html + "</div>");
+    d.body.appendChild(o);
+    H.classList.add("inc-layer-on");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add("on"); }); });
+    return o;
+  }
+  function xClose() {
+    qa(".inc-layer").forEach(function (o) { o.parentNode.removeChild(o); });
+    H.classList.remove("inc-layer-on");
+  }
+  d.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && q(".inc-layer")) xClose();
+  });
+  d.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-x]");
+    if (!b) return;
+    var x = b.getAttribute("data-x");
+    if (x === "close") xClose();
+    else if (x === "nb") xNotebook();
+    else if (x === "find") xFind();
+    else if (x === "up") scrollTo({ top: 0, behavior: "smooth" });
+    else return;
+    e.preventDefault();
+  });
+
+  /* ---------- i turni: chi ha scritto, in che ordine, a chi tocca ---------- */
+  function xThreads(f) {
+    return api("/api.php?f=" + f).then(function (j) {
+      return (j.threads || []).map(function (t) {
+        var i = t.info || {};
+        return { t: String(t.id), title: t.title || "", desc: t.desc || "", f: String(f), last: Date.parse(i.last && i.last.date) || 0, lastBy: (i.last && i.last.name) || "", status: i.status || "", pinned: +i.pinned || 0 };
+      });
+    }).catch(function () { return []; });
+  }
+  function xTopics(fids, key) {
+    var hit = ss(key);
+    if (hit && hit.list && Date.now() - hit.at < 5 * 60e3) return Promise.resolve(hit.list);
+    if (X[key]) return X[key];
+    X[key] = xPool(fids, 6, xThreads).then(function (r) {
+      var list = [];
+      r.forEach(function (x) { if (x) list = list.concat(x); });
+      ss(key, { at: Date.now(), list: list });
+      X[key] = null;
+      return list;
+    });
+    return X[key];
+  }
+  function xGameTopics() { return xTopics(Object.keys(PLACES), "tp-game"); }
+  function xAllTopics() { return xTopics(Object.keys(NAMES), "tp-all"); }
+  function xByT() {
+    return I.d.chars().then(function (l) { var m = {}; l.forEach(function (c) { m[c.t] = c; }); return m; });
+  }
+  function xTurn(tp, byT) {
+    return api("/api.php?t=" + tp.t).then(function (j) {
+      var msgs = j.messages || [], pages = (j.info && j.info.pages) || 1;
+      var more = pages > 1 ? api("/api.php?t=" + tp.t + "&st=" + (pages - 1) * 30).then(function (k) { return k.messages || []; }).catch(function () { return []; }) : Promise.resolve([]);
+      return more.then(function (m2) {
+        var seen = {}, order = [], names = {}, pics = {}, last = null;
+        msgs.concat(m2).forEach(function (m) {
+          if (seen[m.id]) return;
+          seen[m.id] = 1;
+          var c = String(m.content || "").match(/\[pg:(\d+)\]/i), u = m.user || {};
+          var k = c ? "pg:" + c[1] : "m:" + u.id, pc = c && byT[c[1]];
+          names[k] = pc ? pc.nome : (u.nickname || "");
+          pics[k] = pc ? pc.ritratto : (u.avatar || "");
+          if (order.indexOf(k) < 0) order.push(k);
+          last = k;
+        });
+        return { order: order, names: names, pics: pics, last: last, next: order.length > 1 ? order[(order.indexOf(last) + 1) % order.length] : null };
+      });
+    }).catch(function () { return null; });
+  }
+  function xTurns(force) {
+    var me = myId();
+    if (!me) return Promise.resolve({ next: [], wait: [] });
+    var hit = ss("turns");
+    if (!force && hit && hit.me === me && Date.now() - hit.at < 5 * 60e3) return Promise.resolve(hit);
+    if (X.turns) return X.turns;
+    X.turns = Promise.all([I.d.mine(), xGameTopics(), xByT()]).then(function (r) {
+      var keys = {};
+      r[0].forEach(function (c) { keys["pg:" + c.t] = 1; });
+      keys["m:" + me] = 1;
+      var cand = r[1].filter(function (tp) { return tp.status !== "closed" && Date.now() - tp.last < 150 * 864e5; }).sort(function (a, b) { return b.last - a.last; }).slice(0, 40);
+      return xPool(cand, 5, function (tp) { return xTurn(tp, r[2]); }).then(function (res) {
+        var out = { me: me, at: Date.now(), next: [], wait: [] };
+        res.forEach(function (tr, i) {
+          if (!tr || !tr.order.some(function (k) { return keys[k]; })) return;
+          var tp = cand[i];
+          var row = { t: tp.t, title: tp.title, f: tp.f, last: tp.last, lastName: tr.names[tr.last] || "", nextName: tr.names[tr.next] || "", nextPic: tr.pics[tr.next] || "", n: tr.order.length };
+          if (tr.next && keys[tr.next]) out.next.push(row);
+          else out.wait.push(row);
+        });
+        ss("turns", out);
+        X.turns = null;
+        return out;
+      });
+    }).catch(function () { X.turns = null; return { next: [], wait: [] }; });
+    return X.turns;
+  }
+  function xTurnRow(r, mine) {
+    return '<a class="inc-nb-row' + (mine ? " is-mine" : "") + '" href="/?t=' + r.t + '&view=getlastpost">' + xAvatar(r.nextPic, r.nextName, "is-s") +
+      "<span><b>" + esc(r.title) + "</b><small>" + esc(NAMES[r.f] || "") + " · ultimo: " + esc(r.lastName || "—") + " · " + esc(ago(r.last)) + "</small>" +
+      '<em>' + (mine ? "Tocca a " + esc(r.nextName || "te") : r.n < 2 ? "Aspetta un compagno di scena" : "Tocca a " + esc(r.nextName || "qualcun altro")) + "</em></span></a>";
+  }
+  /* il giro nella discussione di gioco */
+  function xTopicTurn() {
+    var t = tid(), f = fid();
+    if (!t || !isGame(f) || q(".inc-turn")) return;
+    var anchor = q(".inc-entry") || q(".inc-th");
+    if (!anchor) return;
+    var bar = el("div", "inc-turn", '<span class="inc-turn-k">' + ico("flag", 14) + "Il giro</span><span class=\"inc-turn-o\">Si contano i turni…</span>");
+    anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    xByT().then(function (byT) { return xTurn({ t: t }, byT); }).then(function (tr) {
+      if (!tr || !tr.order.length) { bar.parentNode.removeChild(bar); return; }
+      q(".inc-turn-o", bar).innerHTML = tr.order.map(function (k) {
+        return '<span class="inc-turn-p' + (k === tr.next ? " is-next" : "") + (k === tr.last ? " is-last" : "") + '">' + xAvatar(tr.pics[k], tr.names[k], "is-s") + esc(tr.names[k] || "?") + "</span>";
+      }).join('<i class="inc-turn-sep">' + ico("arrow", 12) + "</i>") +
+        '<span class="inc-turn-now">' + (tr.next ? "Tocca a <b>" + esc(tr.names[tr.next]) + "</b>" : "Si aspetta un compagno di scena") + "</span>";
+    });
+  }
+
+  /* ---------- il taccuino ---------- */
+  function xNotebook() {
+    var t = icDate();
+    var o = xLayer("inc-nb", '<header class="inc-nb-h"><small class="inc-kicker">' + esc(xDay(t)) + '</small><h2>Il taccuino</h2><p>Le tue giocate, i turni e i tuoi personaggi.</p><button type="button" class="inc-layer-x" data-x="close" aria-label="Chiudi">' + ico("x", 18) + "</button></header>" +
+      '<div class="inc-nb-body"><section class="inc-nb-s"><h3>' + ico("flag", 15) + 'Tocca a te</h3><div class="inc-nb-turn"><p class="inc-empty">Si contano i turni…</p></div></section>' +
+      '<section class="inc-nb-s"><h3>' + ico("hourglass", 15) + 'In attesa degli altri</h3><div class="inc-nb-wait"></div></section>' +
+      '<section class="inc-nb-s"><h3>' + ico("seal", 15) + 'I tuoi personaggi</h3><div class="inc-nb-pgs"></div></section>' +
+      '<nav class="inc-nb-links"><a href="/?act=Post&CODE=00&f=' + S.schedario + '">' + ico("quill", 14) + "Consegna una scheda</a>" + (I.MODELLO ? '<a href="/?t=' + I.MODELLO + '">' + ico("scroll", 14) + "Il modello</a>" : "") + (I.PRESTAVOLTI ? '<a href="/?t=' + I.PRESTAVOLTI + '">' + ico("mask", 14) + "Prestavolti</a>" : "") + '<a href="/?f=' + S.cercasi + '">' + ico("heart", 14) + "Cercasi</a></nav></div>");
+    I.d.mine().then(function (l) {
+      q(".inc-nb-pgs", o).innerHTML = l.length ? l.map(function (c) {
+        return '<a class="inc-nb-pg" href="/?t=' + c.t + '">' + xAvatar(c.ritratto, c.nome) + "<span><b>" + esc(c.nome) + "</b><small>" + esc(I.d.subOf(c)) + "</small></span></a>";
+      }).join("") : '<p class="inc-empty">Nessuna scheda approvata, per ora. Il modello è qui sotto.</p>';
+    });
+    xTurns().then(function (r) {
+      q(".inc-nb-turn", o).innerHTML = r.next.length ? r.next.map(function (x) { return xTurnRow(x, true); }).join("") : '<p class="inc-empty">Nessuna giocata ti aspetta. Un buon momento per aprirne una.</p>';
+      q(".inc-nb-wait", o).innerHTML = r.wait.length ? r.wait.map(function (x) { return xTurnRow(x, false); }).join("") : '<p class="inc-empty">Niente in sospeso.</p>';
+    });
+  }
+
+  /* ---------- l'archivio: la ricerca della gazzetta ---------- */
+  function xFindPool() {
+    if (X.pool) return X.pool;
+    var D = window.INC_DATA || {}, items = [];
+    [["incantesimi", "Incantesimi"], ["pozioni", "Pozioni"], ["erbologia", "Erbologia"], ["bestiario", "Bestiario"]].forEach(function (k) {
+      ((D[k[0]] || {}).items || []).forEach(function (x) {
+        var sub = [x.it, x.sc, x.cl, x.tipo, x.t].filter(function (v) { return v && typeof v === "string"; }).slice(0, 2).join(" · ");
+        items.push({ g: "Compendio", n: x.n, s: k[1] + (sub ? " · " + sub : ""), h: compHref(k[0]) + "#q=" + encodeURIComponent(x.n), k: fold([x.n, x.it, x.en, x.ds, x.d].join(" ")) });
+      });
+    });
+    ((D.mercato || {}).shops || []).forEach(function (s) {
+      var nm = s.n || s.name || "";
+      if (nm) items.push({ g: "Compendio", n: nm, s: "Mercato", h: compHref("mercato"), k: fold(nm + " " + (s.d || s.ds || "")) });
+    });
+    Object.keys(NAMES).forEach(function (f) {
+      items.push({ g: "Luoghi e sezioni", n: NAMES[f], s: isGame(f) ? ((AREAS[areaOf(f)] || {}).n || "Luogo di gioco") : "Fuori dal gioco", h: "/?f=" + f, k: fold(NAMES[f]) });
+    });
+    X.pool = Promise.all([I.d.chars().catch(function () { return []; }), xAllTopics().catch(function () { return []; })]).then(function (r) {
+      r[0].forEach(function (c) {
+        items.push({ g: "Personaggi", n: c.nome, s: [I.d.subOf(c), I.d.statusLabel(c.status)].filter(Boolean).join(" · "), h: "/?t=" + c.t, img: c.ritratto || "", k: fold([c.nome, c.alias, c.casa, c.occupazione, c.volto, c.player].join(" ")) });
+      });
+      r[1].forEach(function (t) {
+        items.push({ g: "Discussioni", n: t.title, s: (NAMES[t.f] || "") + (t.desc ? " · " + t.desc : ""), h: "/?t=" + t.t, k: fold(t.title + " " + t.desc) });
+      });
+      return items;
+    });
+    return X.pool;
+  }
+  function xMark(s, qy) {
+    var f = fold(s), i = qy ? f.indexOf(qy) : -1;
+    if (i < 0) return esc(s);
+    return esc(s.slice(0, i)) + "<mark>" + esc(s.slice(i, i + qy.length)) + "</mark>" + esc(s.slice(i + qy.length));
+  }
+  function xFind(pre) {
+    var o = xLayer("inc-fd", '<header class="inc-fd-h"><small class="inc-kicker">L’archivio della gazzetta</small><label class="inc-fd-in">' + ico("search", 20) + '<input type="search" autocomplete="off" placeholder="Un nome, un incantesimo, un luogo, una discussione…" aria-label="Cerca"></label><button type="button" class="inc-layer-x" data-x="close" aria-label="Chiudi">' + ico("x", 18) + '</button></header><div class="inc-fd-r"><p class="inc-fd-tip">Personaggi, compendio, luoghi e discussioni: basta qualche lettera.</p></div>');
+    var inp = q("input", o), res = q(".inc-fd-r", o), timer = 0;
+    var ORDER = ["Personaggi", "Discussioni", "Compendio", "Luoghi e sezioni"];
+    function run() {
+      var qy = fold(inp.value);
+      if (qy.length < 2) { res.innerHTML = '<p class="inc-fd-tip">Personaggi, compendio, luoghi e discussioni: basta qualche lettera.</p>'; return; }
+      res.innerHTML = '<p class="inc-fd-tip">Si sfogliano gli archivi…</p>';
+      xFindPool().then(function (items) {
+        if (fold(inp.value) !== qy) return;
+        var words = qy.split(/\s+/), by = {};
+        items.forEach(function (x) {
+          if (!words.every(function (w) { return x.k.indexOf(w) > -1; })) return;
+          x.sc = fold(x.n).indexOf(words[0]) === 0 ? 0 : fold(x.n).indexOf(words[0]) > -1 ? 1 : 2;
+          (by[x.g] = by[x.g] || []).push(x);
+        });
+        var html = ORDER.filter(function (g) { return by[g]; }).map(function (g) {
+          var l = by[g].sort(function (a, b) { return a.sc - b.sc || a.n.localeCompare(b.n); });
+          return '<section class="inc-fd-g"><h3>' + g + " <small>" + l.length + "</small></h3>" + l.slice(0, 7).map(function (x) {
+            return '<a class="inc-fd-i" href="' + x.h + '">' + (g === "Personaggi" ? xAvatar(x.img, x.n, "is-s") : "") + "<span><b>" + xMark(x.n, words[0]) + "</b><small>" + esc(x.s) + "</small></span>" + ico("arrow", 14) + "</a>";
+          }).join("") + "</section>";
+        }).join("");
+        res.innerHTML = html || '<p class="inc-fd-tip">Nessuna traccia negli archivi. Prova con un’altra parola.</p>';
+      });
+    }
+    inp.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 140); });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { var a = q(".inc-fd-i", res); if (a) location.href = a.getAttribute("href"); }
+    });
+    setTimeout(function () { inp.focus(); }, 60);
+    xFindPool();
+    if (pre) { inp.value = pre; run(); }
+  }
+  function xFindHook() {
+    qa("form.inc-find").forEach(function (f) {
+      if (f.getAttribute("data-x2")) return;
+      f.setAttribute("data-x2", "1");
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var i = q("input[type=search]", f);
+        xFind(i ? i.value : "");
+        if (i) i.value = "";
+      });
+    });
+    /* nel compendio: #q=nome apre la voce cercata */
+    var m = location.hash.match(/^#q=(.+)/);
+    if (m) {
+      var inp = q(".inc-cp-f input");
+      if (inp) {
+        inp.value = decodeURIComponent(m[1]);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        var w = q(".inc-cp-f");
+        if (w) setTimeout(function () { w.scrollIntoView({ block: "start" }); scrollBy(0, -90); }, 200);
+      }
+    }
+  }
+
+  /* ---------- il bollettino (al posto delle statistiche di ForumFree) ---------- */
+  function xMembers() {
+    var hit = ss("mem");
+    if (hit && hit.at > Date.now() - 10 * 60e3) return Promise.resolve(hit.users);
+    return getDoc("/?act=Members&max_results=100&sort_key=posts&sort_order=desc").then(function (doc) {
+      var ids = qa(".members .big_list > li", doc).map(function (li) { return (li.className.match(/box_m(\d+)/) || [])[1]; }).filter(Boolean).slice(0, 120);
+      var chunks = [];
+      for (var i = 0; i < ids.length; i += 40) chunks.push(ids.slice(i, i + 40));
+      return Promise.all(chunks.map(function (c) { return api("/api.php?mid=" + c.join(",")).catch(function () { return {}; }); }));
+    }).then(function (res) {
+      var users = [];
+      res.forEach(function (o) {
+        Object.keys(o || {}).forEach(function (k) {
+          var u = o[k];
+          if (/^m\d+$/.test(k) && u && u.id && !+u.banned) users.push({ id: String(u.id), nick: u.nickname, ava: u.avatar || "", grp: (u.group && u.group.name) || "", cls: (u.group && u.group["class"]) || "", act: Date.parse(u.lastActivity || u.lastVisit) || 0, on: /online/i.test(u.status || ""), reg: Date.parse(u.registration) || 0, msg: u.messages || 0 });
+        });
+      });
+      ss("mem", { at: Date.now(), users: users });
+      return users;
+    }).catch(function () { return []; });
+  }
+  function xPerson(u, sub) {
+    return '<a class="inc-bul-p" href="/?act=Profile&MID=' + esc(u.id) + '">' + xAvatar(u.ava, u.nick) + "<span><b>" + esc(u.nick) + "</b><small>" + esc(sub || u.grp || "") + "</small></span></a>";
+  }
+  function xBulletin() {
+    if (d.body.id !== "board" || q(".inc-bul")) return;
+    var top = q("li.skin_tbl.top"), bot = q("li.skin_tbl.bottom");
+    if (!top && !bot) return;
+    var on = top ? qa("ol.users > li > a", top).map(function (a) { return { id: ((a.getAttribute("href") || "").match(/MID=(\d+)/i) || [])[1] || "", nick: txt(a), title: a.title || "" }; }) : [];
+    function num(sel) { var e = top ? q(sel + " b", top) : null; return e ? txt(e) : "0"; }
+    var st = bot ? txt(q(".zz", bot) || bot) : "";
+    function grab(re) { var m = st.match(re); return m ? m[1] : "—"; }
+    var rec = st.match(/stato di\s*(\d+)\s*il\s*([\d/]+)/i), lastA = bot ? q(".lastreg a", bot) : null, topA = bot ? q("#top a", bot) : null;
+    var legend = top ? qa("dl.groups a", top).map(txt).filter(Boolean) : [];
+    if (!legend.length && top) { var dd = q("dl.groups dd", top); if (dd) legend = txt(dd).split(/[\],]+/).map(function (s) { return s.trim(); }).filter(Boolean); }
+    var nums = [["Messaggi", grab(/([\d.]+)\s*messaggi/i)], ["Discussioni", grab(/([\d.]+)\s*discussioni/i)], ["Iscritti", grab(/([\d.]+)\s*utenti/i)], ["Visite", grab(/([\d.]+)\s*visite totali/i)], ["Nel mese", grab(/([\d.]+)\s*visite mensili/i)]];
+    var sec = el("section", "inc-bul");
+    sec.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Ultima pagina</small><h2>Il bollettino</h2><p>Chi c’è al castello, chi è passato di qui, e i numeri della gazzetta.</p></header>' +
+      '<div class="inc-bul-g">' +
+      '<article class="inc-bul-c"><h3><i class="inc-bul-dot"></i>Al castello adesso <small>' + on.length + "</small></h3>" +
+      '<div class="inc-bul-ppl" data-now>' + (on.length ? on.map(function (u) { return '<a class="inc-bul-p" href="/?act=Profile&MID=' + esc(u.id) + '" title="' + esc(u.title) + '">' + xAvatar("", u.nick) + "<span><b>" + esc(u.nick) + "</b><small>" + esc(u.title.replace(/^Ultima attivit\S+\s*/i, "")) + "</small></span></a>"; }).join("") : '<p class="inc-empty">Corridoi vuoti. Si sentono solo i ritratti.</p>') + "</div>" +
+      '<p class="inc-bul-sub">' + esc(num(".online_guests")) + " visitatori · " + esc(num(".online_anon")) + ' nascosti sotto il mantello · <a href="/?act=Online">chi c’è e dove</a></p></article>' +
+      '<article class="inc-bul-c"><h3>' + ico("hourglass", 15) + 'Passati di qui oggi</h3><div class="inc-bul-ppl" data-day><p class="inc-empty">Si leggono le firme sul registro…</p></div>' +
+      "<h3>" + ico("crown", 15) + 'La redazione</h3><div class="inc-bul-ppl is-staff" data-staff></div></article>' +
+      '<article class="inc-bul-c inc-bul-num"><h3>' + ico("scroll", 15) + 'I numeri della gazzetta</h3><dl class="inc-bul-n">' + nums.map(function (n) { return "<div><dd>" + esc(n[1]) + "</dd><dt>" + n[0] + "</dt></div>"; }).join("") + "</dl>" +
+      '<ul class="inc-bul-l">' + (lastA ? '<li><span>Ultimo arrivato</span><a href="' + esc(lastA.getAttribute("href")) + '">' + esc(txt(lastA)) + "</a></li>" : "") +
+      (rec ? "<li><span>Record di presenze</span><b>" + esc(rec[1]) + " il " + esc(rec[2]) + "</b></li>" : "") +
+      (topA ? '<li><span>Top Forum</span><a href="' + esc(topA.href) + '" target="_blank" rel="nofollow">' + esc(txt(q("b", topA) || topA)) + "</a></li>" : "") + "</ul>" +
+      (legend.length ? '<p class="inc-bul-leg">' + legend.map(function (g) { return "<span>" + esc(g) + "</span>"; }).join("") + "</p>" : "") + "</article></div>";
+    var anc = top || bot;
+    while (anc.parentNode && anc.parentNode !== d.body && !(anc.parentNode.classList && anc.parentNode.classList.contains("container"))) anc = anc.parentNode;
+    anc.parentNode.insertBefore(sec, anc.nextSibling);
+    [top, bot].forEach(function (b) { if (b) b.classList.add("inc-ff-off"); });
+    xMembers().then(function (users) {
+      var byId = {};
+      users.forEach(function (u) { byId[u.id] = u; });
+      qa("[data-now] .inc-bul-p", sec).forEach(function (a) {
+        var id = ((a.getAttribute("href") || "").match(/MID=(\d+)/i) || [])[1], u = byId[id];
+        if (u) a.outerHTML = xPerson(u, (u.grp ? u.grp + " · " : "") + "qui ora");
+      });
+      var day = users.filter(function (u) { return u.on || Date.now() - u.act < 864e5; }).sort(function (a, b) { return b.act - a.act; });
+      q("[data-day]", sec).innerHTML = day.length ? day.slice(0, 18).map(function (u) { return xPerson(u, u.on ? "qui ora" : ago(u.act)); }).join("") : '<p class="inc-empty">Nessuno, oggi.</p>';
+      var staff = users.filter(function (u) { return /staff|ammin|moder|admin/i.test(u.grp); });
+      q("[data-staff]", sec).innerHTML = staff.length ? staff.map(function (u) { return xPerson(u, u.grp); }).join("") : '<p class="inc-empty">La redazione è fuori a pranzo.</p>';
+    });
+  }
+
+  /* ---------- la tessera del profilo ---------- */
+  function xProfile() {
+    if (!/^profile$/i.test(param("act"))) return;
+    var p = q(".profile");
+    if (!p || p.getAttribute("data-inc2")) return;
+    p.setAttribute("data-inc2", "1");
+    var heads = { tab1: "Anagrafe", tab2: "Nel registro", tab3: "Gufi e contatti", tab4: "Firma", tab5: "Tracker" };
+    qa(".main_list > li.list", p).forEach(function (li) {
+      li.classList.remove("nascosta");
+      li.style.display = "";
+      if (heads[li.id] && !q(".inc-pf-h", li)) li.insertAdjacentHTML("afterbegin", '<h3 class="inc-pf-h">' + heads[li.id] + "</h3>");
+    });
+    var left = q(".skin_tbl > .left", p), grp = q(".profile-group dd", p), mid = param("MID");
+    if (left && !q(".inc-pf-k", left)) {
+      left.insertAdjacentHTML("afterbegin", '<small class="inc-kicker inc-pf-k">Tessera n° ' + esc(String(mid).slice(-5)) + "</small>");
+      var h2 = q("h2", left);
+      if (grp && h2) h2.insertAdjacentHTML("afterend", '<span class="inc-pf-grp">' + esc(txt(grp)) + "</span>");
+      if (mid && mid !== myId()) left.insertAdjacentHTML("beforeend", '<a class="inc-pf-owl" href="/?act=Msg&CODE=04&MID=' + esc(mid) + '">' + ico("owl", 15) + "Manda un gufo</a>");
+    }
+  }
+
+  /* ---------- icone di ForumFree sostituite ---------- */
+  var XI = [[/cancella|elimina|delete/i, "trash"], [/modifica|edit/i, "quill"], [/cita|quote/i, "quote"], [/^mp$|messaggio privato|p_msg|^msg$/i, "mail"], [/contatti|contact/i, "users"], [/member_posts|messaggi/i, "scroll"], [/profilo|profile/i, "seal"], [/email/i, "mail"]];
+  function xIcons(root) {
+    qa(".mini_buttons img, .title2 .lt img, .u_status img, #online_link img, .profile .left img.member_posts_img", root).forEach(function (img) {
+      if (img.getAttribute("data-x2")) return;
+      img.setAttribute("data-x2", "1");
+      var a = img.closest("a"), k = [img.alt, img.className, img.getAttribute("src"), a ? txt(a) : ""].join(" ");
+      for (var i = 0; i < XI.length; i++) if (XI[i][0].test(img.alt || "") || XI[i][0].test(k)) {
+        img.insertAdjacentHTML("beforebegin", ico(XI[i][1], 14, "inc-ffi"));
+        break;
+      }
+      img.style.display = "none";
+    });
+  }
+
+  /* ---------- liste di servizio: albo degli iscritti, chi c'è ---------- */
+  function xLists() {
+    var b = d.body;
+    var act = fold(param("act"));
+    if (act === "members" || act === "online") {
+      b.classList.add("inc-albo");
+      var host = q(".members, .online") || q(".skin_tbl");
+      var h = host && q("h2.mtitle", host);
+      if (host && !q(".inc-albo-h", d)) {
+        var head = el("header", "inc-sec-h inc-albo-h", act === "members" ? '<small class="inc-kicker">Ufficio anagrafe della gazzetta</small><h2>L’albo degli iscritti</h2><p>Tutti i maghi e le streghe che firmano queste pagine.</p>' : '<small class="inc-kicker">In questo momento</small><h2>Chi c’è al castello</h2><p>Chi sta leggendo, e quale pagina ha aperto.</p>');
+        host.parentNode.insertBefore(head, host);
+        if (h) h.closest("table") && (h.closest("table").style.display = "none");
+      }
+    }
+  }
+
+  /* ---------- la posta (Messenger) e il pannello dell'utente ---------- */
+  function xPost() {
+    var id = d.body.id;
+    if (id !== "msg" && id !== "usercp" && !/usercp/i.test(param("act"))) return;
+    d.body.classList.add("inc-cpanel");
+    var cp = q(".cp") || q(".container > .skin_tbl");
+    if (!cp || q(".inc-cp-h")) return;
+    var isMsg = id === "msg" || /msg/i.test(param("act"));
+    var head = el("header", "inc-sec-h inc-cp-h", isMsg ? '<small class="inc-kicker">La gufiera privata</small><h2>La tua posta</h2><p>Lettere sigillate, avvisi e la tua rubrica.</p>' : '<small class="inc-kicker">Ufficio registrazioni</small><h2>Il tuo fascicolo</h2><p>Profilo, avatar, firma e impostazioni del tuo account.</p>');
+    cp.parentNode.insertBefore(head, cp);
+  }
+
+  /* ---------- avvio degli strumenti ---------- */
+  function tools() {
+    safe(xBar, "barra2");
+    safe(xRail, "segnalibri");
+    safe(xFindHook, "archivio");
+    safe(xBulletin, "bollettino");
+    safe(xProfile, "tessera");
+    safe(xLists, "albo");
+    safe(xPost, "posta");
+    safe(xTopicTurn, "giro");
+    safe(function () { xIcons(d); }, "icone");
+  }
+  I.x = { find: xFind, notebook: xNotebook, turns: xTurns, members: xMembers };
+
   /* ---------- profilo: i personaggi del giocatore ---------- */
   function profile() {
     if (!/^profile$/i.test(param("act"))) return;
@@ -1472,6 +2004,7 @@
     safe(profile, "profilo");
     safe(misc, "varie");
     safe(footer, "piede");
+    tools();
     d.body.classList.add("inc-ready");
     /* il registro si aggiorna in silenzio */
     setTimeout(function () { I.d.index(); }, 1200);
