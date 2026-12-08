@@ -1578,3 +1578,11 @@ html.inc-skin .ff-modal a.close-modal::before { content: "\2715"; position: abso
 html.inc-skin .ff-modal a.close-modal:hover::before { color: var(--gold); }
 /* risultati di ricerca */
 html.inc-skin body.inc-results li.post td { font: 17px/1.7 var(--f-body); color: var(--ink2); }
+html.inc-skin dl.inc-bul-n { justify-items: stretch !important; align-items: stretch !important; }
+html.inc-skin dl.inc-bul-n > div { justify-self: stretch !important; width: auto !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; }
+html.inc-skin dl.inc-bul-n::before, html.inc-skin dl.inc-bul-n::after, html.inc-skin .inc-bul-g::before, html.inc-skin .inc-bul-g::after, html.inc-skin #profile-tracker::before, html.inc-skin #profile-tracker::after, html.inc-skin body.inc-albo ol.big_list::before, html.inc-skin body.inc-albo ol.big_list::after, html.inc-skin .profile .main_list::before, html.inc-skin .profile .main_list::after, html.inc-skin .profile > .skin_tbl::before, html.inc-skin .profile > .skin_tbl::after, html.inc-skin body.inc-cpanel li.row-mp::before, html.inc-skin body.inc-cpanel li.row-mp::after, html.inc-skin body.inc-cpanel ul.list > li::before, html.inc-skin body.inc-cpanel ul.list > li::after { content: none !important; display: none !important; }
+/* ForumFree mette un clearfix su ogni dl: nelle griglie della gazzetta diventa una cella fantasma */
+html.inc-skin dl[class*="inc-"]::before, html.inc-skin dl[class*="inc-"]::after { content: none !important; display: none !important; }
+/* in fondo alle sezioni: niente ricerca e salto di ForumFree (ci sono l'Archivio e i segnalibri) */
+html.inc-skin body#forum .navsub.bottom form, html.inc-skin body#forum .navsub.bottom .jump { display: none !important; }
+html.inc-skin body#forum .navsub.bottom { justify-content: center; }
