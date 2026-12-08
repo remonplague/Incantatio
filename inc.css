@@ -1189,3 +1189,7 @@ html.inc-skin .inc-col-grid h4, html.inc-skin .inc-col-q cite { color: var(--gol
   html.inc-skin .container { margin-top: 10px !important; padding: 0 14px 30px !important; box-shadow: none !important; }
   html.inc-skin .inc-candles { display: none; }
 }
+html.inc-skin .menuwrap, html.inc-skin .menuwrap:not(.Ghost) { overflow: visible !important; }
+html.inc-skin .inc-cp-i, html.inc-skin .inc-cp-i * { text-align: left; }
+html.inc-skin .inc-cp-meta { justify-content: flex-start; }
+html.inc-skin .inc-cp-count { text-align: center; }
