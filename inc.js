@@ -1533,7 +1533,7 @@
       a.setAttribute("data-x2", "1");
       var t = txt(a);
       for (var i = 0; i < XM.length; i++) if (XM[i][0].test(t)) {
-        if (!XM[i][1]) { a.parentNode.style.display = "none"; return; }
+        if (!XM[i][1]) { a.parentNode.classList.add("inc-mb-hide"); return; }
         a.innerHTML = ico(XM[i][1], 15) + "<span>" + esc(XM[i][2]) + "</span>";
         return;
       }

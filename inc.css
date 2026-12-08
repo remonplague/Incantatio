@@ -1793,3 +1793,7 @@ html.inc-skin .inc-ds2-sh::after { content: ""; flex: 0 0 60px; height: 1px; ali
 html.inc-skin .inc-ds2-truths::before, html.inc-skin .inc-ds2-truths::after, html.inc-skin .inc-ds2-wand::before, html.inc-skin .inc-ds2-wand::after, html.inc-skin .inc-wands-top::before, html.inc-skin .inc-wands-top::after, html.inc-skin .inc-abs::before, html.inc-skin .inc-abs::after, html.inc-skin .inc-bul-meds::before, html.inc-skin .inc-bul-meds::after, html.inc-skin .inc-idx-g::before, html.inc-skin .inc-idx-g::after, html.inc-skin .inc-bul-band::before, html.inc-skin .inc-bul-band::after, html.inc-skin .inc-ds2-toc::before, html.inc-skin .inc-ds2-toc::after { content: none !important; display: none !important; }
 html.inc-skin .inc-idx-r { grid-template-columns: 210px minmax(0, 1fr) !important; }
 html.inc-skin .inc-idx-ph { width: 210px; }
+html.inc-skin .menuwrap li.inc-mb-hide { display: none !important; }
+html.inc-skin .inc-ds2-truths > div, html.inc-skin .inc-ds2-wand > div, html.inc-skin .inc-wands-top > div, html.inc-skin .inc-idx-g > article, html.inc-skin .inc-bul-g4 > article { justify-self: stretch !important; width: auto !important; margin: 0 !important; }
+html.inc-skin .menuwrap li.menu > ul li > a > .inc-ico:first-child { margin-left: 0; }
+html.inc-skin .menuwrap li.menu > ul li > a > img { display: none !important; }
