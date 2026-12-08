@@ -1596,3 +1596,8 @@ html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-chi
 html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > :not(.inc-sub-ph):not(.inc-sub-ico) { grid-column: 2; }
 html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .bb { padding-top: 26px !important; }
 html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .bb h3 a, html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .bb a { font-size: 28px !important; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .inc-sub-ph,
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .inc-sub-ico { height: 230px; min-height: 0; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) { align-items: start; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub > .yy { gap: 18px !important; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub > .yy > div { flex: 0 0 auto !important; width: auto !important; }
