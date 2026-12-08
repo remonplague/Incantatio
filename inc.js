@@ -9,6 +9,25 @@
   var d = document, H = d.documentElement;
   if (window.INC && window.INC.ready) return;
   var I = (window.INC = window.INC || {});
+  /* il compendio (inc-data.js) arriva solo quando serve */
+  var DATA_SRC = (function () { var s = d.currentScript && d.currentScript.src; return s ? s.replace(/inc(\.min)?\.js(\?.*)?$/, "inc-data$1.js") : ""; })();
+  var DATA_P = null;
+  function needData() {
+    if (window.INC_DATA && window.INC_DATA.incantesimi) return Promise.resolve(window.INC_DATA);
+    if (DATA_P) return DATA_P;
+    DATA_P = new Promise(function (res) {
+      if (!DATA_SRC) return res(window.INC_DATA || {});
+      var s = d.createElement("script");
+      s.src = DATA_SRC;
+      s.onload = function () { res(window.INC_DATA || {}); };
+      s.onerror = function () { DATA_P = null; res(window.INC_DATA || {}); };
+      d.head.appendChild(s);
+    });
+    return DATA_P;
+  }
+  function idle(fn, wait) {
+    setTimeout(function () { (window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(fn, { timeout: 4000 }); }, wait || 0);
+  }
 
   /* ---------- configurazione ---------- */
   var S = {
@@ -287,11 +306,11 @@
   /* fotografie magiche: si muovono piano, sempre in bianco e nero */
   function photo(src, cls, alt, extra) {
     if (!src) return "";
-    var url = /^\d{9,}-/.test(src) ? PH(src) : src;
-    return '<figure class="inc-photo' + (cls ? " " + cls : "") + '"' + (extra || "") + '><img src="' + esc(url) + '" alt="' + esc(alt || "") + '" loading="lazy" referrerpolicy="no-referrer"><i class="inc-grain" aria-hidden="true"></i></figure>';
+    var big = /inc-(sh|th|front)-ph/.test(cls || ""), url = /^\d{9,}-/.test(src) ? PH(src, big ? 1600 : /portrait|mood/.test(cls || "") ? 600 : 900) : src;
+    return '<figure class="inc-photo' + (cls ? " " + cls : "") + '"' + (extra || "") + '><img src="' + esc(url) + '" alt="' + esc(alt || "") + '" loading="' + (big ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer"><i class="inc-grain" aria-hidden="true"></i></figure>';
   }
 
-  I.u = { q: q, qa: qa, esc: esc, el: el, txt: txt, fold: fold, slug: slug, ls: ls, ss: ss, param: param, safe: safe, api: api, getDoc: getDoc, unHtml: unHtml, ago: ago, parseWhen: parseWhen, myId: myId, isStaff: isStaff, fid: fid, tid: tid, isGame: isGame, areaOf: areaOf, houseKey: houseKey, roman: roman, icDate: icDate, term: term, schoolYear: schoolYear, moon: moon, moonSvg: moonSvg, ico: ico, photo: photo };
+  I.u = { needData: needData, idle: idle, q: q, qa: qa, esc: esc, el: el, txt: txt, fold: fold, slug: slug, ls: ls, ss: ss, param: param, safe: safe, api: api, getDoc: getDoc, unHtml: unHtml, ago: ago, parseWhen: parseWhen, myId: myId, isStaff: isStaff, fid: fid, tid: tid, isGame: isGame, areaOf: areaOf, houseKey: houseKey, roman: roman, icDate: icDate, term: term, schoolYear: schoolYear, moon: moon, moonSvg: moonSvg, ico: ico, photo: photo };
 
   /* ---------- BBCode sicuro (ForumFree a volte lascia i tag crudi) ---------- */
   function bb(s) {
@@ -383,7 +402,7 @@
   }
 
   /* ---------- registro dei personaggi (dalle schede) ---------- */
-  var VER = "v5", TTL = 10 * 60 * 1000, IX = null;
+  var VER = "v5", TTL = 20 * 60 * 1000, IX = null;
   function threads(f) {
     return api("/api.php?f=" + f).then(function (j) {
       var list = (j.threads || []).slice(), pages = (j.info && j.info.pages) || 1, more = [];
@@ -1018,12 +1037,17 @@
     if (CERCASI.indexOf(f) > -1) classifieds();
     var main = q(".forum");
     if (f === S.manuale && main) {
-      var D = window.INC_DATA || {}, n = function (k) { var x = D[k] || {}; return x.items ? x.items.length : x.groups ? x.groups.reduce(function (a, g) { return a + g.items.length; }, 0) : x.shops ? x.shops.length : 0; };
+      var D = {}, n = function (k) { var x = D[k] || {}; return x.items ? x.items.length : x.groups ? x.groups.reduce(function (a, g) { return a + g.items.length; }, 0) : x.shops ? x.shops.length : 0; };
       var lab = { incantesimi: "incantesimi", pozioni: "pozioni", erbologia: "piante", bestiario: "creature", razze: "voci", mercato: "botteghe" };
       var idx = el("section", "inc-comp-idx", '<header class="inc-sec-h"><small class="inc-kicker">Da consultare prima del primo incantesimo</small><h2>Il Compendio</h2></header><div class="inc-comp-grid">' +
         COMPS.map(function (c) { return '<a class="inc-comp-card" href="' + compHref(c[0]) + '">' + ico(c[2], 34) + "<b>" + c[1] + "</b><small>" + (n(c[0]) ? n(c[0]) + " " + lab[c[0]] : "") + "</small></a>"; }).join("") + "</div>");
       var anchorM = q(".navsub.top") || main;
       anchorM.parentNode.insertBefore(idx, anchorM);
+      needData().then(function (DD) {
+        D = DD;
+        var cards = qa(".inc-comp-card small", idx);
+        COMPS.forEach(function (c, i) { if (cards[i] && n(c[0])) cards[i].textContent = n(c[0]) + " " + lab[c[0]]; });
+      });
     }
     if (f === S.schedario) {
       d.body.classList.add("inc-schedario");
@@ -1148,37 +1172,49 @@
     return String(v || "").split(/\s*[,;]\s*/).filter(Boolean).map(function (x) { return '<i class="inc-chip">' + esc(x) + "</i>"; }).join("");
   }
   function sheetHtml(c, t) {
-    var hk = houseKey(c.casa), H = HOUSES[hk];
-    var dl = [["Casa", c.casa], [/stud/.test(fold(c.ruolo)) ? "Anno" : "Occupazione", /stud/.test(fold(c.ruolo)) ? (c.anno ? (/^\d+$/.test(c.anno) ? roman(+c.anno) + " anno" : c.anno) : "") : c.occupazione || c.ruolo], ["Ruolo", c.ruolo], ["Sangue", c.sangue], ["Età", c.eta], ["Nascita", c.nascita], ["Residenza", c.residenza], ["Razza", c.razza], ["Animale", c.animale], ["Volto", c.volto], ["Interpretato da", c.player]]
-      .filter(function (x) { return x[1] && !/^da indicare$/i.test(x[1]) || x[0] === "Volto" && x[1]; });
-    if (c.status === "cimitero" && (c.morte || c.stato)) dl.unshift(["Morte", c.morte || c.stato]);
-    var abil = AB.map(function (a) {
-      var v = I.d.num(c[a[0]]), mo = I.d.modOf(c[a[0]]);
-      return '<div class="inc-ab"><span>' + a[1] + "</span><b>" + (v == null ? "—" : v) + "</b><em>" + I.d.sgn(mo) + "</em><small>" + a[2] + "</small></div>";
-    }).join("");
+    var hk = houseKey(c.casa), H = HOUSES[hk], stud = /stud/.test(fold(c.ruolo));
+    var facts = [["Casa", c.casa], [stud ? "Anno" : "Occupazione", stud ? (c.anno ? (/^\d+$/.test(c.anno) ? roman(+c.anno) + " anno" : c.anno) : "") : c.occupazione], ["Ruolo", c.ruolo], ["Sangue", c.sangue], ["Età", c.eta], ["Nascita", c.nascita], ["Residenza", c.residenza], ["Razza", c.razza], ["Animale", c.animale], ["Volto", c.volto], ["Interpretato da", c.player]]
+      .filter(function (x) { return x[1] && !/^da indicare$/i.test(x[1]); });
+    if (c.status === "cimitero" && (c.morte || c.stato)) facts.unshift(["Morte", c.morte || c.stato]);
+    var sec = c.secs || {}, parts = [], n = 0;
+    function part(id, title, kicker, body) { n++; parts.push([id, title, '<section class="inc-ds2-s" id="ds-' + id + '"><header class="inc-ds2-sh"><span class="inc-ds2-n">' + roman(n) + "</span><div><small class=\"inc-kicker\">" + kicker + "</small><h3>" + title + "</h3></div></header>" + body + "</section>"]); }
+    var truths = [["Patronus", c.patronus, "ciò che ti protegge", "star"], ["Molliccio", c.molliccio, "ciò che temi", "mask"], ["Amortentia", c.amortentia, "ciò che ami", "cauldron"]].filter(function (x) { return x[1]; });
+    if (c.citazione || truths.length) part("anima", "Chi è", "Ciò che la magia dice di te",
+      (c.citazione ? '<blockquote class="inc-ds2-q">' + esc(c.citazione.replace(/^["“«]|["”»]$/g, "")) + "</blockquote>" : "") +
+      (truths.length ? '<div class="inc-ds2-truths">' + truths.map(function (x) { return "<div>" + ico(x[3], 22) + "<small>" + x[0] + "</small><b>" + esc(x[1]) + "</b><em>" + x[2] + "</em></div>"; }).join("") + "</div>" : ""));
+    if (c.bacchetta) part("bacchetta", "La bacchetta", "Ollivander · fabbricanti di bacchette pregiate dal 382 a.C.",
+      '<div class="inc-ds2-wand">' + wandParts(c.bacchetta).map(function (x) { return "<div><small>" + x[0] + "</small><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div>");
     var lv = I.d.num(c.livello), pr = I.d.profOf(c.livello);
-    var tabs = [], sec = c.secs || {};
-    c.order.forEach(function (o) { if (sec[o[0]]) tabs.push([o[0], o[1], sec[o[0]]]); });
-    var baule = (c.borsellino || c.inventario || sec.inventario) ? '<div class="inc-baule">' + (c.borsellino ? '<p class="inc-purse">' + ico("coin", 18) + "<b>Borsellino</b> " + esc(c.borsellino) + "</p>" : "") + (c.inventario ? '<ul class="inc-inv">' + String(c.inventario).split(/\s*[,;]\s*/).filter(Boolean).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + '<p class="inc-note">Gli acquisti si fanno giocando: <a href="' + compHref("mercato") + '">il Mercato</a> elenca botteghe e prezzi.</p></div>' : "";
-    if (baule && !sec.inventario) tabs.push(["baule", "Baule", null, baule]);
-    var no = String(t).slice(-5);
-    return '<article class="inc-ds' + (hk ? " h-" + hk : "") + " st-" + c.status + '">' +
-      '<header class="inc-ds-h"><span>Ministero della Magia · Ufficio Registrazione della Popolazione Magica</span><span>Fascicolo N° ' + no + (c.status !== "approvata" ? ' · <i class="inc-stamp">' + I.d.statusLabel(c.status) + "</i>" : ' · <i class="inc-stamp">Approvata</i>') + "</span></header>" +
-      '<div class="inc-ds-top"><div class="inc-ds-ph">' + (c.ritratto ? photo(c.ritratto, "inc-ph-portrait", c.nome) : '<span class="inc-mono">' + esc(c.nome.charAt(0)) + "</span>") + '<i class="inc-clip" aria-hidden="true"></i>' + (H ? '<span class="inc-ds-house">' + H.n + "<small>" + H.v + "</small></span>" : "") + "</div>" +
-      '<div class="inc-ds-id">' + (c.alias ? "<small>detto “" + esc(c.alias) + "”</small>" : "<small>Strega o mago registrato</small>") + "<h2>" + esc(c.nome) + "</h2>" + '<p class="inc-ds-sub">' + esc(subOf(c)) + "</p>" +
-      '<dl class="inc-ds-dl">' + dl.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
-      (c.citazione ? '<blockquote class="inc-ds-q">' + esc(c.citazione.replace(/^["“«]|["”»]$/g, "")) + "</blockquote>" : "") + "</div></div>" +
-      '<div class="inc-ds-two">' + (c.bacchetta ? '<section class="inc-wandcard"><small class="inc-kicker">Ollivander · Fabbricanti di bacchette pregiate dal 382 a.C.</small><h3>La bacchetta</h3><dl>' + wandParts(c.bacchetta).map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl></section>" : "") +
-      (c.patronus || c.molliccio || c.amortentia ? '<section class="inc-truths"><small class="inc-kicker">Ciò che la magia dice di te</small><dl>' + [["Patronus", c.patronus, "ciò che ti protegge"], ["Molliccio", c.molliccio, "ciò che temi"], ["Amortentia", c.amortentia, "ciò che ami"]].filter(function (x) { return x[1]; }).map(function (x) { return "<div><dt>" + x[0] + "<small>" + x[2] + "</small></dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl></section>" : "") + "</div>" +
-      (lv != null || c.forza ? '<section class="inc-wands"><header><small class="inc-kicker">W.A.N.D.S.</small><h3>Caratteristiche</h3></header>' +
-        '<div class="inc-wands-top">' + [["Livello", lv == null ? "—" : lv, I.d.levelYear(c.livello)], ["Punti ferita", c.pf || "—", ""], ["Classe armatura", c.ca || "—", ""], ["Competenza", I.d.sgn(pr), ""], ["Corruzione", I.d.num(c.corruzione) || 0, I.d.corrTier(c.corruzione)]].map(function (x) { return "<div><b>" + esc(x[1]) + "</b><span>" + x[0] + "</span>" + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</div>"; }).join("") + "</div>" +
+    if (lv != null || c.forza) {
+      var abil = AB.map(function (a) {
+        var v = I.d.num(c[a[0]]), mo = I.d.modOf(c[a[0]]);
+        return '<div class="inc-ab"><span>' + a[1] + "</span><b>" + (v == null ? "—" : v) + "</b><em>" + I.d.sgn(mo) + "</em><small>" + a[2] + "</small></div>";
+      }).join("");
+      part("wands", "Caratteristiche", "W.A.N.D.S. · il registro delle capacità",
+        '<div class="inc-wands"><div class="inc-wands-top">' + [["Livello", lv == null ? "—" : lv, I.d.levelYear(c.livello)], ["Punti ferita", c.pf || "—", ""], ["Classe armatura", c.ca || "—", ""], ["Competenza", I.d.sgn(pr), ""], ["Corruzione", I.d.num(c.corruzione) || 0, I.d.corrTier(c.corruzione)]].map(function (x) { return "<div><b>" + esc(x[1]) + "</b><span>" + x[0] + "</span>" + (x[2] ? "<small>" + esc(x[2]) + "</small>" : "") + "</div>"; }).join("") + "</div>" +
         '<div class="inc-abs">' + abil + "</div>" +
         '<dl class="inc-wands-dl">' + [["Stile di lancio", c.stile], ["Scuola di magia", c.scuolam], ["Background", c.background]].filter(function (x) { return x[1]; }).map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
-        (c.competenze ? '<div class="inc-tags"><b>Competenze</b>' + chips(c.competenze) + "</div>" : "") + (c.talenti ? '<div class="inc-tags"><b>Talenti</b>' + chips(c.talenti) + "</div>" : "") + (c.doni ? '<div class="inc-tags"><b>Doni</b>' + chips(c.doni) + "</div>" : "") + "</section>" : "") +
-      (c.mood && c.mood.length ? '<section class="inc-mood">' + c.mood.slice(0, 9).map(function (u) { return photo(u, "inc-mood-ph", ""); }).join("") + "</section>" : "") +
-      (tabs.length ? '<section class="inc-ds-tabs"><nav role="tablist">' + tabs.map(function (x, i) { return '<button type="button" role="tab" data-k="' + x[0] + '"' + (i ? "" : ' class="on"') + ">" + esc(x[1]) + "</button>"; }).join("") + "</nav>" +
-        tabs.map(function (x, i) { return '<div class="inc-ds-pane' + (i ? "" : " on") + '" data-k="' + x[0] + '">' + (x[3] || (x[0] === "legami" ? bonds(x[2]) : para(x[2]))) + "</div>"; }).join("") + "</section>" : "") +
-      "</article>";
+        (c.competenze ? '<div class="inc-tags"><b>Competenze</b>' + chips(c.competenze) + "</div>" : "") + (c.talenti ? '<div class="inc-tags"><b>Talenti</b>' + chips(c.talenti) + "</div>" : "") + (c.doni ? '<div class="inc-tags"><b>Doni</b>' + chips(c.doni) + "</div>" : "") + "</div>");
+    }
+    var KICK = { aspetto: "Come lo si riconosce", carattere: "Come si comporta", storia: "Da dove viene", legami: "Chi conta per lui o per lei", poteri: "Ciò che sa fare", curiosita: "Dettagli sparsi" };
+    c.order.forEach(function (o) {
+      if (!sec[o[0]] || o[0] === "inventario") return;
+      part(o[0], esc(o[1]), KICK[o[0]] || "Dal fascicolo", o[0] === "legami" ? bonds(sec[o[0]]) : '<div class="inc-ds2-prose">' + para(sec[o[0]]) + "</div>");
+    });
+    if (c.borsellino || c.inventario || sec.inventario) part("baule", "Il baule", "Borsellino e inventario",
+      '<div class="inc-baule">' + (c.borsellino ? '<p class="inc-purse">' + ico("coin", 18) + "<b>Borsellino</b> " + esc(c.borsellino) + "</p>" : "") +
+      (c.inventario ? '<ul class="inc-inv">' + String(c.inventario).split(/\s*[,;]\s*/).filter(Boolean).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+      (sec.inventario ? '<div class="inc-ds2-prose">' + para(sec.inventario) + "</div>" : "") +
+      '<p class="inc-baule-n">Gli acquisti si fanno giocando: <a href="' + compHref("mercato") + '">il Mercato</a> elenca botteghe e prezzi.</p></div>');
+    if (c.mood && c.mood.length) part("mood", "Moodboard", "Ritagli e fotografie", '<div class="inc-mood">' + c.mood.slice(0, 9).map(function (u) { return photo(u, "inc-mood-ph", ""); }).join("") + "</div>");
+    var no = String(t).slice(-5);
+    return '<article class="inc-ds inc-ds2' + (hk ? " h-" + hk : "") + " st-" + c.status + '">' +
+      '<header class="inc-ds-h"><span>Ministero della Magia · Ufficio Registrazione della Popolazione Magica</span><span>Fascicolo N° ' + no + ' · <i class="inc-stamp">' + (I.d.statusLabel(c.status) || "Approvata") + "</i></span></header>" +
+      '<div class="inc-ds2-g"><aside class="inc-ds2-side"><div class="inc-ds-ph">' + (c.ritratto ? photo(c.ritratto, "inc-ph-portrait", c.nome) : '<span class="inc-mono">' + esc(c.nome.charAt(0)) + "</span>") + '<i class="inc-clip" aria-hidden="true"></i>' + (H ? '<span class="inc-ds-house">' + H.n + "<small>" + H.v + "</small></span>" : "") + "</div>" +
+      '<div class="inc-ds2-id">' + (c.alias ? "<small>detto “" + esc(c.alias) + "”</small>" : "<small>Strega o mago registrato</small>") + "<h2>" + esc(c.nome) + '</h2><p class="inc-ds-sub">' + esc(subOf(c)) + "</p></div>" +
+      '<dl class="inc-ds2-facts">' + facts.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      (parts.length > 1 ? '<nav class="inc-ds2-toc" aria-label="Nel fascicolo"><small class="inc-kicker">Nel fascicolo</small>' + parts.map(function (x, i) { return '<a href="#ds-' + x[0] + '"><i>' + roman(i + 1) + "</i>" + x[1] + "</a>"; }).join("") + "</nav>" : "") +
+      "</aside>" + '<div class="inc-ds2-main">' + parts.map(function (x) { return x[2]; }).join("") + "</div></div></article>";
   }
   function bonds(s) {
     var rows = String(s || "").split("\n").filter(function (l) { return l.trim(); });
@@ -1423,11 +1459,18 @@
     var body = el("div", "inc-cp-body");
     wrap.appendChild(body);
     cell.appendChild(wrap);
-    if (!data) { body.innerHTML = '<p class="inc-empty">Il compendio non è ancora arrivato.</p>'; return; }
-    if (COMPDEF[kind]) listView(kind, body, data);
-    else if (kind === "razze") razzeView(body, data);
-    else if (kind === "mercato") mercatoView(body, data);
-    if (kind === "bestiario") body.insertAdjacentHTML("afterbegin", '<dl class="inc-cls">' + Object.keys(CLS).map(function (k) { return "<div><dt>" + k + "</dt><dd>" + CLS[k] + "</dd></div>"; }).join("") + "</dl>");
+    body.innerHTML = '<p class="inc-empty">Si sfoglia il compendio…</p>';
+    needData().then(function (D) {
+      var data = D[kind];
+      if (!data) { body.innerHTML = '<p class="inc-empty">Il compendio non è ancora arrivato.</p>'; return; }
+      body.innerHTML = "";
+      if (COMPDEF[kind]) listView(kind, body, data);
+      else if (kind === "razze") razzeView(body, data);
+      else if (kind === "mercato") mercatoView(body, data);
+      if (kind === "bestiario") body.insertAdjacentHTML("afterbegin", '<dl class="inc-cls">' + Object.keys(CLS).map(function (k) { return "<div><dt>" + k + "</dt><dd>" + CLS[k] + "</dd></div>"; }).join("") + "</dl>");
+      d.dispatchEvent(new CustomEvent("inc:comp"));
+    });
+    return;
   }
   I.comp = { render: render };
 
@@ -1474,8 +1517,32 @@
     [/^amministrazione/i, "crown", "Pannello"],
     [/^moderazione/i, "key", "Moderazione"]
   ];
+  var XM = [
+    [/invia nuovo messaggio/i, "quill", "Scrivi una lettera"], [/visualizza messaggi/i, "mail", "La tua posta"], [/modifica cartelle/i, "book", "Cartelle"], [/archiviazione/i, "scroll", "Archivio delle lettere"], [/rubrica/i, "users", "Rubrica"], [/blocco note/i, "note", "Appunti"],
+    [/discussioni attive/i, "fire", "Discussioni attive"], [/discussioni popolari/i, "star", "Le più lette"], [/^iscrizioni/i, "bell", "Discussioni che segui"], [/centro notifiche/i, "bell", "Centro notifiche"], [/gi\S lette/i, "eye", "Segna tutto come letto"], [/le mie discussioni/i, "quill", "Le mie discussioni"], [/i miei messaggi/i, "scroll", "I miei messaggi"], [/i miei post/i, "chat", "Cronologia dei miei post"], [/newsletter/i, null], [/messaggi del sito/i, "crown", "Messaggi del sito"],
+    [/^sito web/i, "gear", "Impostazioni del sito"], [/^grafica/i, "wand", "Grafica"], [/funzioni aggiuntive/i, "star", "Funzioni aggiuntive"],
+    [/staff/i, "crown", "La redazione"], [/online|collegati/i, "eye", "Chi c’è al castello"], [/^utenti$/i, "users", "Utenti"], [/utenti/i, "users", "L’albo degli iscritti"]
+  ];
+  var XMH = { Gufi: "La gufiera", Discussioni: "Le discussioni", Albo: "L’albo", Pannello: "La redazione", Moderazione: "Moderazione", Altro: "ForumFree" };
+  function xMenu(li, label) {
+    var ul = q(":scope > ul", li);
+    if (!ul) return;
+    if (XMH[label] && !q(".inc-mb-h", ul)) ul.insertAdjacentHTML("afterbegin", '<li class="inc-mb-h">' + XMH[label] + "</li>");
+    qa(":scope > li > a", ul).forEach(function (a) {
+      if (a.getAttribute("data-x2")) return;
+      a.setAttribute("data-x2", "1");
+      var t = txt(a);
+      for (var i = 0; i < XM.length; i++) if (XM[i][0].test(t)) {
+        if (!XM[i][1]) { a.parentNode.style.display = "none"; return; }
+        a.innerHTML = ico(XM[i][1], 15) + "<span>" + esc(XM[i][2]) + "</span>";
+        return;
+      }
+      a.insertAdjacentHTML("afterbegin", ico("seal", 15));
+    });
+  }
   function xDeco(li, a, icon, label) {
     li.classList.add("inc-mb-i");
+    xMenu(li, label);
     a.title = label;
     var orig;
     function sync() {
@@ -1520,9 +1587,10 @@
     var dt = q(".inc-mb-date", mw);
     if (dt) {
       var t = icDate(), mo = moon(t.d);
-      dt.innerHTML = '<span class="inc-mb-day">' + moonSvg(mo.frac, 13) + esc(xDay(t)) + '</span><span class="inc-mb-clock" title="Ora nelle Highlands"></span>';
+      dt.innerHTML = '<a class="inc-mb-seal" href="/" title="Prima pagina"><b>I</b></a><span class="inc-mb-dates"><b>' + esc(xDay(t)) + "</b><small>" + moonSvg(mo.frac, 12) + esc(mo.name) + ' · <span class="inc-mb-clock" title="Ora nelle Highlands"></span> nelle Highlands</small></span>';
+      dt.insertAdjacentHTML("afterend", '<button type="button" class="inc-mb-find" data-x="find">' + ico("search", 15) + '<span>Cerca nell’archivio della gazzetta…</span><kbd>/</kbd></button>');
       var ck = q(".inc-mb-clock", dt);
-      var tick = function () { try { ck.textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); } catch (e) {} };
+      var tick = function () { try { ck.textContent = "ore " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); } catch (e) {} };
       tick();
       setInterval(tick, 20000);
     }
@@ -1546,6 +1614,14 @@
       for (var i = 0; i < XBAR.length; i++) if (XBAR[i][0].test(lab)) { xDeco(li, a, XBAR[i][1], XBAR[i][2]); return; }
     });
   }
+
+  d.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault();
+    xFind();
+  });
 
   /* ---------- i segnalibri: le linguette sul bordo destro della gazzetta ---------- */
   function xRail() {
@@ -1576,13 +1652,13 @@
       '<button type="button" class="inc-rl-i" data-x="up"><span class="inc-rl-lab">Torna su</span><span class="inc-rl-tab">' + ico("up", 17) + "</span></button></div>";
     d.body.appendChild(nav);
     H.classList.add("inc-has-rail");
-    if (myId()) setTimeout(function () {
+    if (myId()) idle(function () {
       xTurns().then(function (r) {
         var n = r.next.length, b = q(".inc-rl-n", nav);
         if (b) b.textContent = n ? String(n) : "";
         nav.classList.toggle("has-turn", n > 0);
       });
-    }, 2500);
+    }, 3000);
   }
 
   /* ---------- finestre: taccuino e archivio ---------- */
@@ -1623,13 +1699,13 @@
     }).catch(function () { return []; });
   }
   function xTopics(fids, key) {
-    var hit = ss(key);
-    if (hit && hit.list && Date.now() - hit.at < 5 * 60e3) return Promise.resolve(hit.list);
+    var hit = ls(key);
+    if (hit && hit.list && Date.now() - hit.at < 10 * 60e3) return Promise.resolve(hit.list);
     if (X[key]) return X[key];
     X[key] = xPool(fids, 6, xThreads).then(function (r) {
       var list = [];
       r.forEach(function (x) { if (x) list = list.concat(x); });
-      ss(key, { at: Date.now(), list: list });
+      ls(key, { at: Date.now(), list: list });
       X[key] = null;
       return list;
     });
@@ -1663,8 +1739,8 @@
   function xTurns(force) {
     var me = myId();
     if (!me) return Promise.resolve({ next: [], wait: [] });
-    var hit = ss("turns");
-    if (!force && hit && hit.me === me && Date.now() - hit.at < 5 * 60e3) return Promise.resolve(hit);
+    var hit = ls("turns");
+    if (!force && hit && hit.me === me && Date.now() - hit.at < 10 * 60e3) return Promise.resolve(hit);
     if (X.turns) return X.turns;
     X.turns = Promise.all([I.d.mine(), xGameTopics(), xByT()]).then(function (r) {
       var keys = {};
@@ -1680,7 +1756,7 @@
           if (tr.next && keys[tr.next]) out.next.push(row);
           else out.wait.push(row);
         });
-        ss("turns", out);
+        ls("turns", out);
         X.turns = null;
         return out;
       });
@@ -1731,7 +1807,11 @@
   /* ---------- l'archivio: la ricerca della gazzetta ---------- */
   function xFindPool() {
     if (X.pool) return X.pool;
-    var D = window.INC_DATA || {}, items = [];
+    X.pool = needData().then(xFindPool2);
+    return X.pool;
+  }
+  function xFindPool2(D) {
+    var items = [];
     [["incantesimi", "Incantesimi"], ["pozioni", "Pozioni"], ["erbologia", "Erbologia"], ["bestiario", "Bestiario"]].forEach(function (k) {
       ((D[k[0]] || {}).items || []).forEach(function (x) {
         var sub = [x.it, x.sc, x.cl, x.tipo, x.t].filter(function (v) { return v && typeof v === "string"; }).slice(0, 2).join(" · ");
@@ -1745,7 +1825,7 @@
     Object.keys(NAMES).forEach(function (f) {
       items.push({ g: "Luoghi e sezioni", n: NAMES[f], s: isGame(f) ? ((AREAS[areaOf(f)] || {}).n || "Luogo di gioco") : "Fuori dal gioco", h: "/?f=" + f, k: fold(NAMES[f]) });
     });
-    X.pool = Promise.all([I.d.chars().catch(function () { return []; }), xAllTopics().catch(function () { return []; })]).then(function (r) {
+    return Promise.all([I.d.chars().catch(function () { return []; }), xAllTopics().catch(function () { return []; })]).then(function (r) {
       r[0].forEach(function (c) {
         items.push({ g: "Personaggi", n: c.nome, s: [I.d.subOf(c), I.d.statusLabel(c.status)].filter(Boolean).join(" · "), h: "/?t=" + c.t, img: c.ritratto || "", k: fold([c.nome, c.alias, c.casa, c.occupazione, c.volto, c.player].join(" ")) });
       });
@@ -1754,7 +1834,6 @@
       });
       return items;
     });
-    return X.pool;
   }
   function xMark(s, qy) {
     var f = fold(s), i = qy ? f.indexOf(qy) : -1;
@@ -1807,7 +1886,7 @@
     });
     /* nel compendio: #q=nome apre la voce cercata */
     var m = location.hash.match(/^#q=(.+)/);
-    if (m) {
+    if (m) d.addEventListener("inc:comp", function () {
       var inp = q(".inc-cp-f input");
       if (inp) {
         inp.value = decodeURIComponent(m[1]);
@@ -1815,13 +1894,13 @@
         var w = q(".inc-cp-f");
         if (w) setTimeout(function () { w.scrollIntoView({ block: "start" }); scrollBy(0, -90); }, 200);
       }
-    }
+    }, { once: true });
   }
 
   /* ---------- il bollettino (al posto delle statistiche di ForumFree) ---------- */
   function xMembers() {
-    var hit = ss("mem");
-    if (hit && hit.at > Date.now() - 10 * 60e3) return Promise.resolve(hit.users);
+    var hit = ls("mem");
+    if (hit && hit.at > Date.now() - 15 * 60e3) return Promise.resolve(hit.users);
     return getDoc("/?act=Members&max_results=100&sort_key=posts&sort_order=desc").then(function (doc) {
       var ids = qa(".members .big_list > li", doc).map(function (li) { return (li.className.match(/box_m(\d+)/) || [])[1]; }).filter(Boolean).slice(0, 120);
       var chunks = [];
@@ -1835,54 +1914,108 @@
           if (/^m\d+$/.test(k) && u && u.id && !+u.banned) users.push({ id: String(u.id), nick: u.nickname, ava: u.avatar || "", grp: (u.group && u.group.name) || "", cls: (u.group && u.group["class"]) || "", act: Date.parse(u.lastActivity || u.lastVisit) || 0, on: /online/i.test(u.status || ""), reg: Date.parse(u.registration) || 0, msg: u.messages || 0 });
         });
       });
-      ss("mem", { at: Date.now(), users: users });
+      ls("mem", { at: Date.now(), users: users });
       return users;
     }).catch(function () { return []; });
   }
   function xPerson(u, sub) {
     return '<a class="inc-bul-p" href="/?act=Profile&MID=' + esc(u.id) + '">' + xAvatar(u.ava, u.nick) + "<span><b>" + esc(u.nick) + "</b><small>" + esc(sub || u.grp || "") + "</small></span></a>";
   }
+  function xMedal(u, sub) {
+    return '<a class="inc-bul-m" href="/?act=Profile&MID=' + esc(u.id) + '" title="' + esc(u.nick + (sub ? " · " + sub : "")) + '">' + xAvatar(u.ava, u.nick) + "<b>" + esc(u.nick) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</a>";
+  }
   function xBulletin() {
     if (d.body.id !== "board" || q(".inc-bul")) return;
     var top = q("li.skin_tbl.top"), bot = q("li.skin_tbl.bottom");
     if (!top && !bot) return;
-    var on = top ? qa("ol.users > li > a", top).map(function (a) { return { id: ((a.getAttribute("href") || "").match(/MID=(\d+)/i) || [])[1] || "", nick: txt(a), title: a.title || "" }; }) : [];
+    var on = top ? qa("ol.users > li > a", top).map(function (a) { return { id: ((a.getAttribute("href") || "").match(/MID=(\d+)/i) || [])[1] || "", nick: txt(a), ava: "" }; }) : [];
     function num(sel) { var e = top ? q(sel + " b", top) : null; return e ? txt(e) : "0"; }
     var st = bot ? txt(q(".zz", bot) || bot) : "";
     function grab(re) { var m = st.match(re); return m ? m[1] : "—"; }
     var rec = st.match(/stato di\s*(\d+)\s*il\s*([\d/]+)/i), lastA = bot ? q(".lastreg a", bot) : null, topA = bot ? q("#top a", bot) : null;
     var legend = top ? qa("dl.groups a", top).map(txt).filter(Boolean) : [];
-    if (!legend.length && top) { var dd = q("dl.groups dd", top); if (dd) legend = txt(dd).split(/[\],]+/).map(function (s) { return s.trim(); }).filter(Boolean); }
-    var nums = [["Messaggi", grab(/([\d.]+)\s*messaggi/i)], ["Discussioni", grab(/([\d.]+)\s*discussioni/i)], ["Iscritti", grab(/([\d.]+)\s*utenti/i)], ["Visite", grab(/([\d.]+)\s*visite totali/i)], ["Nel mese", grab(/([\d.]+)\s*visite mensili/i)]];
+    if (!legend.length && top) { var dd = q("dl.groups dd", top); if (dd) legend = txt(dd).split(/[\],]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+    var nums = [[grab(/([\d.]+)\s*messaggi/i), "messaggi"], [grab(/([\d.]+)\s*discussioni/i), "discussioni"], [grab(/([\d.]+)\s*utenti/i), "iscritti"], [grab(/([\d.]+)\s*visite totali/i), "visite"], [grab(/([\d.]+)\s*visite mensili/i), "questo mese"]];
     var sec = el("section", "inc-bul");
-    sec.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Ultima pagina</small><h2>Il bollettino</h2><p>Chi c’è al castello, chi è passato di qui, e i numeri della gazzetta.</p></header>' +
-      '<div class="inc-bul-g">' +
-      '<article class="inc-bul-c"><h3><i class="inc-bul-dot"></i>Al castello adesso <small>' + on.length + "</small></h3>" +
-      '<div class="inc-bul-ppl" data-now>' + (on.length ? on.map(function (u) { return '<a class="inc-bul-p" href="/?act=Profile&MID=' + esc(u.id) + '" title="' + esc(u.title) + '">' + xAvatar("", u.nick) + "<span><b>" + esc(u.nick) + "</b><small>" + esc(u.title.replace(/^Ultima attivit\S+\s*/i, "")) + "</small></span></a>"; }).join("") : '<p class="inc-empty">Corridoi vuoti. Si sentono solo i ritratti.</p>') + "</div>" +
-      '<p class="inc-bul-sub">' + esc(num(".online_guests")) + " visitatori · " + esc(num(".online_anon")) + ' nascosti sotto il mantello · <a href="/?act=Online">chi c’è e dove</a></p></article>' +
-      '<article class="inc-bul-c"><h3>' + ico("hourglass", 15) + 'Passati di qui oggi</h3><div class="inc-bul-ppl" data-day><p class="inc-empty">Si leggono le firme sul registro…</p></div>' +
-      "<h3>" + ico("crown", 15) + 'La redazione</h3><div class="inc-bul-ppl is-staff" data-staff></div></article>' +
-      '<article class="inc-bul-c inc-bul-num"><h3>' + ico("scroll", 15) + 'I numeri della gazzetta</h3><dl class="inc-bul-n">' + nums.map(function (n) { return "<div><dd>" + esc(n[1]) + "</dd><dt>" + n[0] + "</dt></div>"; }).join("") + "</dl>" +
-      '<ul class="inc-bul-l">' + (lastA ? '<li><span>Ultimo arrivato</span><a href="' + esc(lastA.getAttribute("href")) + '">' + esc(txt(lastA)) + "</a></li>" : "") +
-      (rec ? "<li><span>Record di presenze</span><b>" + esc(rec[1]) + " il " + esc(rec[2]) + "</b></li>" : "") +
-      (topA ? '<li><span>Top Forum</span><a href="' + esc(topA.href) + '" target="_blank" rel="nofollow">' + esc(txt(q("b", topA) || topA)) + "</a></li>" : "") + "</ul>" +
+    sec.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Ultima pagina</small><h2>Il bollettino</h2><p>Chi c’è al castello, chi è passato di qui, chi è appena arrivato, e i numeri della gazzetta.</p></header>' +
+      '<div class="inc-bul-band">' + nums.map(function (n) { return "<div><b>" + esc(n[0]) + "</b><span>" + n[1] + "</span></div>"; }).join('<i aria-hidden="true">❦</i>') + "</div>" +
+      '<p class="inc-bul-rec">' + (rec ? "Record di presenze: <b>" + esc(rec[1]) + "</b> il " + esc(rec[2]) : "") + (topA ? (rec ? " · " : "") + 'Top Forum: <a href="' + esc(topA.href) + '" target="_blank" rel="nofollow">' + esc(txt(q("b", topA) || topA)) + "</a>" : "") + "</p>" +
+      '<div class="inc-bul-g4">' +
+      '<article class="inc-bul-c"><h3><i class="inc-bul-dot"></i>Al castello adesso<small>' + on.length + '</small></h3><div class="inc-bul-meds" data-now>' + (on.length ? on.map(function (u) { return xMedal(u, "qui ora"); }).join("") : '<p class="inc-empty">Corridoi vuoti. Si sentono solo i ritratti.</p>') + "</div>" +
+      '<p class="inc-bul-sub">' + esc(num(".online_guests")) + " visitatori · " + esc(num(".online_anon")) + ' sotto il mantello dell’invisibilità · <a href="/?act=Online">chi c’è e dove</a></p></article>' +
+      '<article class="inc-bul-c"><h3>' + ico("hourglass", 15) + 'Passati di qui<small>7 giorni</small></h3><div class="inc-bul-ppl" data-week><p class="inc-empty">Si leggono le firme sul registro…</p></div></article>' +
+      '<article class="inc-bul-c inc-bul-newc"><h3>' + ico("seal", 15) + 'Ultima scheda approvata</h3><div data-newpg><p class="inc-empty">Si cerca il sigillo più fresco…</p></div>' +
+      (lastA ? '<p class="inc-bul-sub">Ultimo iscritto alla gazzetta: <a href="' + esc(lastA.getAttribute("href")) + '">' + esc(txt(lastA)) + "</a></p>" : "") + "</article>" +
+      '<article class="inc-bul-c"><h3>' + ico("crown", 15) + 'Le Case</h3><div class="inc-bul-houses" data-houses></div><h3>' + ico("quill", 15) + 'La redazione</h3><div class="inc-bul-meds is-staff" data-staff></div>' +
       (legend.length ? '<p class="inc-bul-leg">' + legend.map(function (g) { return "<span>" + esc(g) + "</span>"; }).join("") + "</p>" : "") + "</article></div>";
     var anc = top || bot;
     while (anc.parentNode && anc.parentNode !== d.body && !(anc.parentNode.classList && anc.parentNode.classList.contains("container"))) anc = anc.parentNode;
     anc.parentNode.insertBefore(sec, anc.nextSibling);
     [top, bot].forEach(function (b) { if (b) b.classList.add("inc-ff-off"); });
+    I.d.chars().then(function (l) {
+      var live = l.filter(function (c) { return c.status === "approvata" || c.status === "png"; });
+      var by = {}, max = 1;
+      live.forEach(function (c) { var k = houseKey(c.casa) || "altri"; by[k] = (by[k] || 0) + 1; });
+      var rows = Object.keys(HOUSES).map(function (k) { return [HOUSES[k].n, by[k] || 0, k]; }).concat(by.altri ? [["Senza Casa", by.altri, "altri"]] : []);
+      rows.forEach(function (r) { if (r[1] > max) max = r[1]; });
+      q("[data-houses]", sec).innerHTML = rows.map(function (r) { return '<div class="inc-bul-h h-' + r[2] + '"><span>' + esc(r[0]) + '</span><i><em style="width:' + Math.round(r[1] / max * 100) + '%"></em></i><b>' + r[1] + "</b></div>"; }).join("");
+      var nw = l.filter(function (c) { return c.status === "approvata"; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
+      q("[data-newpg]", sec).innerHTML = nw ? '<a class="inc-bul-pg" href="/?t=' + nw.t + '">' + (nw.ritratto ? photo(nw.ritratto, "inc-ph-portrait", nw.nome) : '<span class="inc-mono">' + esc(nw.nome.charAt(0)) + "</span>") + "<span><b>" + esc(nw.nome) + "</b><small>" + esc(I.d.subOf(nw)) + "</small><em>interpretato da " + esc(nw.player || "—") + "</em></span></a>" : '<p class="inc-empty">Nessun sigillo, per ora.</p>';
+    });
     xMembers().then(function (users) {
       var byId = {};
       users.forEach(function (u) { byId[u.id] = u; });
-      qa("[data-now] .inc-bul-p", sec).forEach(function (a) {
-        var id = ((a.getAttribute("href") || "").match(/MID=(\d+)/i) || [])[1], u = byId[id];
-        if (u) a.outerHTML = xPerson(u, (u.grp ? u.grp + " · " : "") + "qui ora");
-      });
-      var day = users.filter(function (u) { return u.on || Date.now() - u.act < 864e5; }).sort(function (a, b) { return b.act - a.act; });
-      q("[data-day]", sec).innerHTML = day.length ? day.slice(0, 18).map(function (u) { return xPerson(u, u.on ? "qui ora" : ago(u.act)); }).join("") : '<p class="inc-empty">Nessuno, oggi.</p>';
+      var now = q("[data-now]", sec);
+      if (on.length) now.innerHTML = on.map(function (u) { var x = byId[u.id] || u; return xMedal(x, "qui ora"); }).join("");
+      var week = users.filter(function (u) { return u.on || Date.now() - u.act < 7 * 864e5; }).sort(function (a, b) { return b.act - a.act; });
+      q("[data-week]", sec).innerHTML = week.length ? week.slice(0, 12).map(function (u) { return xPerson(u, u.on ? "qui ora" : ago(u.act)); }).join("") : '<p class="inc-empty">Nessuno, questa settimana.</p>';
       var staff = users.filter(function (u) { return /staff|ammin|moder|admin/i.test(u.grp); });
-      q("[data-staff]", sec).innerHTML = staff.length ? staff.map(function (u) { return xPerson(u, u.grp); }).join("") : '<p class="inc-empty">La redazione è fuori a pranzo.</p>';
+      q("[data-staff]", sec).innerHTML = staff.length ? staff.map(function (u) { return xMedal(u, u.grp); }).join("") : '<p class="inc-empty">La redazione è fuori a pranzo.</p>';
     });
+  }
+
+  /* ---------- l'indice della gazzetta (al posto delle categorie di ForumFree) ---------- */
+  function xIndex() {
+    if (d.body.id !== "board" || q(".inc-idx")) return;
+    var board = q(".board");
+    if (!board) return;
+    var cats = qa(":scope > li.skin_tbl", board).filter(function (li) { return !li.classList.contains("inc-cat-game") && q(".big_list > li", li); });
+    if (!cats.length) return;
+    var page = 1;
+    var html = cats.map(function (cat) {
+      var rows = qa(".big_list > li", cat).map(function (r) {
+        var a = q(".bb h3 a", r);
+        if (!a) return "";
+        var f = ((a.getAttribute("href") || "").match(/f=(\d+)/) || [])[1] || "";
+        var desc = txt(q(".desc", r)), subs = qa(".subs dd a", r), off = OFF[f];
+        var tp = txt(q(".topics em", r)) || "0", rp = txt(q(".replies em", r)) || "0";
+        var lw = q(".zz .where a", r), lu = q(".zz .who a", r), lt = txt(q(".zz .when", r)).replace(/,.*$/, "");
+        var unread = /(^|\s)on(\s|$)/.test(r.className);
+        page++;
+        return '<article class="inc-idx-r' + (unread ? " is-new" : "") + '">' +
+          '<a class="inc-idx-ph" href="/?f=' + f + '">' + (off ? photo(off[0], "", NAMES[f] || txt(a)) : "") + '<span class="inc-idx-pg">pag. ' + roman(page) + "</span></a>" +
+          '<div class="inc-idx-b"><h4><a href="/?f=' + f + '">' + esc(txt(a)) + "</a>" + (unread ? '<i class="inc-idx-new">Novità</i>' : "") + "</h4>" +
+          (off ? '<p class="inc-idx-line">' + esc(off[1]) + "</p>" : "") + (desc ? '<p class="inc-idx-desc">' + esc(desc) + "</p>" : "") +
+          (subs.length ? '<p class="inc-idx-subs">' + subs.map(function (x) { return '<a href="' + esc(x.getAttribute("href")) + '">' + esc(txt(x)) + "</a>"; }).join("") + "</p>" : "") +
+          '<footer class="inc-idx-f"><span><b>' + esc(tp) + "</b> discussioni</span><span><b>" + esc(rp) + "</b> risposte</span>" +
+          (lw ? '<span class="inc-idx-last">' + ico("quill", 13) + '<a href="' + esc(lw.getAttribute("href")) + '">' + esc(txt(lw)) + "</a><small>" + esc(lt) + (lu ? " · " + esc(txt(lu)) : "") + "</small></span>" : '<span class="inc-idx-last"><small>Ancora nessuna discussione</small></span>') +
+          "</footer></div></article>";
+      }).join("");
+      return '<section class="inc-idx-cat"><h3><span>' + esc(txt(q("h2", cat))) + '</span></h3><div class="inc-idx-g">' + rows + "</div></section>";
+    }).join("");
+    var sec = el("section", "inc-idx", '<header class="inc-sec-h"><small class="inc-kicker">Fuori dal gioco</small><h2>Indice della gazzetta</h2><p>Annunci, regole, schede, legami e tutto ciò che sta fuori dai personaggi.</p></header>' + html);
+    var oldH = q(".inc-index-h");
+    if (oldH) oldH.parentNode.removeChild(oldH);
+    board.parentNode.insertBefore(sec, board);
+    cats.forEach(function (c) { c.classList.add("inc-ff-off"); });
+    board.classList.add("inc-board-off");
+  }
+
+  /* ---------- le fotografie si muovono solo quando si vedono ---------- */
+  function xLive() {
+    if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("is-live", e.isIntersecting); }); }, { rootMargin: "40px" });
+    qa(".inc-photo.inc-sh-ph, .inc-photo.inc-th-ph, .inc-photo.inc-front-ph").forEach(function (p) { io.observe(p); });
   }
 
   /* ---------- la tessera del profilo ---------- */
@@ -1971,7 +2104,9 @@
     safe(xBar, "barra2");
     safe(xRail, "segnalibri");
     safe(xFindHook, "archivio");
+    safe(xIndex, "indice");
     safe(xBulletin, "bollettino");
+    safe(xLive, "foto");
     safe(xProfile, "tessera");
     safe(xLists, "albo");
     safe(xPost, "posta");
