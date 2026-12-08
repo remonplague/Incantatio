@@ -973,19 +973,20 @@
   function classifieds() {
     var list = q(".forum ol.big_list");
     if (!list) return;
-    list.classList.add("inc-ads");
+    list.classList.add("inc-annunci");
     qa(":scope > li", list).forEach(function (li) {
-      if (li.getAttribute("data-inc-ad")) return;
-      li.setAttribute("data-inc-ad", "1");
+      if (li.getAttribute("data-inc-annuncio")) return;
+      li.setAttribute("data-inc-annuncio", "1");
       var a = q(".bb h3 a", li), ds = q(".bb .desc", li), au = q(".xx a", li), wh = q(".zz .when", li), rp = q(".yy .replies em", li);
       if (!a) return;
       var kind = NAMES[fid()] || "Cercasi";
-      li.innerHTML = '<div class="inc-ad" data-href="' + esc(a.getAttribute("href")) + '"><small>' + esc(kind) + '</small><b><a href="' + esc(a.getAttribute("href")) + '">' + esc(txt(a)) + "</a></b>" + (ds ? "<span>" + esc(txt(ds)) + "</span>" : "") +
+      li.innerHTML = '<div class="inc-annuncio" data-href="' + esc(a.getAttribute("href")) + '"><small>' + esc(kind) + '</small><b><a href="' + esc(a.getAttribute("href")) + '">' + esc(txt(a)) + "</a></b>" + (ds ? "<span>" + esc(txt(ds)) + "</span>" : "") +
         "<em>" + (au ? "Rispondere a " + esc(txt(au)) : "") + (rp ? " \u00b7 " + txt(rp) + (txt(rp) === "1" ? " risposta" : " risposte") : "") + "</em>" + (wh ? "<time>" + esc(txt(wh)) + "</time>" : "") + "</div>";
+      li.firstChild.style.setProperty("display", "flex", "important");
     });
   }
   d.addEventListener("click", function (e) {
-    var c = e.target.closest(".inc-ad[data-href]");
+    var c = e.target.closest(".inc-annuncio[data-href]");
     if (c && !e.target.closest("a")) location.href = c.getAttribute("data-href");
   });
   /* ---------- righe delle discussioni ---------- */
