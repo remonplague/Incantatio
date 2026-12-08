@@ -280,6 +280,7 @@ html.inc-skin .inc-up {
 html.inc-skin .inc-up .inc-ico { transform: rotate(180deg); }
 html.inc-skin .inc-up.on { opacity: 1; transform: none; pointer-events: auto; }
 html.inc-skin .inc-up:hover { background: var(--ink); color: var(--bg); }
+html.inc-skin .menuwrap > ul > li:not(.menu) { filter: grayscale(1) contrast(1.1); }
 /* =========================== HOMEPAGE =========================== */
 html.inc-skin .inc-home { display: grid; gap: 64px; margin: 0 0 64px; }
 
@@ -428,6 +429,16 @@ html.inc-skin .inc-tag-slot form table.ww tr { display: flex; gap: 6px; align-it
 html.inc-skin .inc-tag-slot form table.ww td { display: block; padding: 0 !important; border: 0 !important; background: none !important; }
 html.inc-skin .inc-tag-slot form table.ww td:has(textarea), html.inc-skin .inc-tag-slot form table.ww td:has(input[type=text]) { flex: 1 1 auto; }
 html.inc-skin .inc-tag-slot form textarea, html.inc-skin .inc-tag-slot form input[type=text] { width: 100% !important; box-sizing: border-box; }
+html.inc-skin .inc-fame-grid > .inc-plaques { width: 100%; justify-self: stretch; margin: 0; }
+html.inc-skin .inc-tag-slot table.mback, html.inc-skin .inc-tag-slot #popup { display: none !important; }
+html.inc-skin .inc-tag-slot .skin_tbl { display: flex !important; flex-direction: column; height: 100%; min-height: 0; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+html.inc-skin .inc-tag-slot .skin_tbl > .mainbg { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+html.inc-skin .inc-tag-slot form table.ww { width: 100% !important; }
+html.inc-skin .inc-tag-slot form table.ww td:first-child { display: none !important; }
+html.inc-skin .inc-tag-slot form table.ww tr { display: flex !important; gap: 6px; }
+html.inc-skin .inc-tag-slot form table.ww td:nth-child(2) { flex: 1 1 auto; }
+html.inc-skin .inc-tag-slot form table.ww td:nth-child(2) table, html.inc-skin .inc-tag-slot form table.ww td:nth-child(2) tbody, html.inc-skin .inc-tag-slot form table.ww td:nth-child(2) tr, html.inc-skin .inc-tag-slot form table.ww td:nth-child(2) td { display: block; width: 100% !important; padding: 0 !important; }
+html.inc-skin .inc-tag-slot form button[type=submit] { min-height: 38px !important; height: 38px; padding: 0 14px !important; background: var(--ink) !important; color: var(--bg) !important; border: 1px solid var(--ink) !important; font: 13px/1 var(--f-sc) !important; letter-spacing: .1em; cursor: pointer; }
 /* =========================== INDICE E SEZIONI =========================== */
 html.inc-skin .board, html.inc-skin .board > li, html.inc-skin .big_list, html.inc-skin .big_list > li { list-style: none; }
 html.inc-skin .board { margin: 0; padding: 0; }
@@ -909,3 +920,5 @@ html.inc-skin .tabs ul, html.inc-skin .tabs2 ul { display: flex; flex-wrap: wrap
 html.inc-skin .tabs li, html.inc-skin .tabs2 li { display: inline-block; margin: 0 2px; list-style: none; }
 html.inc-skin .tabs li a, html.inc-skin .tabs2 li a { display: inline-block; padding: 6px 12px !important; border: 1px solid var(--hair2) !important; }
 html.inc-skin body#profile .container > ul.nav { display: none; }
+html.inc-skin .inc-ad { cursor: pointer; }
+html.inc-skin .inc-ad b a { color: var(--ink) !important; }
