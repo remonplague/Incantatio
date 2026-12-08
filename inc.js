@@ -581,6 +581,10 @@
       '<div class="inc-mast-date"><span class="inc-md-day">' + t.day + " " + t.n + " " + t.m + " " + t.y + "</span>" +
       '<span class="inc-md-moon">' + moonSvg(mo.frac, 16) + mo.name + (mo.full > 0 && mo.full < 15 ? " · piena tra " + mo.full + (mo.full === 1 ? " giorno" : " giorni") : "") + "</span>" +
       '<span class="inc-md-wx" data-inc-wx>Highlands: il tempo arriva via gufo…</span></div>' + navHtml();
+    if (home) {
+      var cd = [[18, 58, 38, 0], [22.5, 26, 30, 1.2], [26.5, 70, 44, 2.1], [73, 34, 36, .6], [77.5, 78, 30, 1.8], [81.5, 46, 42, 2.7], [12.5, 96, 26, 3.1], [87.5, 100, 28, .9]];
+      m.insertAdjacentHTML("afterbegin", '<div class="inc-candles" aria-hidden="true">' + cd.map(function (x) { return '<i style="--l:' + x[0] + "%;--t:" + x[1] + "px;--h:" + x[2] + "px;--d:-" + x[3] + 's"></i>'; }).join("") + "</div>");
+    }
     var c = q(".container");
     if (!c) return;
     var after = q("#ffHtmlLogoEnd", c);
@@ -1013,6 +1017,14 @@
     if (isGame(f)) entryBar(h);
     if (CERCASI.indexOf(f) > -1) classifieds();
     var main = q(".forum");
+    if (f === S.manuale && main) {
+      var D = window.INC_DATA || {}, n = function (k) { var x = D[k] || {}; return x.items ? x.items.length : x.groups ? x.groups.reduce(function (a, g) { return a + g.items.length; }, 0) : x.shops ? x.shops.length : 0; };
+      var lab = { incantesimi: "incantesimi", pozioni: "pozioni", erbologia: "piante", bestiario: "creature", razze: "voci", mercato: "botteghe" };
+      var idx = el("section", "inc-comp-idx", '<header class="inc-sec-h"><small class="inc-kicker">Da consultare prima del primo incantesimo</small><h2>Il Compendio</h2></header><div class="inc-comp-grid">' +
+        COMPS.map(function (c) { return '<a class="inc-comp-card" href="' + compHref(c[0]) + '">' + ico(c[2], 34) + "<b>" + c[1] + "</b><small>" + (n(c[0]) ? n(c[0]) + " " + lab[c[0]] : "") + "</small></a>"; }).join("") + "</div>");
+      var anchorM = q(".navsub.top") || main;
+      anchorM.parentNode.insertBefore(idx, anchorM);
+    }
     if (f === S.schedario) {
       d.body.classList.add("inc-schedario");
       var grid = el("div", "inc-sched");
@@ -1271,6 +1283,8 @@
   function topic() {
     if (d.body.id !== "topic") return;
     d.body.classList.add("inc-t-" + (isGame(fid()) ? "game" : SHEETS[fid()] ? "sheets" : "off"));
+    var p0 = q(".topic li.post"), c0 = p0 && bodyCell(p0);
+    if (c0 && /#compendio:[a-z]+/i.test(c0.textContent || "")) d.body.classList.add("inc-cp-page");
     topicHead();
     posts();
     var ol = q(".topic ol.List") || q(".topic");
@@ -1400,7 +1414,11 @@
     while ((n = w.nextNode())) if (/#compendio:\w+/i.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/#compendio:\w+/gi, "");
     var intro = el("div", "inc-cp-intro");
     while (cell.firstChild) intro.appendChild(cell.firstChild);
-    wrap.innerHTML = '<header class="inc-cp-h">' + ico(icon, 40, "inc-cp-ico") + '<small class="inc-kicker">' + esc((COMPDEF[kind] || {}).kicker || (kind === "mercato" ? "Diagon Alley, Hogsmeade e Notturn Alley" : "Dal Manuale di Incantatio")) + "</small><h2>" + esc(title) + "</h2></header>";
+    var edit = "";
+    if (isStaff()) { var post = cell.closest("li.post"), ed = post && q('a[href*="CODE=08"]', post); if (ed) edit = '<a class="inc-cp-edit" href="' + esc(ed.getAttribute("href")) + '">' + ico("quill", 13) + " Modifica la pagina</a>"; }
+    var nav = '<div class="inc-cp-crumbs"><nav class="inc-crumbs"><a href="/?f=' + S.manuale + '">Il Manuale</a><i class="inc-cr-sep">\u2766</i>Compendio</nav>' + edit + "</div>" +
+      '<nav class="inc-cp-tabs" aria-label="Compendio">' + COMPS.map(function (c) { return '<a href="' + compHref(c[0]) + '"' + (c[0] === kind ? ' class="on" aria-current="page"' : "") + ">" + ico(c[2], 15) + c[1] + "</a>"; }).join("") + "</nav>";
+    wrap.innerHTML = nav + '<header class="inc-cp-h">' + ico(icon, 40, "inc-cp-ico") + '<small class="inc-kicker">' + esc((COMPDEF[kind] || {}).kicker || (kind === "mercato" ? "Diagon Alley, Hogsmeade e Notturn Alley" : "Dal Manuale di Incantatio")) + "</small><h2>" + esc(title) + "</h2></header>";
     wrap.appendChild(intro);
     var body = el("div", "inc-cp-body");
     wrap.appendChild(body);
