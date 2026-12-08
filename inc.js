@@ -975,8 +975,8 @@
     if (!list) return;
     list.classList.add("inc-ads");
     qa(":scope > li", list).forEach(function (li) {
-      if (li.getAttribute("data-inc")) return;
-      li.setAttribute("data-inc", "1");
+      if (li.getAttribute("data-inc-ad")) return;
+      li.setAttribute("data-inc-ad", "1");
       var a = q(".bb h3 a", li), ds = q(".bb .desc", li), au = q(".xx a", li), wh = q(".zz .when", li), rp = q(".yy .replies em", li);
       if (!a) return;
       var kind = NAMES[fid()] || "Cercasi";
@@ -1198,6 +1198,8 @@
 
   /* ---------- prestavolti: tutti i volti dichiarati nelle schede ---------- */
   function facesPage(cell) {
+    var w = d.createTreeWalker(cell, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) if (/#prestavolti/i.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/#prestavolti/gi, "");
     var host = el("section", "inc-faces", '<p class="inc-empty">Si raccolgono i volti…</p>');
     cell.appendChild(host);
     I.d.chars().then(function (l) {

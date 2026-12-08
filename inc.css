@@ -892,3 +892,16 @@ html.inc-skin form input[type=button]:hover { border-color: var(--ink) !importan
 html.inc-skin form img[src*="emoticon"], html.inc-skin form img[src*="smil"] { filter: grayscale(1); }
 html.inc-skin .inc-sub-ico { display: grid !important; width: 100%; }
 html.inc-skin li.inc-sub > .zz:empty, html.inc-skin li.inc-sub > .zz:not(:has(a)) { display: none !important; }
+/* ForumFree mette un clearfix (::before/::after) sulle liste di definizioni: nelle griglie occupa una cella */
+html.inc-skin dl[class*="inc-"]::before, html.inc-skin dl[class*="inc-"]::after, html.inc-skin [class*="inc-"] dl::before, html.inc-skin [class*="inc-"] dl::after { content: none !important; display: none !important; }
+html.inc-skin .inc-ds-dl { display: flex !important; flex-wrap: wrap; }
+html.inc-skin .inc-ds-dl > div { flex: 0 0 50%; box-sizing: border-box; }
+html.inc-skin .inc-wandcard dl { display: flex !important; flex-wrap: wrap; }
+html.inc-skin .inc-wandcard dl > div { flex: 0 0 calc(50% - 9px); box-sizing: border-box; margin-right: 9px; }
+html.inc-skin table.inc-price { display: table !important; width: 100% !important; table-layout: auto; }
+html.inc-skin table.inc-price th { width: auto; }
+html.inc-skin table.inc-price td { width: 1%; }
+
+/* il clearfix di ForumFree diventerebbe una cella delle griglie */
+html.inc-skin .big_list > li::before, html.inc-skin .big_list > li::after, html.inc-skin .big_list::before, html.inc-skin .big_list::after { content: none !important; display: none !important; }
+html.inc-skin .forum ol.big_list > li > .bb { min-width: 0; }
