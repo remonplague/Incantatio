@@ -66,6 +66,7 @@ html.inc-skin .container {
   border: 0 !important;
   box-shadow: none !important;
 }
+html.inc-skin .container, html.inc-skin .inc-colophon, html.inc-skin .inc-mini { text-align: left; }
 html.inc-skin #ffHtmlLogoStart ~ table:not(.mback):not(.color), html.inc-skin .container > .header, html.inc-skin .container > h1.header { display: none !important; }
 html.inc-skin body#board .container > table:first-of-type:has(#ffHtmlHomeStart) { display: block !important; }
 html.inc-skin body#board .container > table:has(#inc-home-cfg) { display: none !important; }
@@ -100,6 +101,7 @@ html.inc-skin .menuwrap > ul > li > a, html.inc-skin .menuwrap > ul > li > span 
   color: var(--ink2) !important; font: 13px/1 var(--f-sc) !important; letter-spacing: .07em; text-transform: none !important; text-decoration: none !important;
 }
 html.inc-skin .menuwrap > ul > li > a:hover { color: var(--ink) !important; background: var(--bg3) !important; }
+html.inc-skin .menuwrap img { filter: grayscale(1) contrast(1.1); opacity: .85; }
 html.inc-skin .menuwrap .avatar img { width: 22px !important; height: 22px !important; border-radius: 50%; object-fit: cover; filter: var(--ph); border: 1px solid var(--hair2); }
 html.inc-skin .menuwrap > ul > li > a em, html.inc-skin .menuwrap .counter, html.inc-skin .menuwrap .notification-counter {
   display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
@@ -249,7 +251,7 @@ html.inc-skin .inc-chip {
   display: inline-flex; align-items: center; margin: 2px 4px 2px 0; padding: 3px 9px 2px; border: 1px solid var(--hair2);
   font: 12.5px/1.2 var(--f-sc); font-style: normal; letter-spacing: .08em; color: var(--ink2); white-space: nowrap;
 }
-html.inc-skin .inc-btn, html.inc-skin .navsub .buttons a, html.inc-skin .buttons a, html.inc-skin input[type=submit], html.inc-skin input[type=button], html.inc-skin button.btn, html.inc-skin .forminput {
+html.inc-skin .inc-btn, html.inc-skin .navsub .buttons a, html.inc-skin .buttons a, html.inc-skin input[type=submit], html.inc-skin input[type=button], html.inc-skin button.btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 18px !important; cursor: pointer;
   background: var(--ink) !important; border: 1px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important;
   color: var(--bg) !important; font: 14.5px/1 var(--f-sc) !important; letter-spacing: .12em !important; text-transform: none !important; text-decoration: none !important;
@@ -294,7 +296,7 @@ html.inc-skin .inc-box-fire .inc-box-b { -webkit-mask: none; mask: none; overflo
 html.inc-skin .inc-box-f { display: flex; justify-content: space-between; align-items: center; padding: 12px 0 0; border-top: 1px solid var(--hair2); font: italic 15px/1.3 var(--f-head); color: var(--ink3); }
 html.inc-skin .inc-box-f a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink) !important; }
 /* la gufiera */
-html.inc-skin .inc-owl { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px dotted var(--hair2); }
+html.inc-skin .inc-owl { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px dotted var(--hair2); }
 html.inc-skin .inc-owl:last-child { border-bottom: 0; }
 html.inc-skin .inc-owl-n { padding-top: 3px; font: 15px/1 var(--f-sc); letter-spacing: .1em; color: var(--ink3); text-align: right; border-right: 1px solid var(--hair2); padding-right: 10px; }
 html.inc-skin .inc-owl time { font: 12px/1 var(--f-sc); letter-spacing: .14em; color: var(--ink3); }
@@ -349,7 +351,7 @@ html.inc-skin .inc-cen-foot { font: italic 14.5px var(--f-head); color: var(--in
 
 /* la sala dei trofei */
 html.inc-skin .inc-fame-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 34px; align-items: start; }
-html.inc-skin .inc-plaques { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px 22px; }
+html.inc-skin .inc-plaques { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 24px 18px; }
 html.inc-skin .inc-plaque { display: grid; grid-template-rows: auto 1fr; padding: 12px 12px 16px; background: var(--bg2); border: 1px solid var(--hair2); text-align: center; transition: border-color .3s, transform .3s; }
 html.inc-skin .inc-plaque:hover { border-color: var(--ink); transform: translateY(-3px); }
 html.inc-skin .inc-plaque-ph { position: relative; aspect-ratio: 4 / 5; margin: 0 0 14px; border: 1px solid var(--ink); }
@@ -381,9 +383,9 @@ html.inc-skin .inc-hg-glass i {
 @keyframes inc-fill { from { height: 0; } }
 html.inc-skin .inc-hg-glass::after { content: ""; position: absolute; left: 49%; top: 48%; width: 2%; height: 40%; background: var(--ink3); opacity: .6; z-index: 1; }
 html.inc-skin .inc-hg b { color: var(--ink); font: 26px/1 var(--f-head); }
-html.inc-skin .inc-hg span { font: 13px/1 var(--f-sc); letter-spacing: .06em; color: var(--ink); }
+html.inc-skin .inc-hg span { font: 12px/1.1 var(--f-sc); letter-spacing: .03em; color: var(--ink); text-align: center; }
 html.inc-skin .inc-hg small { font: italic 12px/1.1 var(--f-head); color: var(--ink4); }
-html.inc-skin .inc-hg.is-lead span::before { content: "\2726 "; }
+html.inc-skin .inc-hg.is-lead b::after { content: " \2726"; font-size: 13px; vertical-align: 6px; }
 html.inc-skin .inc-hg.is-lead .inc-hg-glass i { background-color: var(--ink2); }
 html.inc-skin .inc-cup-note { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hair2); font: italic 14.5px/1.45 var(--f-head); color: var(--ink3); }
 
@@ -411,6 +413,8 @@ html.inc-skin .inc-area-last { flex-basis: 100%; overflow: hidden; text-overflow
 html.inc-skin .board.inc-index { margin: 0 0 30px !important; padding: 0 !important; }
 html.inc-skin .board.inc-index > li.inc-cat-game { display: none !important; }
 html.inc-skin .inc-index-h { margin-top: 0; }
+
+html.inc-skin body#board .container > .skin_tbl img, html.inc-skin body#board .board ~ * img, html.inc-skin .footer img { filter: grayscale(1) contrast(1.05); }
 /* =========================== INDICE E SEZIONI =========================== */
 html.inc-skin .board, html.inc-skin .board > li, html.inc-skin .big_list, html.inc-skin .big_list > li { list-style: none; }
 html.inc-skin .board { margin: 0; padding: 0; }
@@ -423,6 +427,7 @@ html.inc-skin .mtitle, html.inc-skin .mtitle a, html.inc-skin .mback_center h1, 
 html.inc-skin .mainbg { background: none !important; border: 0 !important; box-shadow: none !important; }
 html.inc-skin .board .title.top, html.inc-skin .board .title.bottom, html.inc-skin .forum .title.top { display: none !important; }
 html.inc-skin .big_list { margin: 0 !important; padding: 0 !important; }
+html.inc-skin .board .big_list { display: block !important; }
 html.inc-skin .board .big_list > li {
   display: grid !important; grid-template-columns: minmax(0, 1fr) 120px minmax(200px, 270px); gap: 22px; align-items: start;
   padding: 16px 0 !important; margin: 0 !important; background: none !important; border: 0 !important; border-bottom: 1px dotted var(--hair2) !important; float: none !important; height: auto !important;
@@ -448,11 +453,11 @@ html.inc-skin .big_list .zz input[type=checkbox] { float: right; }
 
 /* sottosezioni come cartoline */
 html.inc-skin .container > ul.board.List { margin: 0 0 40px !important; }
-html.inc-skin .container > ul.board.List > li.skin_tbl { margin: 0 !important; }
-html.inc-skin .container > ul.board.List table.mback { display: none !important; }
-html.inc-skin .container > ul.board.List .big_list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
-html.inc-skin .container > ul.board.List .big_list > li.inc-sub { display: flex !important; flex-direction: column; gap: 0; padding: 0 !important; background: var(--bg2) !important; border: 1px solid var(--hair2) !important; transition: border-color .3s, transform .3s; }
-html.inc-skin .container > ul.board.List .big_list > li.inc-sub:hover { border-color: var(--ink) !important; transform: translateY(-3px); }
+html.inc-skin body#forum ul.board.List > li.skin_tbl { margin: 0 !important; }
+html.inc-skin body#forum ul.board.List table.mback { display: none !important; }
+html.inc-skin body#forum ul.board.List .big_list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub { display: flex !important; flex-direction: column; gap: 0; padding: 0 !important; background: var(--bg2) !important; border: 1px solid var(--hair2) !important; transition: border-color .3s, transform .3s; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:hover { border-color: var(--ink) !important; transform: translateY(-3px); }
 html.inc-skin .inc-sub-ph { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--hair2); }
 html.inc-skin .inc-sub-ico { display: grid; place-items: center; height: 110px; border-bottom: 1px solid var(--hair2); color: var(--ink); }
 html.inc-skin .inc-sub-ico .inc-ico { stroke-width: 1; }
@@ -840,3 +845,12 @@ html.inc-skin .in-foot { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   html.inc-skin *, html.inc-skin *::before, html.inc-skin *::after { animation: none !important; transition: none !important; }
 }
+
+/* strumenti in fondo all'elenco delle discussioni */
+html.inc-skin .forum .title.bottom form, html.inc-skin .navsub.bottom form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+html.inc-skin .forum .title.bottom select, html.inc-skin .forum .title.bottom input, html.inc-skin .navsub.bottom select, html.inc-skin .navsub.bottom input[type=text] { width: auto !important; min-height: 0; padding: 4px 8px !important; font-size: 14px !important; }
+html.inc-skin .forum .title.bottom input[type=submit], html.inc-skin .navsub.bottom input[type=submit] { min-height: 28px; padding: 0 12px !important; font-size: 12.5px !important; }
+html.inc-skin .navsub.bottom { flex-wrap: wrap; padding: 12px 0 !important; border-top: 1px solid var(--hair2) !important; font: 13px var(--f-sc); color: var(--ink3); }
+html.inc-skin .inc-rev .forum ol.big_list:empty { display: none; }
+html.inc-skin .topic .navsub, html.inc-skin .topic ~ .navsub { font: 13px var(--f-sc); letter-spacing: .06em; color: var(--ink3); }
+html.inc-skin .forminput { background: var(--bg2) !important; border: 1px solid var(--hair2) !important; color: var(--ink) !important; border-radius: 0 !important; }

@@ -1034,7 +1034,13 @@
 
   /* ---------- la pagina della discussione ---------- */
   var PGRE = /\[pg[:=](\d{5,12})\]/i, PGALL = /\s*\[pg[:=]\d{5,12}\]\s*/gi;
-  function bodyCell(post) { return q("table.color td", post) || q(".color", post); }
+  function bodyCell(post) {
+    var tds = qa("table.color td", post);
+    if (!tds.length) return q(".color", post);
+    var best = tds[0];
+    tds.forEach(function (t) { if ((t.textContent || "").length > (best.textContent || "").length || (!best.textContent && t.children.length)) best = t; });
+    return best;
+  }
   function authorCell(post) { return q("tr.center td.left", post) || q("td.left .details", post); }
   function topicTitle() {
     var t = q(".topic .mback .mtitle") || q(".topic .mback_center h1") || q(".topic .mback h1") || q(".topic .mback h2");
