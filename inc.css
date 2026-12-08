@@ -1411,7 +1411,6 @@ html.inc-skin .profile .left dl.u_status dd { margin: 0 !important; color: var(-
 html.inc-skin .profile .left .mini_buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 html.inc-skin .profile .left .mini_buttons a, html.inc-skin .inc-pf-owl { display: inline-flex !important; align-items: center; gap: 7px; padding: 9px 14px !important; border: 1px solid var(--hair2); color: var(--ink2) !important; font: 13px/1 var(--f-sc) !important; letter-spacing: .08em; text-decoration: none !important; }
 html.inc-skin .profile .left .mini_buttons a:hover, html.inc-skin .inc-pf-owl:hover { border-color: var(--gold2); color: var(--gold) !important; }
-html.inc-skin .profile .left .mini_buttons a.member_posts::after { content: "I suoi messaggi"; }
 html.inc-skin .profile > .skin_tbl > .right { float: none !important; width: auto !important; padding: 0 !important; border: 0 !important; background: none !important; }
 html.inc-skin .profile .main_list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 22px 30px; margin: 0 !important; padding: 0 !important; list-style: none; }
 html.inc-skin .profile .main_list > li.list { display: block !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
@@ -1497,3 +1496,60 @@ html.inc-skin body.inc-cpanel .skin_tbl img { filter: grayscale(1) sepia(.45); }
 html.inc-skin body.inc-cpanel .skin_tbl img[src*="avatar"], html.inc-skin body.inc-cpanel .skin_tbl img[src*="av-"] { width: 34px !important; height: 34px !important; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold2); filter: var(--ph); }
 html.inc-skin body.inc-cpanel .skin_tbl a { color: var(--ink) !important; }
 html.inc-skin body.inc-cpanel .skin_tbl a:hover { color: var(--gold) !important; }
+
+/* ---------- v7.1: rifiniture ---------- */
+html.inc-skin .inc-layer, html.inc-skin .inc-layer-box { text-align: left; }
+html.inc-skin .inc-nb-h { text-align: left; }
+html.inc-skin .inc-fd-in input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+html.inc-skin dl.inc-bul-n { display: grid !important; }
+html.inc-skin dl.inc-bul-n dt, html.inc-skin dl.inc-bul-n dd { float: none !important; width: auto !important; }
+html.inc-skin dl.inc-bul-n dt::after { content: none !important; }
+html.inc-skin body > .footer .footer_links { margin-top: 34px !important; padding: 14px 0 0 !important; border-top: 1px solid var(--hair2); color: var(--ink4); font: 12px/1.6 var(--f-sc); letter-spacing: .08em; }
+html.inc-skin body > .footer .footer_links a { color: var(--ink3) !important; }
+html.inc-skin body.inc-albo ol.big_list > li > .aa { display: block !important; }
+html.inc-skin body.inc-albo ol.big_list > li > .aa a { display: block !important; width: 66px !important; height: 66px !important; }
+html.inc-skin body.inc-albo ol.big_list > li > .yy { display: block !important; }
+/* il tracker del profilo */
+html.inc-skin .profile .main_list > li#tab102 { grid-column: 1 / -1; }
+html.inc-skin #profile-tracker { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 26px; margin: 0 !important; padding: 0 !important; list-style: none; }
+html.inc-skin #profile-tracker > li.title { display: none !important; }
+html.inc-skin #profile-tracker > li { display: flex !important; align-items: center; gap: 10px; margin: 0 !important; padding: 8px 0 !important; background: none !important; border: 0 !important; border-bottom: 1px dotted var(--hair2) !important; color: var(--ink2); font: 14px var(--f-body); }
+html.inc-skin #profile-tracker > li > div { float: none !important; width: auto !important; padding: 0 !important; background: none !important; border: 0 !important; }
+html.inc-skin #profile-tracker > li > div:first-child { flex: 1; min-width: 0; }
+html.inc-skin #profile-tracker img { width: 26px !important; height: 26px !important; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; filter: var(--ph); }
+html.inc-skin #profile-tracker b { font: 400 15.5px var(--f-head); color: var(--ink); }
+/* la posta: le lettere */
+html.inc-skin body.inc-cpanel li.mainbg form > .title.top { display: none !important; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list { margin: 0 !important; padding: 0 !important; list-style: none; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li { float: none !important; margin: 0 !important; background: none !important; border: 0 !important; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li.notification-link { display: flex !important; justify-content: flex-end; padding: 0 0 12px !important; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li.notification-link .darkbar { padding: 0 !important; background: none !important; border: 0 !important; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li.notification-link a { display: inline-flex !important; padding: 8px 14px !important; border: 1px solid var(--gold2) !important; background: none !important; color: var(--gold) !important; font: 12.5px/1 var(--f-sc) !important; letter-spacing: .1em; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li.row-mp {
+  display: grid !important; grid-template-columns: 14px 44px minmax(0, 1fr) auto 22px; grid-template-areas: "s a t d c" "s a f d c";
+  align-items: center; gap: 2px 14px; padding: 12px 8px !important; border-top: 1px dotted var(--hair2) !important; transition: background .2s;
+}
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li.row-mp:hover { background: var(--gold3) !important; }
+html.inc-skin body.inc-cpanel li.mainbg ol.big_list > li.row-mp > div { float: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; text-align: left !important; }
+html.inc-skin body.inc-cpanel li.row-mp > .aa { grid-area: s; }
+html.inc-skin body.inc-cpanel li.row-mp > .aa img { display: none !important; }
+html.inc-skin body.inc-cpanel li.row-mp > .aa::before { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--gold2); }
+html.inc-skin body.inc-cpanel li.row-mp:not(.off) > .aa::before { background: var(--wax); border-color: var(--wax); box-shadow: 0 0 0 3px rgba(142, 43, 29, .2); }
+html.inc-skin body.inc-cpanel li.row-mp > .yy { grid-area: a; }
+html.inc-skin body.inc-cpanel li.row-mp > .yy img { display: block; width: 44px !important; height: 44px !important; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold2); filter: var(--ph); }
+html.inc-skin body.inc-cpanel li.row-mp > .bb { grid-area: t; }
+html.inc-skin body.inc-cpanel li.row-mp > .bb h4 { margin: 0 !important; }
+html.inc-skin body.inc-cpanel li.row-mp > .bb h4 a { color: var(--ink) !important; font: 400 18px/1.2 var(--f-head) !important; }
+html.inc-skin body.inc-cpanel li.row-mp:not(.off) > .bb h4 a { color: var(--gold) !important; }
+html.inc-skin body.inc-cpanel li.row-mp > .xx { grid-area: f; color: var(--ink3); font: italic 14px var(--f-head); }
+html.inc-skin body.inc-cpanel li.row-mp > .xx::before { content: "da "; }
+html.inc-skin body.inc-cpanel li.row-mp > .xx a { color: var(--ink2) !important; }
+html.inc-skin body.inc-cpanel li.row-mp > .zz { grid-area: d; color: var(--ink3); font: italic 13.5px var(--f-head); white-space: nowrap; }
+html.inc-skin body.inc-cpanel li.row-mp > .Sub.Item { grid-area: c; }
+html.inc-skin body.inc-cpanel li.mainbg form > .title.bottom { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px !important; padding: 12px 0 0 !important; background: none !important; border: 0 !important; border-top: 1px solid var(--hair2) !important; color: var(--ink3); font: 13px var(--f-sc); }
+/* il fascicolo: le righe del modulo */
+html.inc-skin body.inc-cpanel ul.list > li:has(> div.Sub.Item + div.Sub.Item) { display: grid !important; grid-template-columns: minmax(180px, 34%) minmax(0, 1fr); align-items: center; gap: 18px; padding: 11px 0 !important; border-bottom: 1px dotted var(--hair2) !important; background: none !important; }
+html.inc-skin body.inc-cpanel ul.list > li > div.Sub.Item { float: none !important; width: auto !important; padding: 0 !important; background: none !important; border: 0 !important; }
+html.inc-skin body.inc-cpanel ul.list > li > div.Sub.Item:first-child { color: var(--ink2) !important; font: 13.5px/1.35 var(--f-sc) !important; letter-spacing: .08em; text-align: left !important; }
+html.inc-skin body.inc-cpanel ul.list > li > div.Sub.Item:first-child b, html.inc-skin body.inc-cpanel ul.list > li > div.Sub.Item:first-child strong { font-weight: 400 !important; }
+html.inc-skin body.inc-cpanel .darkbar { display: flex !important; justify-content: center; padding: 20px 0 4px !important; background: none !important; border: 0 !important; }

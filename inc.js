@@ -1891,12 +1891,18 @@
     var p = q(".profile");
     if (!p || p.getAttribute("data-inc2")) return;
     p.setAttribute("data-inc2", "1");
-    var heads = { tab1: "Anagrafe", tab2: "Nel registro", tab3: "Gufi e contatti", tab4: "Firma", tab5: "Tracker" };
-    qa(".main_list > li.list", p).forEach(function (li) {
-      li.classList.remove("nascosta");
-      li.style.display = "";
-      if (heads[li.id] && !q(".inc-pf-h", li)) li.insertAdjacentHTML("afterbegin", '<h3 class="inc-pf-h">' + heads[li.id] + "</h3>");
-    });
+    var heads = { tab1: "Anagrafe", tab2: "Nel registro", tab3: "Gufi e contatti", tab4: "Firma", tab5: "Tracker", tab102: "Chi ha sfogliato la tessera" };
+    var open = function () {
+      qa(".main_list > li.list", p).forEach(function (li) {
+        li.classList.remove("nascosta");
+        li.style.display = "";
+        if (heads[li.id] && !q(".inc-pf-h", li)) li.insertAdjacentHTML("afterbegin", '<h3 class="inc-pf-h">' + heads[li.id] + "</h3>");
+      });
+      xIcons(p);
+    };
+    open();
+    setTimeout(open, 1200);
+    setTimeout(open, 3500);
     var left = q(".skin_tbl > .left", p), grp = q(".profile-group dd", p), mid = param("MID");
     if (left && !q(".inc-pf-k", left)) {
       left.insertAdjacentHTML("afterbegin", '<small class="inc-kicker inc-pf-k">Tessera n° ' + esc(String(mid).slice(-5)) + "</small>");
