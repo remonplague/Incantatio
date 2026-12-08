@@ -1601,3 +1601,4 @@ html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-chi
 html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) { align-items: start; }
 html.inc-skin body#forum ul.board.List .big_list > li.inc-sub > .yy { gap: 18px !important; }
 html.inc-skin body#forum ul.board.List .big_list > li.inc-sub > .yy > div { flex: 0 0 auto !important; width: auto !important; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub > .yy > div { margin: 0 !important; }
