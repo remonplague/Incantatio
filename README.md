@@ -21,6 +21,24 @@ e **Lumos** (inchiostro nero su carta), si cambia con la bacchetta nella barra d
 - **Compendio**: incantesimi, pozioni, erbologia, bestiario, razze e doni, mercato. Sono discussioni del
   Manuale che contengono il segno `#compendio:nome`; i dati stanno in `inc-data.js`.
 
+## v6 "Inchiostro e candela" e v7 "Gli strumenti della redazione"
+
+La gazzetta diventa calda: la scrivania al lume di candela (Nox) o la carta ingiallita del mattino (Lumos),
+oro antico per ornamenti e numeri, foto virate al seppia. Poi gli strumenti, tutti disegnati per Incantatio:
+
+- **La barra del Ministero** (al posto del menu di ForumFree): data del 1986, luna, ora nelle Highlands,
+  Gufi (posta), Discussioni, Avvisi, Pannello, Albo e il tuo account con i tuoi personaggi.
+- **I segnalibri**: le linguette sul bordo destro, una per sezione e una per ogni regione di gioco (I-V),
+  più il taccuino, l'archivio, Nox/Lumos e "torna su".
+- **Il taccuino**: *Tocca a te* (le giocate in cui il prossimo turno è di un tuo personaggio, calcolato
+  dall'ordine dei post e dal codice `[pg:N]`), le giocate in attesa degli altri e i tuoi personaggi.
+- **Il giro**: in ogni giocata, la striscia con l'ordine dei personaggi e a chi tocca.
+- **L'archivio**: la ricerca su personaggi, compendio, luoghi e titoli delle discussioni.
+- **Il bollettino** (al posto delle statistiche): chi c'è adesso, chi è passato nelle ultime 24 ore,
+  la redazione, i numeri della gazzetta.
+- **La tessera** (profilo), **l'albo degli iscritti**, **chi c'è al castello**, **la posta** (Messenger)
+  e **il fascicolo** (pannello utente) ridisegnati; le finestre di ForumFree (notifiche) prendono la carta.
+
 ## File
 
 | File | Cosa contiene | Dove viene caricato |

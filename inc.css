@@ -1586,3 +1586,6 @@ html.inc-skin dl[class*="inc-"]::before, html.inc-skin dl[class*="inc-"]::after 
 /* in fondo alle sezioni: niente ricerca e salto di ForumFree (ci sono l'Archivio e i segnalibri) */
 html.inc-skin body#forum .navsub.bottom form, html.inc-skin body#forum .navsub.bottom .jump { display: none !important; }
 html.inc-skin body#forum .navsub.bottom { justify-content: center; }
+/* le celle delle griglie della gazzetta occupano tutta la loro colonna */
+html.inc-skin :where([class*="inc-"]) > div { justify-self: stretch; }
+html.inc-skin .inc-cen > div { justify-self: stretch !important; width: auto !important; margin: 0 !important; }
