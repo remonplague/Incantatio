@@ -1589,3 +1589,10 @@ html.inc-skin body#forum .navsub.bottom { justify-content: center; }
 /* le celle delle griglie della gazzetta occupano tutta la loro colonna */
 html.inc-skin :where([class*="inc-"]) > div { justify-self: stretch; }
 html.inc-skin .inc-cen > div { justify-self: stretch !important; width: auto !important; margin: 0 !important; }
+/* l'ultimo luogo rimasto da solo in fondo alla griglia diventa una scheda larga */
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) { grid-column: 1 / -1; display: grid !important; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-auto-rows: min-content; align-content: center; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .inc-sub-ph,
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .inc-sub-ico { grid-row: 1 / span 5; aspect-ratio: auto; height: 100%; min-height: 200px; border-bottom: 0; border-right: 1px solid var(--hair2); }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > :not(.inc-sub-ph):not(.inc-sub-ico) { grid-column: 2; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .bb { padding-top: 26px !important; }
+html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .bb h3 a, html.inc-skin body#forum ul.board.List .big_list > li.inc-sub:last-child:nth-child(4n+1):not(:first-child) > .bb a { font-size: 28px !important; }
