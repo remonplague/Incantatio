@@ -415,6 +415,19 @@ html.inc-skin .board.inc-index > li.inc-cat-game { display: none !important; }
 html.inc-skin .inc-index-h { margin-top: 0; }
 
 html.inc-skin body#board .container > .skin_tbl img, html.inc-skin body#board .board ~ * img, html.inc-skin .footer img { filter: grayscale(1) contrast(1.05); }
+
+/* la tagboard dentro il Camino */
+html.inc-skin .inc-tag-slot div.tag { display: flex !important; flex-direction: column !important; }
+html.inc-skin .inc-tag-slot div.tag > table.mback, html.inc-skin .inc-tag-slot div.tag #popup { display: none !important; }
+html.inc-skin .inc-tag-slot div.tag > .mainbg { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }
+html.inc-skin .inc-tag-slot #tagObject { flex: 1 1 auto; min-height: 120px; }
+html.inc-skin .inc-tag-slot #tagObject:empty::before { content: "Il fuoco \00e8 acceso. Nessuno ha ancora parlato."; display: block; padding: 18px 0; font: italic 16px var(--f-head); color: var(--ink3); }
+html.inc-skin .inc-tag-slot form { flex: 0 0 auto; display: block !important; border-top: 1px dotted var(--hair2); }
+html.inc-skin .inc-tag-slot form table.ww, html.inc-skin .inc-tag-slot form table.ww tbody, html.inc-skin .inc-tag-slot form table.ww tr { display: block; width: 100% !important; border: 0 !important; background: none !important; }
+html.inc-skin .inc-tag-slot form table.ww tr { display: flex; gap: 6px; align-items: stretch; }
+html.inc-skin .inc-tag-slot form table.ww td { display: block; padding: 0 !important; border: 0 !important; background: none !important; }
+html.inc-skin .inc-tag-slot form table.ww td:has(textarea), html.inc-skin .inc-tag-slot form table.ww td:has(input[type=text]) { flex: 1 1 auto; }
+html.inc-skin .inc-tag-slot form textarea, html.inc-skin .inc-tag-slot form input[type=text] { width: 100% !important; box-sizing: border-box; }
 /* =========================== INDICE E SEZIONI =========================== */
 html.inc-skin .board, html.inc-skin .board > li, html.inc-skin .big_list, html.inc-skin .big_list > li { list-style: none; }
 html.inc-skin .board { margin: 0; padding: 0; }
@@ -613,7 +626,7 @@ html.inc-skin .inc-pgside-n { color: var(--ink) !important; font: 400 22px/1.08 
 html.inc-skin .inc-pgside small { font: 12px/1.35 var(--f-sc); letter-spacing: .05em; color: var(--ink3); }
 html.inc-skin .inc-pgside-lv { padding: 6px 0 0; border-top: 1px dotted var(--hair2); font: 11.5px var(--f-sc); letter-spacing: .08em; color: var(--ink4); }
 html.inc-skin li.post table.color td.inc-prose, html.inc-skin .inc-prose { font: 18px/1.8 var(--f-body) !important; color: var(--ink2); text-align: justify; hyphens: auto; }
-html.inc-skin li.post.inc-op.inc-first td.inc-prose::first-letter { float: left; margin: 8px 12px 0 0; color: var(--ink); font: 84px/.76 var(--f-black); }
+html.inc-skin .inc-drop { float: left; margin: 9px 12px 0 0; color: var(--ink); font: 86px/.74 var(--f-black); }
 html.inc-skin .inc-t-game li.post.inc-no-pg tr.center td.left .details::after { content: "fuori dal personaggio"; display: block; margin: 8px 0 0; font: italic 13px var(--f-head); color: var(--ink4); }
 
 /* =========================== LA SCHEDA =========================== */
@@ -854,3 +867,28 @@ html.inc-skin .navsub.bottom { flex-wrap: wrap; padding: 12px 0 !important; bord
 html.inc-skin .inc-rev .forum ol.big_list:empty { display: none; }
 html.inc-skin .topic .navsub, html.inc-skin .topic ~ .navsub { font: 13px var(--f-sc); letter-spacing: .06em; color: var(--ink3); }
 html.inc-skin .forminput { background: var(--bg2) !important; border: 1px solid var(--hair2) !important; color: var(--ink) !important; border-radius: 0 !important; }
+
+/* ForumFree aggiunge i due punti alle etichette e mette le definizioni in riga: qui no */
+html.inc-skin dl[class*="inc-"] dt::after, html.inc-skin [class*="inc-"] dl dt::after, html.inc-skin [class*="inc-"] dl dd::before { content: none !important; display: none !important; }
+html.inc-skin dl[class*="inc-"] dt, html.inc-skin dl[class*="inc-"] dd, html.inc-skin [class*="inc-"] dl dt, html.inc-skin [class*="inc-"] dl dd { display: block; float: none; width: auto; margin-left: 0; text-align: inherit; }
+html.inc-skin .inc-cp-meta dt, html.inc-skin .inc-cp-meta dd, html.inc-skin .inc-cen dt, html.inc-skin .inc-cen dd { display: inline; }
+html.inc-skin .inc-ds, html.inc-skin .inc-cp { text-align: left; }
+html.inc-skin .inc-ds div, html.inc-skin .inc-cp div, html.inc-skin .inc-faces div { justify-self: stretch; }
+html.inc-skin .inc-ab, html.inc-skin .inc-wands-top > div { width: auto !important; min-width: 0; }
+/* schede e compendio a tutta larghezza */
+html.inc-skin li.post.inc-sheet-post > table, html.inc-skin li.post.inc-comp-post > table,
+html.inc-skin li.post.inc-sheet-post > table > tbody, html.inc-skin li.post.inc-comp-post > table > tbody,
+html.inc-skin li.post.inc-sheet-post > table > tbody > tr, html.inc-skin li.post.inc-comp-post > table > tbody > tr,
+html.inc-skin li.post.inc-sheet-post > table > tbody > tr > td, html.inc-skin li.post.inc-comp-post > table > tbody > tr > td { display: block; width: auto !important; }
+html.inc-skin li.post.inc-sheet-post tr.title2 td.left, html.inc-skin li.post.inc-comp-post tr.title2 td.left { display: none !important; }
+html.inc-skin li.post.inc-sheet-post tr.title2.top td.right, html.inc-skin li.post.inc-comp-post tr.title2.top td.right { display: flex !important; justify-content: flex-end; align-items: center; gap: 10px; }
+html.inc-skin li.post.inc-sheet-post tr.title2.top td.right > div, html.inc-skin li.post.inc-comp-post tr.title2.top td.right > div { float: none !important; }
+html.inc-skin li.post.inc-sheet-post table.color, html.inc-skin li.post.inc-comp-post table.color { display: block; width: 100%; }
+html.inc-skin li.post.inc-sheet-post table.color tbody, html.inc-skin li.post.inc-comp-post table.color tbody, html.inc-skin li.post.inc-sheet-post table.color tr, html.inc-skin li.post.inc-comp-post table.color tr { display: block; }
+html.inc-skin li.post.inc-sheet-post table.color td:empty, html.inc-skin li.post.inc-comp-post table.color td:empty { display: none !important; }
+/* barra dell'editor: bottoni discreti */
+html.inc-skin form input[type=button], html.inc-skin form button[type=button]:not(.inc-theme):not(.inc-pick-x) { min-height: 28px !important; padding: 0 10px !important; background: var(--bg2) !important; border: 1px solid var(--hair2) !important; color: var(--ink2) !important; font: 13px/1 var(--f-sc) !important; letter-spacing: .06em !important; }
+html.inc-skin form input[type=button]:hover { border-color: var(--ink) !important; color: var(--ink) !important; }
+html.inc-skin form img[src*="emoticon"], html.inc-skin form img[src*="smil"] { filter: grayscale(1); }
+html.inc-skin .inc-sub-ico { display: grid !important; width: 100%; }
+html.inc-skin li.inc-sub > .zz:empty, html.inc-skin li.inc-sub > .zz:not(:has(a)) { display: none !important; }

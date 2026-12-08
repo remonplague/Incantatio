@@ -26,7 +26,7 @@
     "65123518": ["hogwarts", "1648234056158-6f3304f2115a", "Il soffitto incantato, le quattro tavolate, la colazione con i gufi."],
     "65123519": ["hogwarts", "1680552606273-d427f312a32e", "Lezioni, punizioni e passaggi segreti dietro gli arazzi."],
     "65123520": ["hogwarts", "1759732419233-5b84c4cb5a9c", "Madama Pince sorveglia. Il Reparto Proibito aspetta."],
-    "65123521": ["hogwarts", "1543246467-1589137d003c", "La Torre di Astronomia, la Guferia, le segrete e le cucine."],
+    "65123521": ["hogwarts", "1653139463407-fb2dc2bf45b3", "La Torre di Astronomia, la Guferia, le segrete e le cucine."],
     "65123522": ["hogwarts", "1758654859923-339c0f2f925e", "L’infermeria, gli uffici dei professori e lo studio del Preside."],
     "65123339": ["hogwarts", "1603039531759-1a1bbe4f9f94", "Parole d’ordine, camini accesi e baldacchini."],
     "65123523": ["hogwarts", "1521022969448-49639904ed7b", "Dietro la Signora Grassa: poltrone sfondate e un fuoco che non si spegne."],
@@ -1043,9 +1043,10 @@
   }
   function authorCell(post) { return q("tr.center td.left", post) || q("td.left .details", post); }
   function topicTitle() {
-    var t = q(".topic .mback .mtitle") || q(".topic .mback_center h1") || q(".topic .mback h1") || q(".topic .mback h2");
-    if (t) return txt(t);
-    return d.title.split(" - ")[0];
+    var i = d.title.lastIndexOf(" - ");
+    if (i > 0) return d.title.slice(0, i);
+    var t = q(".topic .mback h1") || q(".topic .mback_center h1");
+    return t ? txt(t) : d.title;
   }
   function topicHead() {
     var f = fid(), name = NAMES[f] || "", pl = PLACES[f];
@@ -1089,6 +1090,7 @@
       if (game) cell.classList.add("inc-prose");
       /* prima lettera ornata nel primo post di gioco */
       if (i === 0 && !sheetSec) post.classList.add("inc-first");
+      if (i === 0 && game && /(^|\s)first(\s|$)/.test(d.body.className)) dropCap(cell);
       if (i === 0 && /(^|\s)first(\s|$)/.test(d.body.className)) post.classList.add("inc-op");
       /* compendio */
       var cm = raw.match(/#compendio:([a-z]+)/i);
@@ -1097,6 +1099,20 @@
       if (/#prestavolti\b/i.test(raw) && i === 0) { post.classList.add("inc-comp-post"); facesPage(cell); }
     });
     if (sheetSec && list[0] && /(^|\s)first(\s|$)/.test(d.body.className)) sheet(list[0]);
+  }
+
+  /* capolettera gotico sul primo post di una giocata */
+  function dropCap(cell) {
+    var w = d.createTreeWalker(cell, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var m = n.nodeValue.match(/^(\s*)([\u00ab"'\u201c(]*)([A-Za-z\u00c0-\u017f])/);
+      if (!m) { if (n.nodeValue.trim()) return; continue; }
+      var at = m[1].length + m[2].length, rest = n.splitText(at);
+      rest.nodeValue = rest.nodeValue.slice(1);
+      var sp = el("span", "inc-drop", m[3]);
+      rest.parentNode.insertBefore(sp, rest);
+      return;
+    }
   }
 
   /* ---------- la scheda: un fascicolo del Ministero ---------- */
