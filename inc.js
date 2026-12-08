@@ -1528,7 +1528,7 @@
     var ul = q(":scope > ul", li);
     if (!ul) return;
     if (XMH[label] && !q(".inc-mb-h", ul)) ul.insertAdjacentHTML("afterbegin", '<li class="inc-mb-h">' + XMH[label] + "</li>");
-    qa(":scope > li > a", ul).forEach(function (a) {
+    qa("li > a", ul).forEach(function (a) {
       if (a.getAttribute("data-x2")) return;
       a.setAttribute("data-x2", "1");
       var t = txt(a);
@@ -1587,7 +1587,7 @@
     var dt = q(".inc-mb-date", mw);
     if (dt) {
       var t = icDate(), mo = moon(t.d);
-      dt.innerHTML = '<a class="inc-mb-seal" href="/" title="Prima pagina"><b>I</b></a><span class="inc-mb-dates"><b>' + esc(xDay(t)) + "</b><small>" + moonSvg(mo.frac, 12) + esc(mo.name) + ' · <span class="inc-mb-clock" title="Ora nelle Highlands"></span> nelle Highlands</small></span>';
+      dt.innerHTML = '<a class="inc-mb-seal" href="/" title="Prima pagina">' + ico("castle", 17) + '</a><span class="inc-mb-dates"><b>' + esc(xDay(t)) + "</b><small>" + moonSvg(mo.frac, 12) + esc(mo.name) + ' · <span class="inc-mb-clock" title="Ora nelle Highlands"></span> nelle Highlands</small></span>';
       dt.insertAdjacentHTML("afterend", '<button type="button" class="inc-mb-find" data-x="find">' + ico("search", 15) + '<span>Cerca nell’archivio della gazzetta…</span><kbd>/</kbd></button>');
       var ck = q(".inc-mb-clock", dt);
       var tick = function () { try { ck.textContent = "ore " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); } catch (e) {} };
@@ -1956,7 +1956,7 @@
       var live = l.filter(function (c) { return c.status === "approvata" || c.status === "png"; });
       var by = {}, max = 1;
       live.forEach(function (c) { var k = houseKey(c.casa) || "altri"; by[k] = (by[k] || 0) + 1; });
-      var rows = Object.keys(HOUSES).map(function (k) { return [HOUSES[k].n, by[k] || 0, k]; }).concat(by.altri ? [["Senza Casa", by.altri, "altri"]] : []);
+      var rows = Object.keys(HOUSES).filter(function (k, i) { return i < 4 || by[k]; }).map(function (k) { return [HOUSES[k].n, by[k] || 0, k]; }).concat(by.altri ? [["Senza Casa", by.altri, "altri"]] : []);
       rows.forEach(function (r) { if (r[1] > max) max = r[1]; });
       q("[data-houses]", sec).innerHTML = rows.map(function (r) { return '<div class="inc-bul-h h-' + r[2] + '"><span>' + esc(r[0]) + '</span><i><em style="width:' + Math.round(r[1] / max * 100) + '%"></em></i><b>' + r[1] + "</b></div>"; }).join("");
       var nw = l.filter(function (c) { return c.status === "approvata"; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })[0];
