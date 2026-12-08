@@ -1955,6 +1955,17 @@
     cp.parentNode.insertBefore(head, cp);
   }
 
+  /* ---------- risultati di ricerca: il BBCode e il codice del personaggio ---------- */
+  function xSearchPage() {
+    if (fold(param("act")) !== "search") return;
+    d.body.classList.add("inc-results");
+    qa("li.post td").forEach(function (td) {
+      if (q("td", td)) return;
+      if (/\[pg:\d+\]/i.test(td.innerHTML)) td.innerHTML = td.innerHTML.replace(/\[pg:\d+\]\s*(<br\s*\/?>)?/gi, "");
+      I.d.bbNode(td);
+    });
+  }
+
   /* ---------- avvio degli strumenti ---------- */
   function tools() {
     safe(xBar, "barra2");
@@ -1965,6 +1976,7 @@
     safe(xLists, "albo");
     safe(xPost, "posta");
     safe(xTopicTurn, "giro");
+    safe(xSearchPage, "ricerca");
     safe(function () { xIcons(d); }, "icone");
   }
   I.x = { find: xFind, notebook: xNotebook, turns: xTurns, members: xMembers };
