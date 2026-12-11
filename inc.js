@@ -2304,7 +2304,7 @@
     hot += '<a class="sc-hot" href="/?f=65123342" data-f="65123342" data-fam="1" aria-label="Hogsmeade"><g class="sc-vil">' + vil + "</g>" + vilLights + '<circle class="sc-hit" cx="214" cy="616" r="62"/></a>';
     hot += '<a class="sc-hot" href="/?f=65123529" data-f="65123529" aria-label="' + esc(NAMES["65123529"] || "") + '"><path class="sc-hut" d="M452 722h26v-14l-13-10-13 10zM470 700v-10h4v13"/><rect class="sc-w sc-wk" x="458" y="712" width="5" height="5"/><circle class="sc-smoke" cx="472" cy="684" r="5"/><circle class="sc-smoke is-2" cx="474" cy="676" r="6"/><circle class="sc-hit" cx="465" cy="708" r="26"/></a>';
     hot += '<a class="sc-hot" href="/?f=65123528" data-f="65123528" aria-label="' + esc(NAMES["65123528"] || "") + '"><path class="sc-glass" d="M1336 664h54v-12l-27-12-27 12zM1396 664h30v-9l-15-8-15 8z"/><rect class="sc-w sc-wk" x="1346" y="654" width="34" height="6"/><rect class="sc-w sc-wk" x="1402" y="656" width="18" height="5"/><circle class="sc-hit" cx="1378" cy="654" r="34"/></a>';
-    hot += '<a class="sc-hot" href="/?f=65123527" data-f="65123527" aria-label="' + esc(NAMES["65123527"] || "") + '"><g class="sc-hoops"><path d="M1478 610V548M1496 610V530M1514 610V552"/><circle cx="1478" cy="540" r="7"/><circle cx="1496" cy="521" r="8"/><circle cx="1514" cy="544" r="7"/></g><circle class="sc-hit" cx="1496" cy="566" r="40"/></a>';
+    hot += '<a class="sc-hot" href="/?f=65123527" data-f="65123527" aria-label="' + esc(NAMES["65123527"] || "") + '"><g class="sc-hoops"><path d="M1528 612V550M1546 612V532M1564 612V554"/><circle cx="1528" cy="542" r="7"/><circle cx="1546" cy="523" r="8"/><circle cx="1564" cy="546" r="7"/></g><circle class="sc-hit" cx="1546" cy="568" r="40"/></a>';
     hot += '<a class="sc-hot" href="/?f=65123340" data-f="65123340" aria-label="' + esc(NAMES["65123340"] || "") + '"><g class="sc-boat"><path d="M886 786c10 8 44 8 56 0z"/><path class="sc-fin" d="M926 786v-20"/><circle class="sc-lamp" cx="926" cy="764" r="3.2"/></g><circle class="sc-hit" cx="914" cy="778" r="34"/></a>';
     hot += '<a class="sc-hot" href="/?f=65123341" data-f="65123341" aria-label="' + esc(NAMES["65123341"] || "") + '"><g class="sc-eyes"><circle cx="300" cy="798" r="2.4"/><circle cx="312" cy="798" r="2.4"/></g><circle class="sc-hit" cx="300" cy="800" r="46"/></a>';
     var stars = "";
@@ -2316,9 +2316,9 @@
     }).join("");
     var fore = "";
     [[40, 330], [96, 290], [150, 250], [206, 300], [252, 220], [330, 190], [380, 160], [14, 260]].forEach(function (p) { fore += pine(p[0], 900 - (p[0] > 300 ? 60 : 30), p[1]); });
-    [[1440, 210], [1490, 270], [1540, 320], [1586, 280], [1380, 170]].forEach(function (p) { fore += pine(p[0], 900 - (p[0] < 1420 ? 70 : 30), p[1]); });
+    [[1440, 210], [1490, 250], [1540, 200], [1590, 260], [1380, 170]].forEach(function (p) { fore += pine(p[0], 900 - (p[0] < 1420 ? 70 : 30), p[1]); });
     var glint = "";
-    for (var g = 0; g < 9; g++) glint += '<ellipse cx="' + (1370 + (R() - .5) * 26) + '" cy="' + (712 + g * 20) + '" rx="' + n1(30 - g * 2.6) + '" ry="1.4" style="animation-delay:-' + n1(R() * 4) + 's"/>';
+    for (var g = 0; g < 9; g++) glint += '<ellipse cx="' + (1460 + (R() - .5) * 26) + '" cy="' + (712 + g * 20) + '" rx="' + n1(30 - g * 2.6) + '" ry="1.4" style="animation-delay:-' + n1(R() * 4) + 's"/>';
     return '<svg class="inc-castle" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="false" role="img" aria-label="Il castello sul lago, di notte">' +
       "<defs>" +
       '<linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset=".62" style="stop-color:var(--sk2)"/><stop offset="1" style="stop-color:var(--sk3)"/></linearGradient>' +
@@ -2330,7 +2330,7 @@
       "</defs>" +
       '<rect width="1600" height="900" fill="url(#sc-sky)"/>' +
       '<g class="sc-l sc-l0"><g class="sc-stars">' + stars + '</g><path class="sc-shoot" d="M380 120l-90 40"/>' +
-      '<g class="sc-moon" transform="translate(1370 150)"><circle r="180" fill="url(#sc-glow)"/><circle class="sc-moon-d" r="40"/>' + lit + '<circle class="sc-sun" r="46"/></g>' +
+      '<g class="sc-moon" transform="translate(1460 140)"><circle r="180" fill="url(#sc-glow)"/><circle class="sc-moon-d" r="40"/>' + lit + '<circle class="sc-sun" r="46"/></g>' +
       '<g class="sc-owl"><path d="M0 0c6-6 12-6 16 0 4-6 10-6 16 0-6-2-11 0-16 5-5-5-10-7-16-5z"/></g>' +
       '<g class="sc-clouds">' + clouds + "</g></g>" +
       '<g class="sc-l sc-l1"><path class="sc-m1" d="' + ridge(R, 520, 70, 40, -40, 1640) + '"/></g>' +
@@ -2338,7 +2338,7 @@
       '<rect class="sc-lake" x="0" y="690" width="1600" height="210" fill="url(#sc-lake)"/>' +
       '<g mask="url(#sc-rm)"><g class="sc-refl" transform="matrix(1 0 0 -1 0 1388)"><use href="#sc-cs"/></g></g>' +
       '<g class="sc-glint">' + glint + "</g>" +
-      '<g class="sc-l sc-l3"><g id="sc-cs" class="sc-castle" transform="translate(70 0)">' + sh.join("") + '</g><g class="sc-snow" transform="translate(70 0)">' + snow.join("") + '</g><g class="sc-wins" transform="translate(70 0)">' + wsvg + "</g>" + hot + "</g>" +
+      '<g class="sc-l sc-l3"><g id="sc-cs" class="sc-castle" transform="translate(130 0)">' + sh.join("") + '</g><g class="sc-snow" transform="translate(130 0)">' + snow.join("") + '</g><g class="sc-wins" transform="translate(130 0)">' + wsvg + "</g>" + hot + "</g>" +
       '<g class="sc-l sc-l4"><path class="sc-bank" d="M0 900V706C130 720 270 760 420 802C520 830 600 872 650 900Z"/><path class="sc-bank" d="M1600 900V716C1500 740 1420 786 1360 826C1318 856 1292 884 1282 900Z"/><path class="sc-pines" d="' + fore + '"/></g>' +
       "</svg>";
   }
