@@ -154,6 +154,13 @@
     var m = String(url || location.search).match(new RegExp("[?&]" + k + "=([^&#]*)", "i"));
     return m ? decodeURIComponent(m[1]) : "";
   }
+  function insertTop(node) {
+    var c = q(".container");
+    if (!c) { d.body.appendChild(node); return; }
+    var a = q("#ffHtmlLogoEnd", c);
+    if (a && a.parentNode === c) c.insertBefore(node, a.nextSibling);
+    else c.insertBefore(node, c.firstChild);
+  }
   function safe(fn, name) {
     try { fn(); } catch (e) { if (window.console) console.warn("[Incantatio] " + (name || "") + ":", e); }
   }
@@ -825,7 +832,7 @@
     var a = areaOf(f);
     if (a) out.push('<a href="/?f=' + TREE[a][0][0] + '">' + esc(AREAS[a].n) + "</a>");
     if (p) out.push('<a href="/?f=' + p + '">' + esc(NAMES[p] || "") + "</a>");
-    return out.join('<i class="inc-cr-sep">❦</i>');
+    return out.join('<i class="inc-cr-sep">·</i>');
   }
   function secHead(f, name) {
     var game = isGame(f), pl = PLACES[f], off = OFF[f];
@@ -877,7 +884,7 @@
       if (b) {
         I.d.setCurrent(b.getAttribute("data-t"));
         close();
-        entryBar(q(".inc-sh") || q(".inc-th") || q("#inc-mast"));
+        entryBar(q(".inc-sh") || q(".inc-th"));
         qa("textarea[name=Post]").forEach(function (ta) { stampPg(ta); });
         qa(".inc-who").forEach(function (w) { w.remove(); });
         writeAs();
@@ -1012,8 +1019,8 @@
     if (d.body.id !== "forum") return;
     var f = fid(), name = NAMES[f] || txt(q("ul.nav li:last-child a")) || "Sezione";
     d.body.classList.add("inc-f-" + (isGame(f) ? "game" : SHEETS[f] ? "sheets" : CERCASI.indexOf(f) > -1 ? "cercasi" : "off"));
-    var mast = q("#inc-mast"), h = secHead(f, name);
-    mast.parentNode.insertBefore(h, mast.nextSibling);
+    var h = secHead(f, name);
+    insertTop(h);
     subCards();
     topicRows();
     if (isGame(f)) entryBar(h);
@@ -1070,9 +1077,8 @@
     var f = fid(), name = NAMES[f] || "", pl = PLACES[f];
     var h = el("header", "inc-th" + (pl ? " has-ph" : ""));
     var desc = q(".topic .mback .mdesc") || q(".topic .mback_center .desc");
-    h.innerHTML = (pl ? photo(pl[1], "inc-th-ph", name) : "") + '<div class="inc-th-t"><nav class="inc-crumbs">' + (crumbs(f) ? crumbs(f) + '<i class="inc-cr-sep">❦</i>' : "") + '<a href="/?f=' + f + '">' + esc(name || "Sezione") + "</a></nav><h1>" + esc(topicTitle()) + "</h1>" + (desc && txt(desc) ? '<p class="inc-th-desc">' + esc(txt(desc)) + "</p>" : "") + "</div>";
-    var mast = q("#inc-mast");
-    mast.parentNode.insertBefore(h, mast.nextSibling);
+    h.innerHTML = (pl ? photo(pl[1], "inc-th-ph", name) : "") + '<div class="inc-th-t"><nav class="inc-crumbs">' + (crumbs(f) ? crumbs(f) + '<i class="inc-cr-sep">·</i>' : "") + '<a href="/?f=' + f + '">' + esc(name || "Sezione") + "</a></nav><h1>" + esc(topicTitle()) + "</h1>" + (desc && txt(desc) ? '<p class="inc-th-desc">' + esc(txt(desc)) + "</p>" : "") + "</div>";
+    insertTop(h);
     return h;
   }
   /* il ritratto del personaggio al posto dell'avatar */
@@ -1934,7 +1940,7 @@
     var nums = [[grab(/([\d.]+)\s*messaggi/i), "messaggi"], [grab(/([\d.]+)\s*discussioni/i), "discussioni"], [grab(/([\d.]+)\s*utenti/i), "iscritti"], [grab(/([\d.]+)\s*visite totali/i), "visite"], [grab(/([\d.]+)\s*visite mensili/i), "questo mese"]];
     var sec = el("section", "inc-bul");
     sec.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Ultima pagina</small><h2>Il bollettino</h2><p>Chi c’è al castello, chi è passato di qui, chi è appena arrivato, e i numeri della gazzetta.</p></header>' +
-      '<div class="inc-bul-band">' + nums.map(function (n) { return "<div><b>" + esc(n[0]) + "</b><span>" + n[1] + "</span></div>"; }).join('<i aria-hidden="true">❦</i>') + "</div>" +
+      '<div class="inc-bul-band">' + nums.map(function (n) { return "<div><b>" + esc(n[0]) + "</b><span>" + n[1] + "</span></div>"; }).join('<i aria-hidden="true">·</i>') + "</div>" +
       '<p class="inc-bul-rec">' + (rec ? "Record di presenze: <b>" + esc(rec[1]) + "</b> il " + esc(rec[2]) : "") + (topA ? (rec ? " · " : "") + 'Top Forum: <a href="' + esc(topA.href) + '" target="_blank" rel="nofollow">' + esc(txt(q("b", topA) || topA)) + "</a>" : "") + "</p>" +
       '<div class="inc-bul-g4">' +
       '<article class="inc-bul-c"><h3><i class="inc-bul-dot"></i>Al castello adesso<small>' + on.length + '</small></h3><div class="inc-bul-meds" data-now>' + (on.length ? on.map(function (u) { return xMedal(u, "qui ora"); }).join("") : '<p class="inc-empty">Corridoi vuoti. Si sentono solo i ritratti.</p>') + "</div>" +
