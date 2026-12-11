@@ -521,7 +521,7 @@
   /* le pagine del compendio (discussioni nel Manuale) */
   I.COMP = I.COMP || {};
   var COMPS = [["incantesimi", "Incantesimi", "wand"], ["pozioni", "Pozioni", "cauldron"], ["erbologia", "Erbologia", "leaf"], ["bestiario", "Bestiario", "paw"], ["razze", "Razze e doni", "star"], ["mercato", "Mercato", "coin"]];
-  function compHref(k) { return I.COMP[k] ? "/?t=" + I.COMP[k] : "/?f=" + S.manuale; }
+  function compHref(k) { return "/?pag=" + (k || "compendio"); }
   I.compHref = compHref;
 
   /* ---------- tema: Nox (nero) e Lumos (bianco) ---------- */
@@ -569,7 +569,7 @@
 
   /* ---------- la testata ---------- */
   function navHtml() {
-    var comp = COMPS.map(function (c) { return '<a href="' + compHref(c[0]) + '">' + ico(c[2], 15) + "<span>" + c[1] + "</span></a>"; }).join("");
+    var comp = '<a class="inc-dd-all" href="/?pag=compendio">' + ico("book", 15) + "<span>Tutto il Compendio</span></a>" + COMPS.map(function (c) { return '<a href="' + compHref(c[0]) + '">' + ico(c[2], 15) + "<span>" + c[1] + "</span></a>"; }).join("");
     var map = Object.keys(TREE).map(function (a) {
       var A = AREAS[a];
       return '<div class="inc-mm-col"><a class="inc-mm-area" href="/?f=' + TREE[a][0][0] + '"><small>' + A.num + "</small>" + esc(A.n) + "</a>" +
@@ -581,42 +581,21 @@
       '<a href="/?f=' + S.bacheca + '">Bacheca</a><a href="/?f=' + S.manuale + '">Il Manuale</a><a href="/?f=' + S.schedario + '">Schedario</a><a href="/?f=' + S.cercasi + '">Cercasi</a>' +
       '<div class="inc-dd"><button type="button" aria-expanded="false">Compendio' + ico("chev", 12) + '</button><div class="inc-dd-panel inc-comp-menu">' + comp + "</div></div>" +
       '<div class="inc-dd inc-dd-map"><button type="button" aria-expanded="false">Luoghi' + ico("chev", 12) + '</button><div class="inc-dd-panel inc-mm">' + map + "</div></div>" +
-      '<span class="inc-nav-sp"></span>' +
-      '<form class="inc-find" action="/" method="get" role="search"><input type="hidden" name="act" value="Search"><input type="hidden" name="f" value="all"><input type="search" name="q" placeholder="Cerca nella gazzetta…" aria-label="Cerca">' + ico("search", 15) + "</form>" +
-      themeBtn() + "</nav>";
+      "</nav>";
   }
   function masthead() {
-    if (q("#inc-mast")) return;
-    var home = d.body.id === "board", t = icDate(), mo = moon(t.d);
-    var doy = Math.floor((t.d - new Date(t.y, 0, 0)) / 864e5);
-    var m = el("header", "inc-mast" + (home ? " is-home" : ""));
-    m.id = "inc-mast";
-    m.innerHTML =
-      '<div class="inc-mast-top"><span>N° ' + doy + " · Anno " + roman(t.y) + '</span><span class="inc-mast-mid">Gran Bretagna magica</span><span>Prezzo: cinque Zellini</span></div>' +
-      '<div class="inc-mast-head"><span class="inc-ear inc-ear-l"><b>Edizione</b><i>' + (isLumos() ? "del mattino" : "della notte") + '</i></span>' +
-      '<a class="inc-mast-title" href="/"><span>Incantatio</span></a>' +
-      '<span class="inc-ear inc-ear-r"><b>' + esc(term(t.d)) + "</b><i>Anno scolastico " + schoolYear(t.d) + "</i></span></div>" +
-      '<p class="inc-mast-tag">Gazzetta della Gran Bretagna magica · gioco di ruolo per forum · personaggi originali</p>' +
-      '<div class="inc-mast-date"><span class="inc-md-day">' + t.day + " " + t.n + " " + t.m + " " + t.y + "</span>" +
-      '<span class="inc-md-moon">' + moonSvg(mo.frac, 16) + mo.name + (mo.full > 0 && mo.full < 15 ? " · piena tra " + mo.full + (mo.full === 1 ? " giorno" : " giorni") : "") + "</span>" +
-      '<span class="inc-md-wx" data-inc-wx>Highlands: il tempo arriva via gufo…</span></div>' + navHtml();
-    if (home) {
-      var cd = [[18, 58, 38, 0], [22.5, 26, 30, 1.2], [26.5, 70, 44, 2.1], [73, 34, 36, .6], [77.5, 78, 30, 1.8], [81.5, 46, 42, 2.7], [12.5, 96, 26, 3.1], [87.5, 100, 28, .9]];
-      m.insertAdjacentHTML("afterbegin", '<div class="inc-candles" aria-hidden="true">' + cd.map(function (x) { return '<i style="--l:' + x[0] + "%;--t:" + x[1] + "px;--h:" + x[2] + "px;--d:-" + x[3] + 's"></i>'; }).join("") + "</div>");
-    }
-    var c = q(".container");
-    if (!c) return;
-    var after = q("#ffHtmlLogoEnd", c);
-    if (after) after.parentNode.insertBefore(m, after.nextSibling);
-    else c.insertBefore(m, c.firstChild);
-    weather().then(function (w) {
-      qa("[data-inc-wx]").forEach(function (x) { x.textContent = "Highlands: " + w.t + "°, " + w.w + (w.v ? " · vento " + w.v + " km/h" : ""); });
-    }).catch(function () { qa("[data-inc-wx]").forEach(function (x) { x.textContent = "Highlands: nebbia sul lago"; }); });
-    /* barra compatta quando la testata esce dallo schermo */
-    var mini = el("div", "inc-mini", '<a class="inc-mini-t" href="/">Incantatio</a>' + navHtml().replace('class="inc-nav"', 'class="inc-nav inc-nav-mini"'));
-    d.body.appendChild(mini);
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) { H.classList.toggle("inc-stuck", !en[0].isIntersecting); }, { rootMargin: "-40px 0px 0px 0px" }).observe(q(".inc-mast-date", m));
+    if (q(".inc-brand")) return;
+    var mw = q(".menuwrap:not(.Ghost)"), here = fid(), cp = d.body.id === "page";
+    var html = '<a class="inc-brand" href="/" title="Prima pagina"><svg class="inc-brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/><circle cx="20" cy="20" r="12.5"/><path d="M8 26c4-3 8-3 12 0s8 3 12 0"/></svg><span>Incantatio</span></a>' + navHtml();
+    if (mw) {
+      mw.insertAdjacentHTML("afterbegin", html);
+      var nav = q(".inc-nav", mw);
+      qa(":scope > a", nav).forEach(function (a) {
+        var f = (a.getAttribute("href").match(/f=(\d+)/) || [])[1];
+        if (f && (here === f || PARENT[here] === f)) a.classList.add("on");
+      });
+      if (cp) { var b = q(".inc-dd:not(.inc-dd-map) > button", nav); if (b) b.classList.add("on"); }
+      if (isGame(here)) { var m = q(".inc-dd-map > button", nav); if (m) m.classList.add("on"); }
     }
   }
   /* menu a tendina della testata */
@@ -633,23 +612,17 @@
   });
 
   /* ---------- briciole, piede di pagina ---------- */
-  var QUOTES = [
-    ["Non serve a niente rifugiarsi nei sogni e dimenticarsi di vivere.", "Albus Silente"],
-    ["Le parole sono la nostra più inesauribile fonte di magia.", "Albus Silente"],
-    ["La felicità si può trovare anche negli attimi più tenebrosi, se solo uno si ricorda di accendere la luce.", "Albus Silente"],
-    ["Sono le nostre scelte che dimostrano chi siamo veramente, molto più delle nostre capacità.", "Albus Silente"],
-    ["Ci vuole molto coraggio per affrontare i nemici, ma altrettanto per affrontare gli amici.", "Albus Silente"]
-  ];
   function footer() {
     if (q(".inc-colophon")) return;
-    var qt = QUOTES[new Date().getDate() % QUOTES.length];
+    var t = icDate();
     var f = el("footer", "inc-colophon",
-      '<div class="inc-col-q"><q>' + esc(qt[0]) + "</q><cite>" + esc(qt[1]) + "</cite></div>" +
-      '<div class="inc-col-grid"><div><b class="inc-bl">Incantatio</b><p>Gazzetta e gioco di ruolo della Gran Bretagna magica, 1986. Personaggi originali, eventi canonici più o meno rispettati.</p></div>' +
-      '<div><h4>Il gioco</h4><a href="/?f=' + S.manuale + '">Il Manuale</a><a href="/?f=' + S.schedario + '">Schedario</a><a href="/?f=' + S.cercasi + '">Cercasi</a><a href="/?f=' + S.bacheca + '">Bacheca</a></div>' +
-      '<div><h4>Il compendio</h4>' + COMPS.map(function (c) { return '<a href="' + compHref(c[0]) + '">' + c[1] + "</a>"; }).join("") + "</div>" +
-      '<div><h4>Crediti</h4><p>Sistema: <i>Wands &amp; Wizards</i> (W.A.N.D.S.), adattamento 5e di Murphen44, tradotto e riassunto per il forum. Harry Potter è © J.K. Rowling e Warner Bros.: questo è un gioco amatoriale senza scopo di lucro. Foto dei luoghi: Unsplash.</p></div></div>' +
-      '<p class="inc-col-end">Stampato a Diagon Alley con inchiostro che non sbava · ' + themeBtn() + "</p>");
+      '<div class="inc-col-top"><a class="inc-col-mark" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/><circle cx="20" cy="20" r="12.5"/><path d="M8 26c4-3 8-3 12 0s8 3 12 0"/></svg>Incantatio</a>' +
+      '<p class="inc-col-q">Ogni ricordo lasciato qui diventa parte del 1986 di qualcun altro.</p></div>' +
+      '<div class="inc-col-grid"><div><h4>Il gioco</h4><a href="/?f=' + S.bacheca + '">Bacheca</a><a href="/?f=' + S.manuale + '">Il Manuale</a><a href="/?f=' + S.schedario + '">Schedario</a><a href="/?f=' + S.cercasi + '">Cercasi</a></div>' +
+      '<div><h4>Il Compendio</h4>' + COMPS.map(function (c) { return '<a href="' + compHref(c[0]) + '">' + c[1] + "</a>"; }).join("") + "</div>" +
+      '<div><h4>I luoghi</h4>' + Object.keys(TREE).map(function (a) { return '<a href="/?f=' + TREE[a][0][0] + '">' + esc(AREAS[a].n) + "</a>"; }).join("") + "</div>" +
+      '<div><h4>Crediti</h4><p>Sistema: <i>Wands &amp; Wizards</i> (W.A.N.D.S.), adattamento 5e di Murphen44, tradotto e riassunto per il forum. Harry Potter è © J.K. Rowling e Warner Bros.: gioco amatoriale senza scopo di lucro. Foto dei luoghi: Unsplash.</p></div></div>' +
+      '<p class="inc-col-end"><span>' + esc(xDay(t)) + "</span>" + themeBtn() + "</p>");
     var foot = q("body > .footer") || q(".footer");
     if (foot) foot.parentNode.insertBefore(f, foot);
     else d.body.appendChild(f);
@@ -660,9 +633,7 @@
     var mw = q("body > .Fixed > .menuwrap, body > div > .menuwrap");
     if (!mw || mw.getAttribute("data-inc")) return;
     mw.setAttribute("data-inc", "1");
-    var t = icDate();
-    var lab = el("div", "inc-mb-date", '<span>' + ico("quill", 13) + t.n + " " + t.m + " " + t.y + "</span>");
-    mw.insertBefore(lab, mw.firstChild);
+    mw.classList.add("inc-bar");
   }
 
   I.l = { masthead: masthead, footer: footer, menubar: menubar, setTheme: setTheme, isLumos: isLumos, navHtml: navHtml, COMPS: COMPS, weather: weather };
@@ -728,15 +699,26 @@
     }
     return trio;
   }
-  function homeFront(cfg) {
+  var RING = '<svg class="inc-basin-ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="inc-rp" d="M200 200m-178 0a178 178 0 1 1 356 0a178 178 0 1 1-356 0"/></defs><circle cx="200" cy="200" r="197"/><circle cx="200" cy="200" r="161"/><text><textPath href="#inc-rp" textLength="1112" lengthAdjust="spacing">MEMORIA · RICORDO · MCMLXXXVI · INCANTATIO · ARGENTO VIVO · PENSATOIO · NOX · LUMOS · </textPath></text></svg>';
+  function homeHero(cfg) {
+    var h = cfg.head || {}, t = icDate(), mo = moon(t.d);
+    var s = el("section", "inc-hero");
+    s.innerHTML =
+      '<div class="inc-hero-txt"><small class="inc-kicker">Gran Bretagna magica · ' + esc(term(t.d)) + " · anno scolastico " + schoolYear(t.d) + "</small>" +
+      '<h1 class="inc-hero-title">Incantatio</h1><p class="inc-hero-script">i ricordi del 1986</p>' +
+      '<p class="inc-hero-date">' + moonSvg(mo.frac, 16) + "<span>" + esc(xDay(t)) + " · " + esc(mo.name) + '</span><span data-inc-wx>Highlands: il tempo arriva via gufo…</span></p>' +
+      '<p class="inc-hero-lede">Gioco di ruolo per forum nella Gran Bretagna magica, cinque anni dopo la caduta di Tu-Sai-Chi. Personaggi originali, ricordi che diventano storie.</p>' +
+      '<div class="inc-hero-acts"><a class="inc-btn" href="/?f=' + S.manuale + '">' + ico("book", 16) + 'Leggi il Manuale</a><a class="inc-btn inc-btn-ghost" href="/?f=' + S.schedario + '">' + ico("seal", 16) + 'Consegna una scheda</a><a class="inc-btn inc-btn-ghost" href="/?pag=compendio">' + ico("wand", 16) + "Il Compendio</a></div></div>" +
+      '<figure class="inc-basin"><div class="inc-basin-in">' + photo(h.img || "1660991001601-6d89b1ec3bf2", "inc-basin-ph", h.title || "") + '<i class="inc-basin-mist"></i><i class="inc-basin-mist is-2"></i></div>' + RING +
+      (h.title ? '<figcaption class="inc-basin-cap"><small>' + esc(h.kicker || "Il ricordo del giorno") + "</small><b>" + (h.href ? '<a href="' + esc(h.href) + '">' + esc(h.title) + "</a>" : esc(h.title)) + "</b></figcaption>" : "") + "</figure>";
+    return s;
+  }
+  function homeDay(cfg) {
     var h = cfg.head;
-    if (!h) return null;
-    var f = el("section", "inc-front");
-    f.innerHTML =
-      '<article class="inc-front-main">' + photo(h.img || "1660991001601-6d89b1ec3bf2", "inc-front-ph", h.title) +
-      '<div class="inc-front-txt"><small class="inc-kicker">' + esc(h.kicker) + "</small><h2>" + (h.href ? '<a href="' + esc(h.href) + '">' + esc(h.title) + "</a>" : esc(h.title)) + '</h2><div class="inc-front-lede">' + h.text + "</div></div></article>" +
+    var s = el("section", "inc-day");
+    s.innerHTML = (h ? '<article class="inc-day-main"><small class="inc-kicker">' + esc(h.kicker || "Il ricordo del giorno") + "</small><h2>" + (h.href ? '<a href="' + esc(h.href) + '">' + esc(h.title) + "</a>" : esc(h.title)) + '</h2><div class="inc-day-txt">' + h.text + "</div></article>" : "") +
       '<aside class="inc-census" data-inc-census><small class="inc-kicker">Il censimento</small><h3>Chi abita il 1986</h3><p class="inc-empty">Si contano i ritratti…</p></aside>';
-    return f;
+    return s;
   }
   function census(boxEl) {
     I.d.chars().then(function (l) {
@@ -773,7 +755,7 @@
       return '<div class="inc-hg' + (k === lead && v ? " is-lead" : "") + '"><div class="inc-hg-glass"><i style="--fill:' + pct + '%"></i></div><b>' + v + "</b><span>" + HOUSES[k].n + "</span><small>" + HOUSES[k].g + "</small></div>";
     }).join("");
     s.innerHTML =
-      '<header class="inc-sec-h"><small class="inc-kicker">Terzo piano, accanto all’armeria</small><h2>La Sala dei Trofei</h2><p>Targhe, coppe e menzioni speciali assegnate dallo staff.</p></header>' +
+      '<header class="inc-sec-h"><small class="inc-kicker">Ricordi che brillano di più</small><h2>La Sala dei Trofei</h2><p>Riconoscimenti dello staff e la Coppa delle Case dell’anno.</p></header>' +
       '<div class="inc-fame-grid"><div class="inc-plaques">' + (plaques || '<p class="inc-empty">Le vetrine sono ancora vuote.</p>') + "</div>" +
       (cup ? '<aside class="inc-cup">' + ico("trophy", 34, "inc-cup-ico") + '<small class="inc-kicker">Anno ' + schoolYear(icDate().d) + "</small><h3>La Coppa delle Case</h3>" + '<div class="inc-hgs">' + houses + "</div>" + (cup.note ? '<p class="inc-cup-note">' + cup.note + "</p>" : "") + "</aside>" : "") + "</div>";
     /* ritratti dalle schede */
@@ -795,7 +777,7 @@
     var last = {};
     recentRows().forEach(function (r) { if (!last[r.f]) last[r.f] = r; });
     var s = el("section", "inc-map");
-    s.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Dove si gioca</small><h2>La carta dei luoghi</h2><p>Scegli un luogo, entra, e scegli con chi.</p></header><div class="inc-areas">' +
+    s.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Dove si gioca</small><h2>I luoghi della memoria</h2><p>Scegli un luogo, immergiti, e scegli con chi.</p></header><div class="inc-areas">' +
       Object.keys(TREE).map(function (a) {
         var A = AREAS[a];
         return '<article class="inc-area inc-area-' + a + '"><a class="inc-area-ph" href="/?f=' + TREE[a][0][0] + '">' + photo(A.img, "", A.n) + '<span class="inc-area-num">' + A.num + "</span></a>" +
@@ -809,26 +791,27 @@
   }
   function home() {
     if (d.body.id !== "board" || q(".inc-trio")) return;
-    var cfg = homeCfg(), c = q(".container"), mast = q("#inc-mast");
+    var cfg = homeCfg(), c = q(".container");
     var wrap = el("div", "inc-home");
+    wrap.appendChild(homeHero(cfg));
     wrap.appendChild(homeTrio(cfg));
-    var fr = homeFront(cfg);
-    if (fr) { wrap.appendChild(fr); census(q("[data-inc-census]", fr)); }
-    wrap.appendChild(homeFame(cfg));
+    var day = homeDay(cfg);
+    wrap.appendChild(day);
+    census(q("[data-inc-census]", day));
     wrap.appendChild(homeMap());
-    if (mast && mast.nextSibling) c.insertBefore(wrap, mast.nextSibling);
+    wrap.appendChild(homeFame(cfg));
+    var after = q("#ffHtmlLogoEnd", c);
+    if (after) c.insertBefore(wrap, after.nextSibling);
     else c.insertBefore(wrap, c.firstChild);
-    /* l'indice: le categorie di gioco sono gia' nella carta */
+    weather().then(function (w) {
+      qa("[data-inc-wx]").forEach(function (x) { x.textContent = "Highlands: " + w.t + "°, " + w.w; });
+    }).catch(function () { qa("[data-inc-wx]").forEach(function (x) { x.textContent = "Highlands: nebbia sul lago"; }); });
     var board = q(".board");
     if (board) {
       board.classList.add("inc-index");
-      var cats = qa(":scope > li.skin_tbl", board);
       var gameCats = Object.keys(AREAS).map(function (a) { return AREAS[a].cat; });
-      cats.forEach(function (li) { if (gameCats.indexOf(li.id) > -1) li.classList.add("inc-cat-game"); });
-      var h = el("header", "inc-sec-h inc-index-h", '<small class="inc-kicker">Fuori dal gioco</small><h2>Indice della gazzetta</h2>');
-      board.parentNode.insertBefore(h, board);
+      qa(":scope > li.skin_tbl", board).forEach(function (li) { if (gameCats.indexOf(li.id) > -1) li.classList.add("inc-cat-game"); });
     }
-    /* il riquadro HTML della homepage (configurazione) resta nascosto */
     var cfgBox = q("#inc-home-cfg");
     if (cfgBox) { var tbl = cfgBox.closest("table"); if (tbl && !q(".board", tbl)) tbl.classList.add("inc-hidden"); }
   }
@@ -1036,17 +1019,11 @@
     if (isGame(f)) entryBar(h);
     if (CERCASI.indexOf(f) > -1) classifieds();
     var main = q(".forum");
-    if (f === S.manuale && main) {
-      var D = {}, n = function (k) { var x = D[k] || {}; return x.items ? x.items.length : x.groups ? x.groups.reduce(function (a, g) { return a + g.items.length; }, 0) : x.shops ? x.shops.length : 0; };
-      var lab = { incantesimi: "incantesimi", pozioni: "pozioni", erbologia: "piante", bestiario: "creature", razze: "voci", mercato: "botteghe" };
-      var idx = el("section", "inc-comp-idx", '<header class="inc-sec-h"><small class="inc-kicker">Da consultare prima del primo incantesimo</small><h2>Il Compendio</h2></header><div class="inc-comp-grid">' +
-        COMPS.map(function (c) { return '<a class="inc-comp-card" href="' + compHref(c[0]) + '">' + ico(c[2], 34) + "<b>" + c[1] + "</b><small>" + (n(c[0]) ? n(c[0]) + " " + lab[c[0]] : "") + "</small></a>"; }).join("") + "</div>");
-      var anchorM = q(".navsub.top") || main;
-      anchorM.parentNode.insertBefore(idx, anchorM);
-      needData().then(function (DD) {
-        D = DD;
-        var cards = qa(".inc-comp-card small", idx);
-        COMPS.forEach(function (c, i) { if (cards[i] && n(c[0])) cards[i].textContent = n(c[0]) + " " + lab[c[0]]; });
+    if (f === S.manuale) {
+      var compT = Object.keys(I.COMP || {}).map(function (k) { return String(I.COMP[k]); });
+      qa(".forum .big_list > li").forEach(function (li) {
+        var a = q('a[href*="t="]', li), m = a && (a.getAttribute("href") || "").match(/t=(\d+)/);
+        if (m && compT.indexOf(m[1]) > -1) li.classList.add("inc-ff-off");
       });
     }
     if (f === S.schedario) {
@@ -1320,7 +1297,8 @@
     if (d.body.id !== "topic") return;
     d.body.classList.add("inc-t-" + (isGame(fid()) ? "game" : SHEETS[fid()] ? "sheets" : "off"));
     var p0 = q(".topic li.post"), c0 = p0 && bodyCell(p0);
-    if (c0 && /#compendio:[a-z]+/i.test(c0.textContent || "")) d.body.classList.add("inc-cp-page");
+    var cpk = c0 && (c0.textContent || "").match(/#compendio:([a-z]+)/i);
+    if (cpk) { location.replace("/?pag=" + cpk[1].toLowerCase()); return; }
     topicHead();
     posts();
     var ol = q(".topic ol.List") || q(".topic");
@@ -1451,8 +1429,8 @@
     var intro = el("div", "inc-cp-intro");
     while (cell.firstChild) intro.appendChild(cell.firstChild);
     var edit = "";
-    if (isStaff()) { var post = cell.closest("li.post"), ed = post && q('a[href*="CODE=08"]', post); if (ed) edit = '<a class="inc-cp-edit" href="' + esc(ed.getAttribute("href")) + '">' + ico("quill", 13) + " Modifica la pagina</a>"; }
-    var nav = '<div class="inc-cp-crumbs"><nav class="inc-crumbs"><a href="/?f=' + S.manuale + '">Il Manuale</a><i class="inc-cr-sep">\u2766</i>Compendio</nav>' + edit + "</div>" +
+    if (isStaff()) edit = '<a class="inc-cp-edit" href="https://www.forumfree.it/?act=modpages&cid=1089982">' + ico("gear", 13) + " Pagine personalizzate</a>";
+    var nav = '<div class="inc-cp-crumbs"><nav class="inc-crumbs"><a href="/">Incantatio</a><i class="inc-cr-sep">·</i><a href="/?pag=compendio">Il Compendio</a><i class="inc-cr-sep">·</i>' + esc(title) + "</nav>" + edit + "</div>" +
       '<nav class="inc-cp-tabs" aria-label="Compendio">' + COMPS.map(function (c) { return '<a href="' + compHref(c[0]) + '"' + (c[0] === kind ? ' class="on" aria-current="page"' : "") + ">" + ico(c[2], 15) + c[1] + "</a>"; }).join("") + "</nav>";
     wrap.innerHTML = nav + '<header class="inc-cp-h">' + ico(icon, 40, "inc-cp-ico") + '<small class="inc-kicker">' + esc((COMPDEF[kind] || {}).kicker || (kind === "mercato" ? "Diagon Alley, Hogsmeade e Notturn Alley" : "Dal Manuale di Incantatio")) + "</small><h2>" + esc(title) + "</h2></header>";
     wrap.appendChild(intro);
@@ -1472,7 +1450,31 @@
     });
     return;
   }
-  I.comp = { render: render };
+  /* ---------- le pagine personalizzate (?pag=…) ---------- */
+  function compIndex(p) {
+    var lab = { incantesimi: "incantesimi", pozioni: "pozioni", erbologia: "piante", bestiario: "creature", razze: "voci", mercato: "botteghe" };
+    var line = { incantesimi: "Dalla bacchetta che fa luce all’Anatema che Uccide", pozioni: "Rarità, effetti e ingredienti", erbologia: "Piante, funghi e alberi magici", bestiario: "Le creature e la classificazione del Ministero", razze: "Sangue, eredità e doni rari", mercato: "Botteghe, prezzi e borsellino" };
+    p.innerHTML = '<header class="inc-pg-h"><small class="inc-kicker">Il sapere del 1986</small><h1>Il Compendio</h1><p>Tutto ciò che serve per giocare: incantesimi, pozioni, piante, creature, razze e il Mercato. Si cerca, si filtra, si legge.</p></header>' +
+      '<div class="inc-comp-grid">' + COMPS.map(function (c) {
+        return '<a class="inc-comp-card" href="' + compHref(c[0]) + '"><span class="inc-comp-vial">' + ico(c[2], 30) + "</span><b>" + c[1] + "</b><em>" + line[c[0]] + '</em><small data-k="' + c[0] + '">' + lab[c[0]] + "</small></a>";
+      }).join("") + "</div>";
+    needData().then(function (D) {
+      qa("[data-k]", p).forEach(function (s) {
+        var x = D[s.getAttribute("data-k")] || {}, n = x.items ? x.items.length : x.groups ? x.groups.reduce(function (a, g) { return a + g.items.length; }, 0) : x.shops ? x.shops.length : 0;
+        if (n) s.textContent = n + " " + s.textContent;
+      });
+    });
+  }
+  function page() {
+    var p = q("#inc-page");
+    if (!p || p.getAttribute("data-inc")) return;
+    p.setAttribute("data-inc", "1");
+    var k = p.getAttribute("data-page") || "";
+    d.body.classList.add("inc-pag", "inc-pag-" + k);
+    if (k === "compendio") compIndex(p);
+    else if (COMPDEF[k] || k === "razze" || k === "mercato") render(k, p);
+  }
+  I.comp = { render: render, page: page };
 
   /* =====================================================================
      v7 · GLI STRUMENTI DELLA REDAZIONE
@@ -1584,16 +1586,10 @@
     if (!mw || mw.getAttribute("data-inc2")) return;
     mw.setAttribute("data-inc2", "1");
     if (mw.parentNode && mw.parentNode !== d.body) mw.parentNode.classList.add("inc-barwrap");
-    var dt = q(".inc-mb-date", mw);
-    if (dt) {
-      var t = icDate(), mo = moon(t.d);
-      dt.innerHTML = '<a class="inc-mb-seal" href="/" title="Prima pagina">' + ico("castle", 17) + '</a><span class="inc-mb-dates"><b>' + esc(xDay(t)) + "</b><small>" + moonSvg(mo.frac, 12) + esc(mo.name) + ' · <span class="inc-mb-clock" title="Ora nelle Highlands"></span> nelle Highlands</small></span>';
-      dt.insertAdjacentHTML("afterend", '<button type="button" class="inc-mb-find" data-x="find">' + ico("search", 15) + '<span>Cerca nell’archivio della gazzetta…</span><kbd>/</kbd></button>');
-      var ck = q(".inc-mb-clock", dt);
-      var tick = function () { try { ck.textContent = "ore " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }); } catch (e) {} };
-      tick();
-      setInterval(tick, 20000);
-    }
+    var nav = q(".inc-nav", mw);
+    var fb = '<button type="button" class="inc-mb-find" data-x="find" title="Cerca nell’archivio (tasto /)">' + ico("search", 17) + "</button>";
+    if (nav) nav.insertAdjacentHTML("afterend", fb);
+    else mw.insertAdjacentHTML("afterbegin", fb);
     qa(":scope > ul > li", mw).forEach(function (li) {
       var a = li.firstElementChild;
       if (!a) return;
@@ -1633,7 +1629,7 @@
       ["/", ico("castle", 17), "Prima pagina", d.body.id === "board"],
       ["/?f=" + S.bacheca, ico("scroll", 17), "Bacheca", inS(S.bacheca)],
       ["/?f=" + S.manuale, ico("book", 17), "Il Manuale", inS(S.manuale) && !cp],
-      [compHref("incantesimi"), ico("wand", 17), "Il Compendio", cp],
+      ["/?pag=compendio", ico("wand", 17), "Il Compendio", d.body.id === "page"],
       ["/?f=" + S.schedario, ico("seal", 17), "Lo Schedario", inS(S.schedario) || [S.approvate, S.cimitero, S.png].indexOf(f) > -1],
       ["/?f=" + S.cercasi, ico("heart", 17), "Cercasi", CERCASI.indexOf(f) > -1],
       "Luoghi"
@@ -2153,6 +2149,7 @@
     safe(home, "home");
     safe(forum, "sezione");
     safe(topic, "discussione");
+    safe(function () { I.comp.page(); }, "pagine");
     safe(sendPage, "modulo");
     safe(profile, "profilo");
     safe(misc, "varie");
