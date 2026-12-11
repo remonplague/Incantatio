@@ -681,7 +681,7 @@
     var trio = el("div", "inc-trio");
     trio.innerHTML =
       box("inc-box-owl", "Posta in arrivo", "Dalla Gufiera", "owl", owls, '<a href="/?f=' + S.bacheca + '">Tutti gli annunci in Bacheca ' + ico("arrow", 13) + "</a>") +
-      box("inc-box-fire", "Polvere volante", "Il Camino", "fire", '<div class="inc-tag-slot"><p class="inc-empty">Il camino è spento: la tagboard non è attiva.</p></div>', '<span class="inc-fire-hint">Getta un pizzico di Metropolvere e scrivi.</span>') +
+      box("inc-box-fire", "Polvere volante", "Il Camino", "fire", '<div class="inc-tag-slot"><p class="inc-empty">Il camino è spento: la tagboard non è attiva.</p></div><div class="inc-hearth" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>', '<span class="inc-fire-hint">Getta un pizzico di Metropolvere e scrivi.</span>') +
       box("inc-box-act", "Dalle sezioni", "Ultime attività", "quill", recent ? '<ol class="inc-acts">' + recent + "</ol>" : '<p class="inc-empty">Nessuna attività recente.</p>', '<a href="/?act=Search&CODE=getactive">Discussioni attive ' + ico("arrow", 13) + "</a>");
     var tag = q(".container div.tag") || q("div.tag");
     if (tag) {
@@ -705,20 +705,6 @@
       if (ol) new MutationObserver(dress).observe(ol, { childList: true });
     }
     return trio;
-  }
-  var RING = '<svg class="inc-basin-ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="inc-rp" d="M200 200m-178 0a178 178 0 1 1 356 0a178 178 0 1 1-356 0"/></defs><circle cx="200" cy="200" r="197"/><circle cx="200" cy="200" r="161"/><text><textPath href="#inc-rp" textLength="1112" lengthAdjust="spacing">MEMORIA · RICORDO · MCMLXXXVI · INCANTATIO · ARGENTO VIVO · PENSATOIO · NOX · LUMOS · </textPath></text></svg>';
-  function homeHero(cfg) {
-    var h = cfg.head || {}, t = icDate(), mo = moon(t.d);
-    var s = el("section", "inc-hero");
-    s.innerHTML =
-      '<div class="inc-hero-txt"><small class="inc-kicker">Gran Bretagna magica · ' + esc(term(t.d)) + " · anno scolastico " + schoolYear(t.d) + "</small>" +
-      '<h1 class="inc-hero-title">Incantatio</h1><p class="inc-hero-script">i ricordi del 1986</p>' +
-      '<p class="inc-hero-date">' + moonSvg(mo.frac, 16) + "<span>" + esc(xDay(t)) + " · " + esc(mo.name) + '</span><span data-inc-wx>Highlands: il tempo arriva via gufo…</span></p>' +
-      '<p class="inc-hero-lede">Gioco di ruolo per forum nella Gran Bretagna magica, cinque anni dopo la caduta di Tu-Sai-Chi. Personaggi originali, ricordi che diventano storie.</p>' +
-      '<div class="inc-hero-acts"><a class="inc-btn" href="/?f=' + S.manuale + '">' + ico("book", 16) + 'Leggi il Manuale</a><a class="inc-btn inc-btn-ghost" href="/?f=' + S.schedario + '">' + ico("seal", 16) + 'Consegna una scheda</a><a class="inc-btn inc-btn-ghost" href="/?pag=compendio">' + ico("wand", 16) + "Il Compendio</a></div></div>" +
-      '<figure class="inc-basin"><div class="inc-basin-in">' + photo(h.img || "1660991001601-6d89b1ec3bf2", "inc-basin-ph", h.title || "") + '<i class="inc-basin-mist"></i><i class="inc-basin-mist is-2"></i></div>' + RING +
-      (h.title ? '<figcaption class="inc-basin-cap"><small>' + esc(h.kicker || "Il ricordo del giorno") + "</small><b>" + (h.href ? '<a href="' + esc(h.href) + '">' + esc(h.title) + "</a>" : esc(h.title)) + "</b></figcaption>" : "") + "</figure>";
-    return s;
   }
   function homeDay(cfg) {
     var h = cfg.head;
@@ -748,65 +734,21 @@
         '<p class="inc-cen-foot">' + png + " PNG · " + dead + ' nel Cimitero · <a href="/?f=' + S.schedario + '">Lo Schedario</a></p>';
     });
   }
-  function homeFame(cfg) {
-    var s = el("section", "inc-fame");
-    var cup = cfg.cup, pts = {};
-    if (cup) String(cup.pts || "").split(",").forEach(function (p) { var m = p.split(":"); if (m.length === 2) pts[houseKey(m[0])] = +m[1] || 0; });
-    var max = Math.max.apply(null, Object.keys(pts).map(function (k) { return pts[k]; }).concat([1]));
-    var lead = Object.keys(pts).sort(function (a, b) { return pts[b] - pts[a]; })[0];
-    var plaques = cfg.awards.map(function (a, i) {
-      return '<article class="inc-plaque" data-pg="' + esc(a.pg) + '"><div class="inc-plaque-ph"><span class="inc-mono">' + esc((a.pg || "?").charAt(0)) + '</span></div><div class="inc-plaque-t"><small>' + esc(a.award) + "</small><h3>" + (a.href ? '<a href="' + esc(a.href) + '">' + esc(a.pg) + "</a>" : '<span class="inc-pg-n">' + esc(a.pg) + "</span>") + "</h3>" + (a.note ? "<p>" + a.note + "</p>" : "") + (a.player ? '<span class="inc-plaque-by">' + esc(a.player) + "</span>" : "") + "</div></article>";
-    }).join("");
-    var houses = ["grifondoro", "tassorosso", "corvonero", "serpeverde"].map(function (k) {
-      var v = pts[k] || 0, pct = Math.round((v / max) * 100);
-      return '<div class="inc-hg' + (k === lead && v ? " is-lead" : "") + '"><div class="inc-hg-glass"><i style="--fill:' + pct + '%"></i></div><b>' + v + "</b><span>" + HOUSES[k].n + "</span><small>" + HOUSES[k].g + "</small></div>";
-    }).join("");
-    s.innerHTML =
-      '<header class="inc-sec-h"><small class="inc-kicker">Ricordi che brillano di più</small><h2>La Sala dei Trofei</h2><p>Riconoscimenti dello staff e la Coppa delle Case dell’anno.</p></header>' +
-      '<div class="inc-fame-grid"><div class="inc-plaques">' + (plaques || '<p class="inc-empty">Le vetrine sono ancora vuote.</p>') + "</div>" +
-      (cup ? '<aside class="inc-cup">' + ico("trophy", 34, "inc-cup-ico") + '<small class="inc-kicker">Anno ' + schoolYear(icDate().d) + "</small><h3>La Coppa delle Case</h3>" + '<div class="inc-hgs">' + houses + "</div>" + (cup.note ? '<p class="inc-cup-note">' + cup.note + "</p>" : "") + "</aside>" : "") + "</div>";
-    /* ritratti dalle schede */
-    I.d.chars().then(function () {
-      qa(".inc-plaque[data-pg]", s).forEach(function (p) {
-        I.d.byName(p.getAttribute("data-pg")).then(function (c) {
-          if (!c) return;
-          if (c.ritratto) q(".inc-plaque-ph", p).innerHTML = photo(c.ritratto, "inc-ph-portrait", c.nome);
-          var n = q(".inc-pg-n", p);
-          if (n) n.outerHTML = '<a href="/?t=' + c.t + '">' + esc(c.nome) + "</a>";
-          var by = q(".inc-plaque-by", p);
-          if (!by) q(".inc-plaque-t", p).insertAdjacentHTML("beforeend", '<span class="inc-plaque-by">' + esc(subOf(c)) + "</span>");
-        });
-      });
-    });
-    return s;
-  }
-  function homeMap() {
-    var last = {};
-    recentRows().forEach(function (r) { if (!last[r.f]) last[r.f] = r; });
-    var s = el("section", "inc-map");
-    s.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Dove si gioca</small><h2>I luoghi della memoria</h2><p>Scegli un luogo, immergiti, e scegli con chi.</p></header><div class="inc-areas">' +
-      Object.keys(TREE).map(function (a) {
-        var A = AREAS[a];
-        return '<article class="inc-area inc-area-' + a + '"><a class="inc-area-ph" href="/?f=' + TREE[a][0][0] + '">' + photo(A.img, "", A.n) + '<span class="inc-area-num">' + A.num + "</span></a>" +
-          '<div class="inc-area-b"><h3>' + esc(A.n) + "</h3><small>" + esc(A.s) + "</small><ul>" +
-          TREE[a].map(function (p) {
-            var r = last[p[0]];
-            return '<li><a href="/?f=' + p[0] + '">' + esc(NAMES[p[0]]) + "</a>" + (p[1].length ? '<em>' + p[1].length + " luoghi</em>" : "") + (r ? '<span class="inc-area-last">' + esc(r.topic) + " · " + esc(r.when) + "</span>" : "") + "</li>";
-          }).join("") + "</ul></div></article>";
-      }).join("") + "</div>";
-    return s;
-  }
   function home() {
     if (d.body.id !== "board" || q(".inc-trio")) return;
     var cfg = homeCfg(), c = q(".container");
     var wrap = el("div", "inc-home");
-    wrap.appendChild(homeHero(cfg));
-    wrap.appendChild(homeTrio(cfg));
+    wrap.appendChild(castleScene(cfg));
+    var trio = homeTrio(cfg);
+    trio.id = "inc-trio";
+    wrap.appendChild(trio);
+    var fire = q(".inc-box-fire", trio);
+    if (fire) fx(fire, "embers", { density: 1.4 });
     var day = homeDay(cfg);
     wrap.appendChild(day);
     census(q("[data-inc-census]", day));
-    wrap.appendChild(homeMap());
-    wrap.appendChild(homeFame(cfg));
+    wrap.appendChild(atlas());
+    wrap.appendChild(gallery(cfg));
     var after = q("#ffHtmlLogoEnd", c);
     if (after) c.insertBefore(wrap, after.nextSibling);
     else c.insertBefore(wrap, c.firstChild);
@@ -2106,7 +2048,7 @@
     safe(xBar, "barra2");
     safe(xRail, "segnalibri");
     safe(xFindHook, "archivio");
-    safe(xIndex, "indice");
+    safe(xShelf, "libreria");
     safe(xBulletin, "bollettino");
     safe(xLive, "foto");
     safe(xProfile, "tessera");
@@ -2117,6 +2059,654 @@
     safe(function () { xIcons(d); }, "icone");
   }
   I.x = { find: xFind, notebook: xNotebook, turns: xTurns, members: xMembers };
+  /* =====================================================================
+     v10 · IL CASTELLO VIVO
+     la scena del castello sul lago, il tempo che fa, la luce della
+     bacchetta, la mappa dei luoghi, la galleria dei ritratti, la libreria,
+     le porte delle sezioni e le scene di gioco
+     ===================================================================== */
+  ICO.wave = '<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>';
+  ICO.list = '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>';
+  ICO.cards = '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>';
+  var MOTION = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var FINE = !!(window.matchMedia && matchMedia("(pointer: fine)").matches);
+  function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function isLum() { return H.classList.contains("inc-lumos"); }
+  function n1(v) { return Math.round(v * 10) / 10; }
+  function famOf(f) { var out = [f]; Object.keys(PARENT).forEach(function (s) { if (PARENT[s] === f) out.push(s); }); return out; }
+  function areaFs(a) { var out = []; TREE[a].forEach(function (p) { out.push(p[0]); out = out.concat(p[1]); }); return out; }
+  function phUrl(p, w) { return !p ? "" : /^\d{9,}-/.test(p) ? PH(p, w || 160) : p; }
+
+  /* ---------- quanto si gioca, luogo per luogo ---------- */
+  var ACT = null;
+  function activity() {
+    if (ACT) return ACT;
+    ACT = xGameTopics().then(function (list) {
+      var m = {}, now = Date.now();
+      list.forEach(function (tp) {
+        var x = m[tp.f] || (m[tp.f] = { n: 0, last: 0, title: "", t: "", total: 0 });
+        x.total++;
+        if (tp.status !== "closed" && now - tp.last < 21 * 864e5) x.n++;
+        if (tp.last > x.last) { x.last = tp.last; x.title = tp.title; x.t = tp.t; }
+      });
+      return m;
+    }).catch(function () { return {}; });
+    return ACT;
+  }
+  function actOf(m, fs) {
+    var o = { n: 0, last: 0, title: "", t: "", f: "" };
+    fs.forEach(function (f) { var x = m[f]; if (!x) return; o.n += x.n; if (x.last > o.last) { o.last = x.last; o.title = x.title; o.t = x.t; o.f = f; } });
+    return o;
+  }
+  /* chi c'e': i ritratti delle scene recenti di un luogo */
+  function presence(fs, max) {
+    var key = "pr:" + fs[0] + ":" + fs.length;
+    var hit = ls(key);
+    if (hit && hit.list && Date.now() - hit.at < 10 * 60e3) return Promise.resolve(hit.list);
+    return Promise.all([xGameTopics(), xByT()]).then(function (r) {
+      var now = Date.now();
+      var tps = r[0].filter(function (tp) { return fs.indexOf(tp.f) > -1 && now - tp.last < 60 * 864e5; }).sort(function (a, b) { return b.last - a.last; }).slice(0, 5);
+      return xPool(tps, 3, function (tp) { return xTurn(tp, r[1]); }).then(function (res) {
+        var seen = {}, list = [];
+        res.forEach(function (tr, i) {
+          if (!tr) return;
+          tr.order.forEach(function (k) {
+            if (seen[k] || list.length >= (max || 8)) return;
+            seen[k] = 1;
+            list.push({ k: k, n: tr.names[k] || "", p: tr.pics[k] || "", t: k.indexOf("pg:") === 0 ? k.slice(3) : "", f: tps[i].f, scene: tps[i].title });
+          });
+        });
+        ls(key, { at: Date.now(), list: list });
+        return list;
+      });
+    }).catch(function () { return []; });
+  }
+  function faces(list, cls) {
+    return list.map(function (p) {
+      var u = phUrl(p.p, 160);
+      return '<a class="inc-face' + (cls ? " " + cls : "") + '" href="' + (p.t ? "/?t=" + p.t : "#") + '" title="' + esc(p.n + (p.scene ? " · " + p.scene : "")) + '">' +
+        (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "<b>" + esc((p.n || "?").charAt(0)) + "</b>") + "</a>";
+    }).join("");
+  }
+
+  /* ---------- il tempo che fa: neve, pioggia, polvere, braci, nebbia ---------- */
+  var WXK = {
+    dust: ["65123338", "65123518", "65123519", "65123520", "65123521", "65123522", "65123343", "65123534", "65123346", "65123536", "65123537", "65123538", "65123347", "65123530", "65123531", "65123540", "65123524", "65123525"],
+    embers: ["65123339", "65123523"],
+    mist: ["65123341", "65123539", "65123526", "65123533"],
+    rain: ["65123344", "65123535", "65123345", "65123350", "65123351", "65123352"]
+  };
+  var WXN = { dust: "Pulviscolo alla luce delle candele", embers: "Il fuoco scoppietta nel camino", mist: "Nebbia bassa", rain: "Pioggia fine", snow: "Neve di dicembre" };
+  function wxOf(f) {
+    var k = "snow";
+    Object.keys(WXK).forEach(function (x) { if (WXK[x].indexOf(String(f)) > -1) k = x; });
+    return k;
+  }
+  function fx(host, kind, opt) {
+    if (!MOTION || !host || !kind || !window.IntersectionObserver) return;
+    opt = opt || {};
+    if (kind === "mist") { host.insertAdjacentHTML("beforeend", '<div class="inc-mist" aria-hidden="true"><i></i><i></i><i></i></div>'); return; }
+    var cv = el("canvas", "inc-fx inc-fx-" + kind);
+    cv.setAttribute("aria-hidden", "true");
+    host.appendChild(cv);
+    var ctx = cv.getContext("2d"), W = 0, Hh = 0, dpr = Math.min(1.5, window.devicePixelRatio || 1), P = [], run = false, raf = 0;
+    var dens = { rain: 7000, dust: 24000, embers: 26000, snow: 9000 }[kind] || 10000;
+    function make(any) {
+      var z = Math.random();
+      return {
+        x: Math.random() * W, y: any ? Math.random() * Hh : kind === "embers" ? Hh + 8 : -10, z: z,
+        r: kind === "rain" ? 1 : kind === "dust" ? .5 + z * 1.5 : kind === "embers" ? .7 + z * 1.5 : .6 + z * 2.3,
+        s: kind === "rain" ? 9 + z * 10 : kind === "dust" ? .06 + z * .18 : kind === "embers" ? .35 + z * .9 : .3 + z * 1.05,
+        ph: Math.random() * 6.283, a: kind === "dust" ? .14 + z * .4 : .3 + z * .6
+      };
+    }
+    function size() {
+      W = host.clientWidth; Hh = host.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.min(260, Math.round((W * Hh) / dens * (opt.density || 1)));
+      P = [];
+      for (var i = 0; i < n; i++) P.push(make(true));
+    }
+    function step(t) {
+      ctx.clearRect(0, 0, W, Hh);
+      var wind = Math.sin(t / 4200) * .7;
+      var col = opt.color || (kind === "embers" ? "255,168,88" : kind === "dust" ? "255,224,168" : kind === "rain" ? (isLum() ? "90,80,70" : "220,214,204") : "255,252,246");
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i];
+        if (kind === "rain") {
+          p.y += p.s; p.x += 1.6;
+          ctx.strokeStyle = "rgba(" + col + "," + n1(p.a * .45) + ")";
+          ctx.lineWidth = .8;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2.2, p.y - 9 - p.z * 9); ctx.stroke();
+        } else {
+          var a = p.a;
+          if (kind === "snow") { p.y += p.s; p.x += wind * (p.z + .3) + Math.sin(t / 1500 + p.ph) * .3; }
+          else if (kind === "dust") { p.y += Math.sin(t / 3000 + p.ph) * .14 - .03; p.x += p.s * Math.cos(t / 5000 + p.ph); a = p.a * (.45 + .55 * Math.sin(t / 900 + p.ph)); }
+          else { p.y -= p.s; p.x += Math.sin(t / 650 + p.ph) * .5; a = p.a * Math.max(0, Math.min(1, p.y / Hh * 1.4)); }
+          ctx.fillStyle = "rgba(" + col + "," + n1(Math.max(0, a)) + ")";
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+        }
+        if (p.y > Hh + 14 || p.y < -16 || p.x > W + 14 || p.x < -14) {
+          var nw = make(false);
+          if (kind === "dust") { nw.y = Math.random() * Hh; nw.x = Math.random() < .5 ? -6 : W + 6; }
+          else if (kind !== "embers") nw.x = Math.random() * (W + 80) - 40;
+          P[i] = nw;
+        }
+      }
+      if (run) raf = requestAnimationFrame(step);
+    }
+    size();
+    if (window.ResizeObserver) new ResizeObserver(function () { if (Math.abs(host.clientWidth - W) > 4 || Math.abs(host.clientHeight - Hh) > 4) size(); }).observe(host);
+    var vis = false;
+    function sync() { var go = vis && !d.hidden; if (go && !run) { run = true; raf = requestAnimationFrame(step); } else if (!go && run) { run = false; cancelAnimationFrame(raf); } }
+    new IntersectionObserver(function (en) { vis = en[0].isIntersecting; sync(); }).observe(host);
+    d.addEventListener("visibilitychange", sync);
+  }
+
+  /* ---------- la luce della bacchetta e la profondita' ---------- */
+  function wand(host) {
+    if (!host || host.getAttribute("data-wand")) return;
+    host.setAttribute("data-wand", "1");
+    host.classList.add("inc-wandable");
+    if (!FINE) return;
+    host.insertAdjacentHTML("beforeend", '<i class="inc-wl" aria-hidden="true"></i>');
+    var raf = 0, ex = 0, ey = 0;
+    host.addEventListener("pointermove", function (e) {
+      ex = e.clientX; ey = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var r = host.getBoundingClientRect();
+        host.style.setProperty("--lx", Math.round(ex - r.left) + "px");
+        host.style.setProperty("--ly", Math.round(ey - r.top) + "px");
+        host.style.setProperty("--mx", (((ex - r.left) / r.width) * 2 - 1).toFixed(3));
+        host.style.setProperty("--my", (((ey - r.top) / r.height) * 2 - 1).toFixed(3));
+        host.classList.add("is-lit");
+      });
+    });
+    host.addEventListener("pointerleave", function () { host.classList.remove("is-lit"); host.style.setProperty("--mx", "0"); host.style.setProperty("--my", "0"); });
+    if (MOTION) host.addEventListener("click", function (e) {
+      if (e.target.closest("a, button, input, textarea, select, label")) return;
+      var r = host.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      for (var i = 0; i < 16; i++) {
+        var s = el("i", "inc-spark"), a = Math.random() * 6.283, dd = 26 + Math.random() * 80;
+        s.style.cssText = "left:" + x + "px;top:" + y + "px;--dx:" + Math.round(Math.cos(a) * dd) + "px;--dy:" + Math.round(Math.sin(a) * dd - 20) + "px;animation-delay:" + Math.round(Math.random() * 90) + "ms";
+        host.appendChild(s);
+        setTimeout(function (n) { return function () { if (n.parentNode) n.parentNode.removeChild(n); }; }(s), 1200);
+      }
+    });
+  }
+
+  /* ---------- la scena: il castello sul lago, di notte o sotto la neve ---------- */
+  var TOWERS = [[612, 30, 170, "cone", 70], [660, 70, 118, "crenel"], [712, 26, 232, "cone", 92], [772, 108, 150, "hall", 58], [842, 34, 304, "spire", 150], [900, 80, 192, "crenel"], [956, 40, 252, "cone", 104], [1012, 116, 136, "hall", 54], [1084, 30, 212, "cone", 80], [1130, 70, 162, "crenel"], [1180, 26, 262, "cone", 112], [1226, 60, 112, "crenel"], [1268, 22, 182, "cone", 72]];
+  var CASTLE_F = ["65123338", "65123521", "65123518", "65123520", "65123339", "65123519", "65123523", "65123522", "65123525", "65123524", "65123526"];
+  function ridge(R, y0, amp, step, x0, x1) {
+    var p = "M" + x0 + " 900V" + y0;
+    for (var x = x0; x <= x1; x += step) p += "L" + x + " " + n1(y0 - Math.abs(Math.sin(x / 170 + R() * 2)) * amp - R() * amp * .35);
+    return p + "V900Z";
+  }
+  function pine(x, base, h) {
+    var w = h * .34, t = "";
+    for (var i = 0; i < 4; i++) {
+      var ty = base - h * (.22 + i * .2), tw = w * (1 - i * .2);
+      t += "M" + n1(x - tw) + " " + n1(ty + h * .2) + "L" + x + " " + n1(ty - h * .12) + "L" + n1(x + tw) + " " + n1(ty + h * .2) + "Z";
+    }
+    return t + "M" + n1(x - 2) + " " + base + "V" + n1(base - h * .2) + "H" + n1(x + 2) + "V" + base + "Z";
+  }
+  function castleSvg() {
+    var R = rng(1986), B = 640, sh = [], snow = [], wins = [], hot = "";
+    sh.push('<path d="M518 704L546 664L566 642H1300L1330 662L1376 704Z"/>');
+    sh.push('<rect x="586" y="552" width="708" height="92"/>');
+    for (var mx = 588; mx < 1290; mx += 11) sh.push('<rect x="' + mx + '" y="545" width="6" height="8"/>');
+    sh.push('<rect x="420" y="596" width="172" height="8"/>');
+    for (var vx = 428; vx < 590; vx += 28) sh.push('<path d="M' + vx + " 604h7v96h-7z" + '"/>');
+    snow.push('<rect x="420" y="594.5" width="172" height="2"/>');
+    TOWERS.forEach(function (T) {
+      var cx = T[0], w = T[1], h = T[2], top = B - h, x0 = cx - w / 2, kind = T[3];
+      sh.push('<rect x="' + x0 + '" y="' + top + '" width="' + w + '" height="' + h + '"/>');
+      if (kind === "cone" || kind === "spire") {
+        var o = kind === "spire" ? 3 : 5, rh = T[4], tp = top;
+        if (kind === "spire") { sh.push('<rect x="' + (x0 - 5) + '" y="' + (top - 7) + '" width="' + (w + 10) + '" height="7"/>'); tp = top - 7; }
+        sh.push('<path d="M' + (x0 - o) + " " + tp + "L" + cx + " " + (tp - rh) + "L" + (x0 + w + o) + " " + tp + 'Z"/>');
+        sh.push('<path class="sc-fin" d="M' + cx + " " + (tp - rh) + "V" + (tp - rh - 16) + '"/>');
+        snow.push('<path d="M' + (x0 - o) + " " + tp + "L" + cx + " " + (tp - rh) + "L" + (x0 + w + o) + " " + tp + "L" + (x0 + w + o - 3) + " " + (tp - 2.5) + "L" + cx + " " + (tp - rh + 10) + "L" + (x0 - o + 3) + " " + (tp - 2.5) + 'Z"/>');
+      } else if (kind === "hall") {
+        var rh2 = T[4];
+        sh.push('<path d="M' + x0 + " " + top + "L" + (x0 + 14) + " " + (top - rh2) + "H" + (x0 + w - 14) + "L" + (x0 + w) + " " + top + 'Z"/>');
+        snow.push('<path d="M' + (x0 + 13) + " " + (top - rh2) + "H" + (x0 + w - 13) + "L" + (x0 + w - 10) + " " + (top - rh2 + 5) + "H" + (x0 + 10) + 'Z"/>');
+        for (var px = x0 + 24; px < x0 + w - 18; px += 22) sh.push('<path d="M' + (px - 4) + " " + (top - rh2) + "L" + px + " " + (top - rh2 - 17) + "L" + (px + 4) + " " + (top - rh2) + 'Z"/>');
+      } else {
+        for (var m = x0; m < x0 + w - 3; m += 10) { sh.push('<rect x="' + m + '" y="' + (top - 8) + '" width="6" height="8"/>'); snow.push('<rect x="' + m + '" y="' + (top - 9.5) + '" width="6" height="2"/>'); }
+      }
+      var hall = kind === "hall", cols = w < 40 ? 1 : Math.max(2, Math.floor((w - 8) / 17)), st = w / cols;
+      for (var y = top + (hall ? 24 : 18); y < B - (hall ? 34 : 22); y += hall ? 44 : 28) {
+        for (var c = 0; c < cols; c++) {
+          if (R() < .36) continue;
+          var ww = hall ? 7 : 5, wh = hall ? 22 : 10;
+          wins.push({ x: n1(x0 + st * (c + .5) - ww / 2), y: y, w: ww, h: wh, lit: R() < .22 });
+        }
+      }
+    });
+    var map = {};
+    CASTLE_F.forEach(function (f, k) { map[Math.floor((k + .5) * wins.length / CASTLE_F.length)] = f; });
+    var wsvg = wins.map(function (wn, i) {
+      var r = '<rect class="sc-w' + (wn.lit ? " is-amb" : "") + '" x="' + wn.x + '" y="' + wn.y + '" width="' + wn.w + '" height="' + wn.h + '" rx="' + wn.w / 2 + '"/>';
+      if (!map[i]) return r;
+      return '<a class="sc-hot is-win" href="/?f=' + map[i] + '" data-f="' + map[i] + '" aria-label="' + esc(NAMES[map[i]] || "") + '"><circle class="sc-hit" cx="' + (wn.x + wn.w / 2) + '" cy="' + (wn.y + wn.h / 2) + '" r="14"/>' + r.replace('class="sc-w', 'class="sc-w sc-wk') + "</a>";
+    }).join("");
+    /* Hogsmeade sulla collina, la capanna, le serre, gli anelli, la barca, gli occhi nel bosco */
+    var vil = "";
+    [[176, 616, 16], [196, 610, 12], [214, 618, 14], [236, 612, 18], [258, 620, 12], [278, 614, 15], [150, 622, 12]].forEach(function (h0) {
+      vil += '<path d="M' + (h0[0] - h0[2] / 2) + " " + h0[1] + "h" + h0[2] + "v" + 12 + "h-" + h0[2] + "zM" + (h0[0] - h0[2] / 2 - 2) + " " + h0[1] + "L" + h0[0] + " " + (h0[1] - 9) + "L" + (h0[0] + h0[2] / 2 + 2) + " " + h0[1] + 'z"/>';
+    });
+    var vilLights = [[172, 620], [194, 614], [212, 622], [234, 616], [242, 616], [256, 624], [276, 618], [148, 626]].map(function (p) { return '<rect class="sc-w sc-wk" x="' + p[0] + '" y="' + p[1] + '" width="3" height="4"/>'; }).join("");
+    hot += '<a class="sc-hot" href="/?f=65123342" data-f="65123342" data-fam="1" aria-label="Hogsmeade"><g class="sc-vil">' + vil + "</g>" + vilLights + '<circle class="sc-hit" cx="214" cy="616" r="62"/></a>';
+    hot += '<a class="sc-hot" href="/?f=65123529" data-f="65123529" aria-label="' + esc(NAMES["65123529"] || "") + '"><path class="sc-hut" d="M452 722h26v-14l-13-10-13 10zM470 700v-10h4v13"/><rect class="sc-w sc-wk" x="458" y="712" width="5" height="5"/><circle class="sc-smoke" cx="472" cy="684" r="5"/><circle class="sc-smoke is-2" cx="474" cy="676" r="6"/><circle class="sc-hit" cx="465" cy="708" r="26"/></a>';
+    hot += '<a class="sc-hot" href="/?f=65123528" data-f="65123528" aria-label="' + esc(NAMES["65123528"] || "") + '"><path class="sc-glass" d="M1336 664h54v-12l-27-12-27 12zM1396 664h30v-9l-15-8-15 8z"/><rect class="sc-w sc-wk" x="1346" y="654" width="34" height="6"/><rect class="sc-w sc-wk" x="1402" y="656" width="18" height="5"/><circle class="sc-hit" cx="1378" cy="654" r="34"/></a>';
+    hot += '<a class="sc-hot" href="/?f=65123527" data-f="65123527" aria-label="' + esc(NAMES["65123527"] || "") + '"><g class="sc-hoops"><path d="M1478 610V548M1496 610V530M1514 610V552"/><circle cx="1478" cy="540" r="7"/><circle cx="1496" cy="521" r="8"/><circle cx="1514" cy="544" r="7"/></g><circle class="sc-hit" cx="1496" cy="566" r="40"/></a>';
+    hot += '<a class="sc-hot" href="/?f=65123340" data-f="65123340" aria-label="' + esc(NAMES["65123340"] || "") + '"><g class="sc-boat"><path d="M886 786c10 8 44 8 56 0z"/><path class="sc-fin" d="M926 786v-20"/><circle class="sc-lamp" cx="926" cy="764" r="3.2"/></g><circle class="sc-hit" cx="914" cy="778" r="34"/></a>';
+    hot += '<a class="sc-hot" href="/?f=65123341" data-f="65123341" aria-label="' + esc(NAMES["65123341"] || "") + '"><g class="sc-eyes"><circle cx="300" cy="798" r="2.4"/><circle cx="312" cy="798" r="2.4"/></g><circle class="sc-hit" cx="300" cy="800" r="46"/></a>';
+    var stars = "";
+    for (var i = 0; i < 150; i++) stars += '<circle cx="' + Math.round(R() * 1600) + '" cy="' + Math.round(R() * 470) + '" r="' + n1(.35 + R() * 1.05) + '"' + (R() < .3 ? ' class="tw" style="animation-delay:-' + n1(R() * 6) + 's"' : "") + "/>";
+    var mo = moon(icDate().d), fr = mo.frac, k = Math.cos(fr * 2 * Math.PI), wax = fr < .5, rx = n1(Math.abs(k) * 40);
+    var lit = fr < .03 || fr > .97 ? "" : '<path class="sc-moon-l" d="M0,-40 A40,40 0 0 ' + (wax ? 1 : 0) + " 0,40 A" + rx + ",40 0 0 " + ((k > 0) === wax ? 0 : 1) + ' 0,-40Z"/>';
+    var clouds = [[260, 150, 1], [760, 90, .8], [1080, 250, 1.2], [1420, 120, .9], [520, 320, .7]].map(function (c, j) {
+      return '<g class="sc-cloud c' + j + '"><ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="' + 190 * c[2] + '" ry="' + 34 * c[2] + '"/><ellipse cx="' + (c[0] + 90 * c[2]) + '" cy="' + (c[1] - 16 * c[2]) + '" rx="' + 120 * c[2] + '" ry="' + 30 * c[2] + '"/><ellipse cx="' + (c[0] - 110 * c[2]) + '" cy="' + (c[1] + 8 * c[2]) + '" rx="' + 110 * c[2] + '" ry="' + 22 * c[2] + '"/></g>';
+    }).join("");
+    var fore = "";
+    [[40, 330], [96, 290], [150, 250], [206, 300], [252, 220], [330, 190], [380, 160], [14, 260]].forEach(function (p) { fore += pine(p[0], 900 - (p[0] > 300 ? 60 : 30), p[1]); });
+    [[1440, 210], [1490, 270], [1540, 320], [1586, 280], [1380, 170]].forEach(function (p) { fore += pine(p[0], 900 - (p[0] < 1420 ? 70 : 30), p[1]); });
+    var glint = "";
+    for (var g = 0; g < 9; g++) glint += '<ellipse cx="' + (1370 + (R() - .5) * 26) + '" cy="' + (712 + g * 20) + '" rx="' + n1(30 - g * 2.6) + '" ry="1.4" style="animation-delay:-' + n1(R() * 4) + 's"/>';
+    return '<svg class="inc-castle" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="false" role="img" aria-label="Il castello sul lago, di notte">' +
+      "<defs>" +
+      '<linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset=".62" style="stop-color:var(--sk2)"/><stop offset="1" style="stop-color:var(--sk3)"/></linearGradient>' +
+      '<linearGradient id="sc-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lk1)"/><stop offset="1" style="stop-color:var(--lk2)"/></linearGradient>' +
+      '<radialGradient id="sc-glow"><stop offset="0" style="stop-color:var(--mglow);stop-opacity:.55"/><stop offset=".35" style="stop-color:var(--mglow);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--mglow);stop-opacity:0"/></radialGradient>' +
+      '<radialGradient id="sc-cl"><stop offset="0" style="stop-color:var(--cl);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--cl);stop-opacity:0"/></radialGradient>' +
+      '<linearGradient id="sc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<mask id="sc-rm" maskUnits="userSpaceOnUse" x="0" y="690" width="1600" height="210"><rect x="0" y="690" width="1600" height="210" fill="url(#sc-fade)"/></mask>' +
+      "</defs>" +
+      '<rect width="1600" height="900" fill="url(#sc-sky)"/>' +
+      '<g class="sc-l sc-l0"><g class="sc-stars">' + stars + '</g><path class="sc-shoot" d="M380 120l-90 40"/>' +
+      '<g class="sc-moon" transform="translate(1370 150)"><circle r="180" fill="url(#sc-glow)"/><circle class="sc-moon-d" r="40"/>' + lit + '<circle class="sc-sun" r="46"/></g>' +
+      '<g class="sc-owl"><path d="M0 0c6-6 12-6 16 0 4-6 10-6 16 0-6-2-11 0-16 5-5-5-10-7-16-5z"/></g>' +
+      '<g class="sc-clouds">' + clouds + "</g></g>" +
+      '<g class="sc-l sc-l1"><path class="sc-m1" d="' + ridge(R, 520, 70, 40, -40, 1640) + '"/></g>' +
+      '<g class="sc-l sc-l2"><path class="sc-m2" d="' + ridge(R, 610, 36, 30, -40, 1640) + '"/></g>' +
+      '<rect class="sc-lake" x="0" y="690" width="1600" height="210" fill="url(#sc-lake)"/>' +
+      '<g mask="url(#sc-rm)"><g class="sc-refl" transform="matrix(1 0 0 -1 0 1388)"><use href="#sc-cs"/></g></g>' +
+      '<g class="sc-glint">' + glint + "</g>" +
+      '<g class="sc-l sc-l3"><g id="sc-cs" class="sc-castle" transform="translate(70 0)">' + sh.join("") + '</g><g class="sc-snow" transform="translate(70 0)">' + snow.join("") + '</g><g class="sc-wins" transform="translate(70 0)">' + wsvg + "</g>" + hot + "</g>" +
+      '<g class="sc-l sc-l4"><path class="sc-bank" d="M0 900V706C130 720 270 760 420 802C520 830 600 872 650 900Z"/><path class="sc-bank" d="M1600 900V716C1500 740 1420 786 1360 826C1318 856 1292 884 1282 900Z"/><path class="sc-pines" d="' + fore + '"/></g>' +
+      "</svg>";
+  }
+  function sceneTip(host) {
+    var tip = q(".inc-sc-tip", host);
+    var show = function (a, e) {
+      var f = a.getAttribute("data-f"), info = a.__act;
+      tip.innerHTML = "<small>" + esc(AREAS[areaOf(f)] ? AREAS[areaOf(f)].n : "") + "</small><b>" + esc(NAMES[f] || "") + "</b>" + (PLACES[f] ? "<em>" + esc(PLACES[f][2]) + "</em>" : "") +
+        (info ? '<span class="' + (info.n ? "is-on" : "") + '">' + (info.n ? info.n + (info.n === 1 ? " scena accesa" : " scene accese") + " · " + esc(info.title) + " · " + esc(ago(info.last)) : info.last ? "Spento da " + esc(ago(info.last)).replace(/^\s*/, "") : "Nessuno ci ha ancora messo piede") + "</span>" : "");
+      var r = host.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      tip.style.left = Math.min(r.width - 300, Math.max(16, x + 18)) + "px";
+      tip.style.top = Math.max(16, y - 20) + "px";
+      tip.hidden = false;
+    };
+    qa(".sc-hot", host).forEach(function (a) {
+      a.addEventListener("pointerenter", function (e) { show(a, e); });
+      a.addEventListener("pointermove", function (e) { show(a, e); });
+      a.addEventListener("pointerleave", function () { tip.hidden = true; });
+      a.addEventListener("focus", function () { var b = a.getBoundingClientRect(); show(a, { clientX: b.left + b.width / 2, clientY: b.top }); });
+      a.addEventListener("blur", function () { tip.hidden = true; });
+    });
+  }
+  function castleScene(cfg) {
+    var t = icDate(), mo = moon(t.d), h = cfg.head || {};
+    var s = el("section", "inc-scene");
+    s.innerHTML = '<div class="inc-scene-art">' + castleSvg() + '</div><div class="inc-scene-veil" aria-hidden="true"></div>' +
+      '<div class="inc-scene-in"><div class="inc-scene-t"><p class="inc-kicker">Gran Bretagna magica · ' + esc(term(t.d)) + " · anno scolastico " + schoolYear(t.d) + "</p>" +
+      '<h1 class="inc-scene-title">Incantatio</h1><p class="inc-scene-script">dove il 1986 non è mai finito</p>' +
+      '<p class="inc-scene-lede">Gioco di ruolo per forum nella Gran Bretagna magica, cinque anni dopo la caduta di Tu-Sai-Chi. Personaggi originali, finestre accese, storie che si scrivono a turno.</p>' +
+      '<div class="inc-scene-acts"><a class="inc-btn" href="/?f=' + S.manuale + '">' + ico("book", 16) + 'Leggi il Manuale</a><a class="inc-btn inc-btn-ghost" href="/?f=' + S.schedario + '">' + ico("seal", 16) + 'Consegna una scheda</a><a class="inc-btn inc-btn-ghost" href="#inc-atlas">' + ico("map", 16) + "La mappa</a></div>" +
+      '<p class="inc-alm">' + moonSvg(mo.frac, 20) + '<span><b>' + esc(xDay(t)) + '</b> · ' + esc(mo.name) + (mo.full ? ', piena tra ' + mo.full + (mo.full === 1 ? ' giorno' : ' giorni') : '') + '</span>' +
+      '<span data-inc-wx>Highlands: il tempo arriva via gufo…</span><span class="is-lit"><i></i><span data-inc-lit>si contano le finestre accese…</span></span>' +
+      (h.title ? '<span>' + esc(h.kicker || 'Prima pagina') + ': ' + (h.href ? '<a href="' + esc(h.href) + '">' + esc(h.title) + '</a>' : esc(h.title)) + '</span>' : '') +
+      '<span class="inc-alm-hint">Passa sulle finestre del castello: quelle accese hanno una scena in corso. Clicca nel cielo per un po’ di Lumos.</span></p></div></div>' +
+      '<div class="inc-sc-tip" hidden></div><a class="inc-scene-down" href="#inc-trio" aria-label="Scendi">' + ico("chev", 20) + "</a>";
+    fx(s, "snow", { density: .9 });
+    wand(s);
+    sceneTip(s);
+    idle(function () {
+      activity().then(function (m) {
+        var on = 0;
+        qa(".sc-hot", s).forEach(function (a) {
+          var f = a.getAttribute("data-f"), fs = a.getAttribute("data-fam") ? famOf(f) : [f];
+          var x = actOf(m, fs);
+          a.__act = x;
+          if (x.n) { a.classList.add("is-on"); on++; }
+        });
+        var b = q("[data-inc-lit]", s);
+        if (b) b.innerHTML = on ? "<b>" + on + "</b> " + (on === 1 ? "finestra accesa" : "finestre accese") : "Tutte le finestre spente, per ora";
+      });
+    });
+    return s;
+  }
+
+  /* ---------- la mappa dei luoghi ---------- */
+  var ATLAS = { hogwarts: [330, 330, 118], britannia: [700, 168, 78], londra: [812, 452, 92], babbano: [1072, 214, 70], estero: [1080, 520, 70] };
+  var ROUTES = [["hogwarts", "britannia", -50, "l’Espresso per Hogwarts"], ["britannia", "londra", 46, ""], ["hogwarts", "londra", 90, "rete della Metropolvere"], ["londra", "babbano", -56, ""], ["londra", "estero", 40, "Passaporta"], ["britannia", "babbano", -30, ""]];
+  function atlasSvg() {
+    var defs = "", routes = "", nodes = "";
+    ROUTES.forEach(function (r, i) {
+      var A = ATLAS[r[0]], B = ATLAS[r[1]], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+      var ax = A[0] + ux * (A[2] + 18), ay = A[1] + uy * (A[2] + 18), bx = B[0] - ux * (B[2] + 18), by = B[1] - uy * (B[2] + 18);
+      var mx = (ax + bx) / 2 - uy * r[2], my = (ay + by) / 2 + ux * r[2];
+      var dpath = "M" + n1(ax) + " " + n1(ay) + "Q" + n1(mx) + " " + n1(my) + " " + n1(bx) + " " + n1(by);
+      defs += '<path id="at-r' + i + '" d="' + dpath + '"/>';
+      routes += '<use href="#at-r' + i + '" class="at-route"/>';
+      if (r[3]) routes += '<text class="at-rlab"><textPath href="#at-r' + i + '" startOffset="50%" text-anchor="middle">' + esc(r[3]) + "</textPath></text>";
+      if (MOTION && i < 4) {
+        var dur = 14 + i * 3;
+        routes += '<g class="at-fp"><path d="M-4 -3.5c2-2.4 4.4-1.6 4 .8s-2 3.4-3.6 2.6S-5.6-1.6-4-3.5z"/><path d="M3 1.5c2-2.4 4.4-1.6 4 .8s-2 3.4-3.6 2.6S1.4 3.4 3 1.5z"/>' +
+          '<animateMotion dur="' + dur + 's" repeatCount="indefinite" rotate="auto" begin="-' + i * 2 + 's"><mpath href="#at-r' + i + '"/></animateMotion>' +
+          '<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="' + dur + 's" repeatCount="indefinite" begin="-' + i * 2 + 's"/></g>';
+      }
+    });
+    Object.keys(ATLAS).forEach(function (a) {
+      var P = ATLAS[a], A = AREAS[a], r = P[2], places = TREE[a];
+      defs += '<clipPath id="at-c-' + a + '"><circle r="' + r + '"/></clipPath>';
+      var pins = places.map(function (p, j) {
+        var ang = (200 + (j + .5) * (140 / places.length)) * Math.PI / 180, R2 = r + 30;
+        if (a === "hogwarts") ang = (140 + (j + .5) * (260 / places.length)) * Math.PI / 180;
+        var x = n1(Math.cos(ang) * R2), y = n1(Math.sin(ang) * R2);
+        return '<a class="at-pin" href="/?f=' + p[0] + '" data-f="' + p[0] + '" transform="translate(' + x + " " + y + ')"><title>' + esc(NAMES[p[0]] || "") + '</title><circle class="at-pin-h" r="11"/><circle class="at-pin-o" r="6.5"/><circle class="at-pin-c" r="2.4"/></a>';
+      }).join("");
+      nodes += '<g class="at-node" data-a="' + a + '" tabindex="0" role="button" aria-label="' + esc(A.n) + '" transform="translate(' + P[0] + " " + P[1] + ')">' +
+        '<circle class="at-halo" r="' + (r + 18) + '"/><circle class="at-ring2" r="' + (r + 8) + '"/>' +
+        '<image href="' + esc(PH(A.img, 500)) + '" x="' + -r + '" y="' + -r + '" width="' + 2 * r + '" height="' + 2 * r + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#at-c-' + a + ')" class="at-ph"/>' +
+        '<circle class="at-shade" r="' + r + '"/><circle class="at-ring" r="' + r + '"/>' +
+        '<g class="at-num" transform="translate(0 ' + (-r - 8) + ')"><circle r="15"/><text y="5">' + A.num + "</text></g>" +
+        '<g class="at-lab" transform="translate(0 ' + (r + 34) + ')"><path d="M-92 -15H92L82 0 92 15H-92L-82 0Z"/><text y="5">' + esc(A.n) + "</text></g>" + pins + "</g>";
+    });
+    var rose = '<g class="at-rose" transform="translate(120 560)"><circle r="46"/><circle r="38"/><path d="M0-58L7-7 58 0 7 7 0 58-7 7-58 0-7-7Z"/><path class="at-rose-f" d="M0-58L7-7 0 0ZM58 0L7 7 0 0ZM0 58L-7 7 0 0ZM-58 0L-7-7 0 0Z"/><path d="M-28-28L0-5 28-28 5 0 28 28 0 5-28 28-5 0Z" class="at-rose-s"/><text y="-64">N</text></g>';
+    var grid = '<g class="at-grid"><path d="M0 120Q600 60 1200 120M0 260Q600 200 1200 260M0 400Q600 340 1200 400M0 540Q600 480 1200 540M200 0Q150 320 200 640M480 0Q430 320 480 640M760 0Q710 320 760 640M1040 0Q990 320 1040 640"/></g>';
+    var cart = '<g class="at-cart" transform="translate(40 40)"><rect width="300" height="74" rx="4"/><rect x="5" y="5" width="290" height="64" rx="2"/><text class="at-cart-t" x="150" y="34">Mappa dei luoghi</text><text class="at-cart-s" x="150" y="56">Gran Bretagna magica e dintorni · MCMLXXXVI</text></g>';
+    return '<svg class="inc-atlas-svg" viewBox="0 0 1200 660" role="group" aria-label="Mappa dei luoghi di gioco"><defs>' + defs + "</defs>" + grid +
+      '<text class="at-note" x="1170" y="44" text-anchor="end">oltre questo punto, solo gufi</text><text class="at-note" x="560" y="640" text-anchor="middle">Mare del Nord, più o meno</text>' +
+      cart + rose + routes + nodes + "</svg>";
+  }
+  function atlas() {
+    var s = el("section", "inc-atlas");
+    s.id = "inc-atlas";
+    s.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Dove si gioca</small><h2>La mappa dei luoghi</h2><p>Segui le orme: ogni luogo mostra chi ci sta giocando adesso. Tocca un cerchio per aprirlo.</p></header>' +
+      '<div class="inc-atlas-b"><div class="inc-atlas-map">' + atlasSvg() + Object.keys(ATLAS).map(function (a) {
+        var P = ATLAS[a];
+        return '<div class="inc-atlas-faces" data-a="' + a + '" style="left:' + n1((P[0] + P[2] * .62) / 12) + "%;top:" + n1((P[1] + P[2] * .62) / 6.6) + '%"></div>';
+      }).join("") + '</div><aside class="inc-atlas-card" aria-live="polite"></aside></div>';
+    var card = q(".inc-atlas-card", s), M = {}, PR = {};
+    function fill(a) {
+      var A = AREAS[a];
+      qa(".at-node", s).forEach(function (n) { n.classList.toggle("is-sel", n.getAttribute("data-a") === a); });
+      card.innerHTML = '<div class="inc-atlas-ph">' + photo(A.img, "", A.n) + '<span class="inc-atlas-num">' + A.num + "</span></div>" +
+        '<div class="inc-atlas-in"><small class="inc-kicker">' + esc(A.s) + "</small><h3><a href=\"/?f=" + TREE[a][0][0] + '">' + esc(A.n) + "</a></h3>" +
+        '<div class="inc-atlas-who">' + (PR[a] && PR[a].length ? "<small>Qui adesso</small><span>" + faces(PR[a].slice(0, 7)) + "</span>" : "<small>Nessuno in scena, per ora</small>") + "</div>" +
+        "<ul>" + TREE[a].map(function (p) {
+          var x = actOf(M, famOf(p[0]));
+          return '<li class="' + (x.n ? "is-on" : "") + '"><a href="/?f=' + p[0] + '"><i></i><b>' + esc(NAMES[p[0]] || "") + "</b>" + (x.last ? "<em>" + esc(x.title) + " · " + esc(ago(x.last)) + "</em>" : "<em>" + (p[1].length ? p[1].length + " luoghi dentro" : "ancora deserto") + "</em>") + "</a></li>";
+        }).join("") + "</ul></div>";
+    }
+    s.addEventListener("pointerover", function (e) { var n = e.target.closest && e.target.closest(".at-node"); if (n && !n.classList.contains("is-sel")) fill(n.getAttribute("data-a")); });
+    s.addEventListener("focusin", function (e) { var n = e.target.closest && e.target.closest(".at-node"); if (n) fill(n.getAttribute("data-a")); });
+    s.addEventListener("click", function (e) {
+      var n = e.target.closest(".at-node");
+      if (!n || e.target.closest(".at-pin")) return;
+      var a = n.getAttribute("data-a");
+      if (n.classList.contains("is-sel") && FINE) location.href = "/?f=" + TREE[a][0][0];
+      else fill(a);
+    });
+    s.addEventListener("keydown", function (e) { var n = e.target.closest && e.target.closest(".at-node"); if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); location.href = "/?f=" + TREE[n.getAttribute("data-a")][0][0]; } });
+    fill("hogwarts");
+    idle(function () {
+      activity().then(function (m) {
+        M = m;
+        qa(".at-pin", s).forEach(function (p) { var x = actOf(m, famOf(p.getAttribute("data-f"))); if (x.n) p.classList.add("is-on"); });
+        Object.keys(ATLAS).forEach(function (a) { var x = actOf(m, areaFs(a)); if (x.n) q('.at-node[data-a="' + a + '"]', s).classList.add("is-on"); });
+        var sel = q(".at-node.is-sel", s);
+        if (sel) fill(sel.getAttribute("data-a"));
+        return xPool(Object.keys(ATLAS), 2, function (a) {
+          return presence(areaFs(a), 7).then(function (l) {
+            PR[a] = l;
+            var box = q('.inc-atlas-faces[data-a="' + a + '"]', s);
+            if (box) box.innerHTML = faces(l.slice(0, 4), "is-s");
+          });
+        }).then(function () { var sel2 = q(".at-node.is-sel", s); if (sel2) fill(sel2.getAttribute("data-a")); });
+      });
+    });
+    return s;
+  }
+
+  /* ---------- la galleria dei ritratti e le clessidre ---------- */
+  var HANG = [["oval", "l"], ["arch", "m"], ["rect", "m"], ["oval", "s"], ["arch", "l"], ["rect", "s"]];
+  var GEM = { grifondoro: "#9b2f25", tassorosso: "#c49a35", corvonero: "#3a5288", serpeverde: "#2f6a4b" };
+  function hourglass(k, pct) {
+    var p = Math.max(0, Math.min(1, pct)), top = 46 * (1 - p) * .92, bot = 46 * p * .92;
+    return '<svg class="inc-hg2-svg" viewBox="0 0 64 128" aria-hidden="true"><defs><clipPath id="hg-' + k + '"><path d="M14 12C14 42 30 54 30 62v4C30 74 14 86 14 116H50C50 86 34 74 34 66v-4C34 54 50 42 50 12Z"/></clipPath>' +
+      '<pattern id="hgp-' + k + '" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#fff" opacity=".28"/><circle cx="5" cy="5" r=".8" fill="#000" opacity=".25"/></pattern></defs>' +
+      '<g clip-path="url(#hg-' + k + ')"><rect x="10" y="' + n1(60 - top) + '" width="44" height="' + n1(top) + '" fill="' + GEM[k] + '"/><rect x="10" y="' + n1(60 - top) + '" width="44" height="' + n1(top) + '" fill="url(#hgp-' + k + ')"/>' +
+      '<rect x="10" y="' + n1(116 - bot) + '" width="44" height="' + n1(bot) + '" fill="' + GEM[k] + '"/><rect x="10" y="' + n1(116 - bot) + '" width="44" height="' + n1(bot) + '" fill="url(#hgp-' + k + ')"/>' +
+      (p > 0 && p < 1 ? '<path class="hg-fall" d="M32 62V' + n1(116 - bot) + '" stroke="' + GEM[k] + '"/>' : "") + "</g>" +
+      '<path class="hg-glass" d="M14 12C14 42 30 54 30 62v4C30 74 14 86 14 116H50C50 86 34 74 34 66v-4C34 54 50 42 50 12Z"/>' +
+      '<path class="hg-wood" d="M6 4h52v8H6zM6 116h52v8H6zM9 12v104M55 12v104"/></svg>';
+  }
+  function gallery(cfg) {
+    var s = el("section", "inc-gal");
+    var cup = cfg.cup, pts = {};
+    if (cup) String(cup.pts || "").split(",").forEach(function (p) { var m = p.split(":"); if (m.length === 2) pts[houseKey(m[0])] = +m[1] || 0; });
+    var max = Math.max.apply(null, Object.keys(pts).map(function (k) { return pts[k]; }).concat([1]));
+    var lead = Object.keys(pts).sort(function (a, b) { return pts[b] - pts[a]; })[0];
+    var por = cfg.awards.map(function (a, i) {
+      var hg = HANG[i % HANG.length];
+      return '<figure class="inc-por is-' + hg[0] + " is-" + hg[1] + '" data-pg="' + esc(a.pg) + '" style="--d:-' + n1(i * 1.7) + 's" tabindex="0">' +
+        '<div class="inc-por-fr"><div class="inc-por-in"><span class="inc-mono">' + esc((a.pg || "?").charAt(0)) + "</span></div></div>" +
+        (a.note ? '<blockquote class="inc-por-say">' + a.note + "</blockquote>" : "") +
+        '<figcaption class="inc-por-plate"><small>' + esc(a.award) + "</small><b>" + (a.href ? '<a href="' + esc(a.href) + '">' + esc(a.pg) + "</a>" : '<span class="inc-pg-n">' + esc(a.pg) + "</span>") + "</b>" + (a.player ? "<em>" + esc(a.player) + "</em>" : "") + "</figcaption></figure>";
+    }).join("");
+    var hgs = ["grifondoro", "tassorosso", "corvonero", "serpeverde"].map(function (k) {
+      var v = pts[k] || 0;
+      return '<div class="inc-hg2' + (k === lead && v ? " is-lead" : "") + '">' + hourglass(k, v / max) + "<b>" + v + "</b><span>" + HOUSES[k].n + "</span></div>";
+    }).join("");
+    s.innerHTML = '<header class="inc-sec-h"><small class="inc-kicker">Le pareti parlano</small><h2>La galleria dei ritratti</h2><p>Chi si è distinto questo mese. Passa sopra un ritratto: risponde.</p></header>' +
+      '<div class="inc-gal-b"><div class="inc-wall">' + (por || '<p class="inc-empty">Le cornici aspettano i loro ritratti.</p>') + "</div>" +
+      (cup ? '<aside class="inc-cup2"><small class="inc-kicker">Anno ' + schoolYear(icDate().d) + '</small><h3>La Coppa delle Case</h3><div class="inc-hg2s">' + hgs + "</div>" + (cup.note ? '<p class="inc-cup-note">' + cup.note + "</p>" : "") + "</aside>" : "") + "</div>";
+    I.d.chars().then(function () {
+      qa(".inc-por[data-pg]", s).forEach(function (p) {
+        I.d.byName(p.getAttribute("data-pg")).then(function (c) {
+          if (!c) return;
+          if (c.ritratto) q(".inc-por-in", p).innerHTML = photo(c.ritratto, "inc-ph-portrait", c.nome);
+          var n = q(".inc-pg-n", p);
+          if (n) n.outerHTML = '<a href="/?t=' + c.t + '">' + esc(c.nome) + "</a>";
+          if (!q(".inc-por-plate em", p)) q(".inc-por-plate", p).insertAdjacentHTML("beforeend", "<em>" + esc(subOf(c)) + "</em>");
+          var hk = houseKey(c.casa);
+          if (hk) p.classList.add("h-" + hk);
+        });
+      });
+    });
+    return s;
+  }
+
+  /* ---------- la libreria: le sezioni fuori dal gioco come libri ---------- */
+  function xShelf() {
+    if (d.body.id !== "board" || q(".inc-shelf")) return;
+    var board = q(".board");
+    if (!board) return;
+    var cats = qa(":scope > li.skin_tbl", board).filter(function (li) { return !li.classList.contains("inc-cat-game") && q(".big_list > li", li); });
+    if (!cats.length) return;
+    var books = [], R = rng(7);
+    cats.forEach(function (cat) {
+      var cname = txt(q("h2", cat));
+      qa(".big_list > li", cat).forEach(function (r) {
+        var a = q(".bb h3 a", r);
+        if (!a) return;
+        var f = ((a.getAttribute("href") || "").match(/f=(\d+)/) || [])[1] || "";
+        var lw = q(".zz .where a", r), lu = q(".zz .who a", r);
+        books.push({
+          f: f, cat: cname, name: txt(a), desc: txt(q(".desc", r)), off: OFF[f], subs: qa(".subs dd a", r).map(function (x) { return [x.getAttribute("href"), txt(x)]; }),
+          tp: txt(q(".topics em", r)) || "0", rp: txt(q(".replies em", r)) || "0", lw: lw ? [lw.getAttribute("href"), txt(lw)] : null, lu: txt(lu), lt: txt(q(".zz .when", r)).replace(/,.*$/, ""), unread: /(^|\s)on(\s|$)/.test(r.className)
+        });
+      });
+    });
+    var last = "";
+    var spines = books.map(function (b, i) {
+      var sep = b.cat !== last ? '<span class="inc-bookend"><b>' + esc(b.cat) + "</b></span>" : "";
+      last = b.cat;
+      return sep + '<button type="button" class="inc-book t' + (i % 5) + (b.unread ? " is-new" : "") + '" data-i="' + i + '" style="--h:' + Math.round(80 + R() * 20) + "%;--w:" + Math.round(44 + R() * 16) + 'px"><i class="inc-book-band"></i><span class="inc-book-t">' + esc(b.name) + '</span><i class="inc-book-band is-b"></i><small>' + roman(i + 1) + "</small></button>";
+    }).join("");
+    var sec = el("section", "inc-shelf", '<header class="inc-sec-h"><small class="inc-kicker">Fuori dal gioco</small><h2>La libreria</h2><p>Annunci, regole, schede e legami: ogni sezione è un volume. Sfilalo dallo scaffale.</p></header>' +
+      '<div class="inc-shelf-b"><div class="inc-shelf-wood"><div class="inc-shelf-row">' + spines + '</div><i class="inc-shelf-ledge"></i></div><article class="inc-tome" aria-live="polite"></article></div>');
+    var tome = q(".inc-tome", sec);
+    function open(i) {
+      var b = books[i];
+      if (!b) return;
+      qa(".inc-book", sec).forEach(function (x) { x.classList.toggle("is-out", +x.getAttribute("data-i") === i); });
+      tome.innerHTML = '<div class="inc-tome-ph">' + (b.off ? photo(b.off[0], "", b.name) : "") + '<span class="inc-tome-n">vol. ' + roman(i + 1) + "</span></div>" +
+        '<div class="inc-tome-in"><small class="inc-kicker">' + esc(b.cat) + "</small><h3><a href=\"/?f=" + b.f + '">' + esc(b.name) + "</a>" + (b.unread ? '<i class="inc-idx-new">Novità</i>' : "") + "</h3>" +
+        (b.off ? '<p class="inc-tome-line">' + esc(b.off[1]) + "</p>" : "") + (b.desc ? '<p class="inc-tome-desc">' + esc(b.desc) + "</p>" : "") +
+        (b.subs.length ? '<p class="inc-tome-subs">' + b.subs.map(function (x) { return '<a href="' + esc(x[0]) + '">' + esc(x[1]) + "</a>"; }).join("") + "</p>" : "") +
+        '<dl class="inc-tome-st"><div><dt>Discussioni</dt><dd>' + esc(b.tp) + "</dd></div><div><dt>Risposte</dt><dd>" + esc(b.rp) + "</dd></div></dl>" +
+        (b.lw ? '<p class="inc-tome-last">' + ico("quill", 14) + '<a href="' + esc(b.lw[0]) + '">' + esc(b.lw[1]) + "</a><small>" + esc(b.lt) + (b.lu ? " · " + esc(b.lu) : "") + "</small></p>" : '<p class="inc-tome-last"><small>Pagine ancora bianche</small></p>') +
+        '<a class="inc-btn" href="/?f=' + b.f + '">' + ico("book", 15) + "Apri il volume</a></div>";
+    }
+    sec.addEventListener("pointerover", function (e) { var b = e.target.closest && e.target.closest(".inc-book"); if (b && !b.classList.contains("is-out")) open(+b.getAttribute("data-i")); });
+    sec.addEventListener("focusin", function (e) { var b = e.target.closest && e.target.closest(".inc-book"); if (b) open(+b.getAttribute("data-i")); });
+    sec.addEventListener("click", function (e) {
+      var b = e.target.closest(".inc-book");
+      if (!b) return;
+      if (b.classList.contains("is-out")) location.href = "/?f=" + books[+b.getAttribute("data-i")].f;
+      else open(+b.getAttribute("data-i"));
+    });
+    open(0);
+    var oldH = q(".inc-index-h");
+    if (oldH) oldH.parentNode.removeChild(oldH);
+    var home = q(".inc-home");
+    if (home) home.appendChild(sec);
+    else board.parentNode.insertBefore(sec, board);
+    cats.forEach(function (c) { c.classList.add("inc-ff-off"); });
+    board.classList.add("inc-board-off");
+  }
+
+  /* ---------- sezioni di gioco: scena, chi c'e', porte, scene a carte ---------- */
+  function sectionScene(f, h) {
+    if (!h) return;
+    var k = wxOf(f);
+    h.classList.add("inc-sh-scene", "wx-" + k);
+    fx(h, k, { density: k === "snow" ? .8 : 1 });
+    wand(h);
+    var t = icDate();
+    var bar = el("div", "inc-here", '<span class="inc-here-wx">' + ico(k === "rain" ? "wave" : k === "embers" ? "fire" : k === "dust" ? "star" : k === "mist" ? "eye" : "moon", 15) + esc(WXN[k]) + " · " + esc(t.n + " " + t.m + " " + t.y) + '</span><span class="inc-here-who"><small>Qui adesso</small><span class="inc-here-faces"><i class="inc-here-wait">si guarda intorno…</i></span></span>');
+    q(".inc-sh-t", h).appendChild(bar);
+    idle(function () {
+      presence(famOf(f), 9).then(function (l) {
+        q(".inc-here-faces", bar).innerHTML = l.length ? faces(l) : '<i class="inc-here-wait">nessuno, per ora: entra tu per primo</i>';
+      });
+    });
+  }
+  function doors() {
+    qa("li.inc-sub").forEach(function (li) {
+      if (q(".inc-door", li)) return;
+      li.classList.add("inc-doorway");
+      li.insertAdjacentHTML("afterbegin", '<span class="inc-door" aria-hidden="true"><i class="inc-door-l"></i><i class="inc-door-r"></i></span>');
+      var a = q(".bb h3 a", li);
+      if (a) li.addEventListener("click", function (e) { if (!e.target.closest("a")) location.href = a.getAttribute("href"); });
+    });
+  }
+  function sceneCards(f) {
+    var main = q(".forum"), list = main && q("ol.big_list", main);
+    if (!list || q(".inc-scenes")) return;
+    var rows = qa(":scope > li", list).filter(function (li) { return q(".bb h3 a", li); });
+    if (!rows.length) return;
+    var cards = rows.map(function (li) {
+      var a = q(".bb h3 a", li), href = a.getAttribute("href") || "", t = (href.match(/t=(\d+)/) || [])[1] || ((li.className.match(/\bt(\d+)/) || [])[1]) || "";
+      var desc = txt(q(".bb .desc", li)), au = txt(q(".xx a", li)), rp = txt(q(".yy .replies em", li)) || "0", vw = txt(q(".yy .views em", li)) || "0";
+      var when = txt(q(".zz .when", li)), wt = parseWhen(when);
+      var closed = /(^|\s)(closed|lock|locked)(\s|$)/.test(li.className) || !!q('.aa img[src*="lock"], .aa img[alt*="hius"], .aa img[title*="hius"]', li);
+      return '<article class="inc-scard' + (/(^|\s)on(\s|$)/.test(li.className) ? " is-new" : "") + '" data-t="' + t + '" data-st="' + (closed ? "closed" : "open") + '" data-mine="0" data-when="' + esc(when) + '">' +
+        '<a class="inc-scard-lnk" href="/?t=' + t + '&amp;view=getlastpost" aria-label="' + esc(txt(a)) + '"></a>' +
+        '<div class="inc-scard-top"><span class="inc-scard-st">' + (closed ? "Chiusa" : "In corso") + '</span><time>' + esc(wt ? ago(wt) : when) + "</time></div>" +
+        '<h3><a href="/?t=' + t + '">' + esc(txt(a)) + "</a></h3>" + (desc ? '<p class="inc-scard-d">' + ico("pin", 13) + esc(desc) + "</p>" : "") +
+        '<div class="inc-scard-cast"><span class="inc-scard-faces"><i class="inc-scard-wait"></i><i class="inc-scard-wait"></i></span><span class="inc-scard-turn">Si contano i turni…</span></div>' +
+        '<footer><span><b>' + esc(rp) + "</b> " + (rp === "1" ? "risposta" : "risposte") + "</span><span><b>" + esc(vw) + "</b> visite</span><span>aperta da <b>" + esc(au) + "</b></span></footer></article>";
+    }).join("");
+    var wrap = el("section", "inc-scenes", '<header class="inc-scenes-h"><div><small class="inc-kicker">Le scene di questo luogo</small><h2>Cosa succede qui</h2></div>' +
+      '<nav class="inc-scenes-f">' + [["all", "Tutte"], ["mine", "Tocca a me"], ["open", "In corso"], ["closed", "Chiuse"]].map(function (x, i) { return '<button type="button" data-fl="' + x[0] + '"' + (i ? "" : ' class="on"') + ">" + x[1] + (x[0] === "mine" ? ' <i data-inc-minec></i>' : "") + "</button>"; }).join("") + "</nav>" +
+      '<button type="button" class="inc-scenes-v" data-v="list" title="Vista elenco">' + ico("list", 16) + "<span>Elenco</span></button></header>" +
+      '<div class="inc-scenes-g" data-fl="all">' + cards + '</div><p class="inc-scenes-none">Nessuna scena qui con questo filtro.</p>');
+    var top = q(".navsub.top");
+    main.parentNode.insertBefore(wrap, top && top.parentNode === main.parentNode ? top : main);
+    main.classList.add("inc-folded");
+    wrap.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-fl]");
+      if (b && b.tagName === "BUTTON") {
+        qa(".inc-scenes-f button", wrap).forEach(function (x) { x.classList.toggle("on", x === b); });
+        var g = q(".inc-scenes-g", wrap), fl = b.getAttribute("data-fl");
+        g.setAttribute("data-fl", fl);
+        var any = qa(".inc-scard", g).some(function (c) { return fl === "all" || (fl === "mine" ? c.getAttribute("data-mine") === "1" : c.getAttribute("data-st") === fl); });
+        wrap.classList.toggle("is-none", !any);
+        return;
+      }
+      var v = e.target.closest(".inc-scenes-v");
+      if (v) {
+        var lst = !wrap.classList.contains("is-list");
+        wrap.classList.toggle("is-list", lst);
+        main.classList.toggle("inc-folded", !lst);
+        v.innerHTML = ico(lst ? "cards" : "list", 16) + "<span>" + (lst ? "Scene" : "Elenco") + "</span>";
+        ss("scenes-list", lst ? "1" : null);
+      }
+    });
+    if (ss("scenes-list")) q(".inc-scenes-v", wrap).click();
+    var me = myId();
+    Promise.all([xByT(), me ? I.d.mine() : Promise.resolve([])]).then(function (r) {
+      var keys = {};
+      r[1].forEach(function (c) { keys["pg:" + c.t] = 1; });
+      if (me) keys["m:" + me] = 1;
+      var mineN = 0;
+      return xPool(qa(".inc-scard", wrap), 4, function (c) {
+        var t = c.getAttribute("data-t"), wh = c.getAttribute("data-when"), hit = ls("sc:" + t);
+        var p = hit && hit.w === wh && hit.tr ? Promise.resolve(hit.tr) : xTurn({ t: t }, r[0]).then(function (tr) { if (tr) ls("sc:" + t, { w: wh, tr: { order: tr.order, names: tr.names, pics: tr.pics, next: tr.next, last: tr.last } }); return tr; });
+        return p.then(function (tr) {
+          var fc = q(".inc-scard-faces", c), tn = q(".inc-scard-turn", c);
+          if (!tr || !tr.order.length) { fc.innerHTML = ""; tn.textContent = ""; return; }
+          fc.innerHTML = faces(tr.order.slice(0, 6).map(function (k) { return { k: k, n: tr.names[k], p: tr.pics[k], t: k.indexOf("pg:") === 0 ? k.slice(3) : "" }; }), "is-s") + (tr.order.length > 6 ? "<em>+" + (tr.order.length - 6) + "</em>" : "");
+          if (c.getAttribute("data-st") === "closed") { tn.textContent = "Scena chiusa"; return; }
+          if (tr.order.length < 2) { tn.innerHTML = "<span>Aspetta un compagno di scena</span>"; return; }
+          var mine = keys[tr.next];
+          if (mine) { c.setAttribute("data-mine", "1"); c.classList.add("is-mine"); mineN++; }
+          tn.innerHTML = '<i class="inc-scard-dot"></i><span>' + (mine ? "Tocca a te, come <b>" + esc(tr.names[tr.next] || "") + "</b>" : "Tocca a <b>" + esc(tr.names[tr.next] || "") + "</b>") + "</span>";
+        });
+      }).then(function () { var n = q("[data-inc-minec]", wrap); if (n) n.textContent = mineN ? String(mineN) : ""; });
+    });
+  }
+  function topicScene() {
+    var f = fid(), h = q(".inc-th");
+    if (!h || !isGame(f) || h.getAttribute("data-wand")) return;
+    var k = wxOf(f);
+    h.classList.add("inc-sh-scene", "wx-" + k);
+    fx(h, k, { density: k === "snow" ? .7 : .9 });
+    wand(h);
+  }
+  function castle() {
+    var id = d.body.id, f = fid();
+    if (id === "forum" && isGame(f)) {
+      sectionScene(f, q(".inc-sh"));
+      doors();
+      sceneCards(f);
+    } else if (id === "forum") {
+      var h = q(".inc-sh");
+      if (h) wand(h);
+    }
+    if (id === "topic") topicScene();
+  }
+  I.castle = { scene: castleScene, atlas: atlas, gallery: gallery, fx: fx, wand: wand, activity: activity, presence: presence };
 
   /* ---------- profilo: i personaggi del giocatore ---------- */
   function profile() {
@@ -2161,6 +2751,7 @@
     safe(misc, "varie");
     safe(footer, "piede");
     tools();
+    safe(castle, "castello");
     d.body.classList.add("inc-ready");
     /* il registro si aggiorna in silenzio */
     setTimeout(function () { I.d.index(); }, 1200);
