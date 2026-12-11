@@ -1621,7 +1621,7 @@
 
   /* ---------- i segnalibri: le linguette sul bordo destro della gazzetta ---------- */
   function xRail() {
-    if (q(".inc-rail") || !q("#inc-mast")) return;
+    if (q(".inc-rail") || !q(".menuwrap:not(.Ghost)")) return;
     var f = fid(), cp = d.body.classList.contains("inc-cp-page");
     function inS(x) { return !!f && (f === x || PARENT[f] === x); }
     var area = areaOf(f) || (PARENT[f] ? areaOf(PARENT[f]) : "");
