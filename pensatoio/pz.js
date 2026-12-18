@@ -4460,7 +4460,13 @@ window.PZAPP = function () {
     TAGEL = tag;
     voices.innerHTML = "";
     voices.appendChild(tag);
-    if (TAGFORM) { TAGFORM.classList.add("fire-in"); voices.parentNode.appendChild(TAGFORM); }
+    if (TAGFORM) {
+      TAGFORM.classList.add("fire-in");
+      voices.parentNode.appendChild(TAGFORM);
+      var ta = q("textarea", TAGFORM), sb = q("[type=submit]", TAGFORM);
+      if (ta && ta.closest("table")) { ta.placeholder = ta.placeholder || "Scrivi nel fuoco…"; TAGFORM.appendChild(ta); }
+      if (sb && sb.closest("table")) { sb.textContent = "Invia"; TAGFORM.appendChild(sb); }
+    }
     setTimeout(function () { tag.scrollTop = tag.scrollHeight; }, 100);
     var hearth = q("#hearth", s);
     if (TAGFORM && hearth && !TAGFORM.pzFloo) {
