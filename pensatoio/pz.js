@@ -4894,13 +4894,13 @@ window.PZAPP = function () {
     var li = q(".topic li.post"), cell = li && bodyCellOf(li);
     if (!cell || !I.d) return null;
     var raw = cell.getAttribute("data-pz-raw") || cell.innerHTML;
-    var c = I.d.parseSheet(String(raw).replace(/<(b|strong)>([^<]{2,40})<\/\1>/gi, "[b]$2[/b]").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
+    var c = I.d.parseSheet(String(raw).replace(/<span class="edit"[\s\S]*?<\/span>/gi, "").replace(/<img[^>]*\ssrc="([^"]+)"[^>]*>/gi, "$1").replace(/<a [^>]*href="(https?:[^"]+)"[^>]*>[\s\S]*?<\/a>/gi, "$1").replace(/<(b|strong)>([^<]{2,40})<\/\1>/gi, "[b]$2[/b]").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
     if (!c.nome && !c.casa) return null;
     var t = C.tid();
     c.t = t; c.status = C.SHEETS[F0] || "approvata"; c.player = c.player || C.txt(q(".nick a", li));
-    var old = P.PGS[t];
-    P.PGS[t] = P.pg(c);
-    if (old && old.mid) P.PGS[t].mid = old.mid;
+    var old = P.PGS[t], nw = P.pg(c);
+    if (old) { ["mid", "player"].forEach(function (k) { if (old[k]) nw[k] = old[k]; }); if (old.img && !/\.\.\./.test(old.img)) nw.img = old.img; if (old.leg && old.leg.length) nw.leg = old.leg; }
+    P.PGS[t] = nw;
     var r = vScheda(t);
     r.html = r.html.replace("Schede approvate</div>", esc(C.NAMES[F0] || "Schede approvate") + "</div>").replace(/href="#scheda\/([^"]+)"/g, function (m0, k) { return 'href="' + (P.PGS[k] ? "/?t=" + k : "#") + '"'; });
     var after = r.after;
@@ -4994,12 +4994,12 @@ window.PZAPP = function () {
   }
   function ffaLast() {
     var box = q("#FFA-box");
-    if (box && box.nextElementSibling && box.parentNode === d.body) {
-      var after = box.nextElementSibling;
-      while (after && /^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(after.tagName)) after = after.nextElementSibling;
-      if (after && !after.id.match(/^(gate|spell|toast|pour|dive|inkx|floo|patro)$/) && !after.classList.contains("lift")) d.body.appendChild(box);
-    }
+    if (!box) return;
+    var n = box.nextElementSibling;
+    while (n && (/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(n.tagName) || getComputedStyle(n).position === "fixed" || n.offsetHeight === 0)) n = n.nextElementSibling;
+    if (box.parentNode !== d.body || n) d.body.appendChild(box);
   }
+
 
   /* ---------- l'avvio ---------- */
   function shell() {
