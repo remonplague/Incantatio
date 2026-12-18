@@ -4926,6 +4926,17 @@ window.PZAPP = function () {
     var after = r.after;
     return { html: r.html, v: "scheda", t: c.nome, w: c.player || "chi l’ha scritta", after: function (root) {
       after(root);
+      var h1 = q(".sch-t h1", root);
+      if (h1) {
+        var fit = function () {
+          h1.style.fontSize = "";
+          h1.style.overflowWrap = "normal";
+          var fs = parseFloat(getComputedStyle(h1).fontSize) || 100;
+          while (h1.scrollWidth > h1.clientWidth + 1 && fs > 36) { fs -= 4; h1.style.fontSize = fs + "px"; }
+        };
+        fit();
+        if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
+      }
       li.classList.add("pz-sheet-post");
       var rest = q(".topic"), host = q(".sch .wrap", root);
       if (rest && host) {
