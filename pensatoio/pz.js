@@ -4450,16 +4450,32 @@ window.PZAPP = function () {
       '<div class="box-f"><a href="#giocata">Riprendi la tua scena</a><a href="#schedario">Lo schedario</a></div></div></div></div></section>';
   }
   var _trioLive = trioLive;
+  function tagIn(s) {
+    var tag = q("#tagObject") || TAGEL, voices = q("#voices", s);
+    if (!tag || !voices) return null;
+    if (!TAGEL) {
+      var box = tag.closest(".tag, .skin_tbl");
+      TAGFORM = (box && q("form", box)) || (TAGHOME && q("form", TAGHOME)) || null;
+    }
+    TAGEL = tag;
+    voices.innerHTML = "";
+    voices.appendChild(tag);
+    if (TAGFORM) { TAGFORM.classList.add("fire-in"); voices.parentNode.appendChild(TAGFORM); }
+    setTimeout(function () { tag.scrollTop = tag.scrollHeight; }, 100);
+    var hearth = q("#hearth", s);
+    if (TAGFORM && hearth && !TAGFORM.pzFloo) {
+      TAGFORM.pzFloo = 1;
+      TAGFORM.addEventListener("submit", function () { var h = q("#hearth"); if (h) { h.classList.add("floo"); setTimeout(function () { h.classList.remove("floo"); }, 1700); } }, true);
+    }
+    return tag;
+  }
   trioLive = function (s) {
     /* la tagboard di ForumFree entra nel camino, con il suo modulo */
-    var tag = q("#tagObject"), voices = q("#voices", s);
-    if (tag) {
-      voices.innerHTML = "";
-      voices.appendChild(tag);
-      var form = tag.parentNode && tag.closest(".tag, .skin_tbl") ? q("form", tag.closest(".tag, .skin_tbl") || d) : null;
-      form = form || (TAGHOME && q("form", TAGHOME));
-      if (form) { form.classList.add("fire-in"); voices.parentNode.appendChild(form); }
-      setTimeout(function () { tag.scrollTop = tag.scrollHeight; }, 100);
+    if (!tagIn(s)) {
+      var tries = 0, iv = setInterval(function () {
+        if (++tries > 20 || !s.isConnected) return clearInterval(iv);
+        if (q("#tagObject")) { clearInterval(iv); tagIn(s); }
+      }, 400);
     }
     var fake = d.createElement("form");
     fake.id = "fireIn";
@@ -4468,10 +4484,8 @@ window.PZAPP = function () {
     s.appendChild(fake);
     _trioLive(s);
     fake.remove();
-    var hearth = q("#hearth", s);
-    if (form && hearth) form.addEventListener("submit", function () { hearth.classList.add("floo"); setTimeout(function () { hearth.classList.remove("floo"); }, 1700); }, true);
   };
-  var TAGHOME = null;
+  var TAGHOME = null, TAGEL = null, TAGFORM = null;
 
   /* ---------- IV. la mappa: le orme sono i personaggi in scena ---------- */
   var _mapHTML = mapHTML;
