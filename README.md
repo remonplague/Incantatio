@@ -4,6 +4,21 @@ Skin e script del forum **Incantatio** (incantatiogdr.forumfree.it), GDR play by
 ambientato nella Gran Bretagna magica del 1986, con personaggi originali e il sistema **W.A.N.D.S.**
 (*Wands & Wizards*, adattamento 5e di Murphen44).
 
+## "Il Pensatoio" (cartella `pensatoio/`)
+
+La skin rifatta dal prototipo (remonplague/Prototipi, `incantatio-pensatoio`): bianco e nero con un solo rosso,
+la home è un Pensatoio con dieci ampolle, ognuna un ricordo del forum (il castello, la Gazzetta, posta e camino,
+la Mappa del Malandrino, lo Schedario, ritratti e Coppa, il Cappello, l'archivio, il Compendio).
+Le sezioni di gioco hanno porte e scene, le discussioni di gioco l'ordine dei turni, i dadi e la busta per rispondere;
+le schede diventano il fascicolo del Ministero. In fondo a ogni pagina: forum partner, crediti, piè di pagina
+di ForumFree e, per ultimo, "Ti potrebbero interessare".
+
+- `pensatoio/pz-boot.js`: tema (Nox/Lumos) e ingresso riservato a chi ha un account.
+- `pensatoio/pz.css`, `pensatoio/pz.js`: grafica e script (il motore della v10 più l'app del prototipo).
+- I dati del Compendio restano in `inc-data.js`, nella cartella principale.
+- I forum partner si scrivono nel riquadro "in fondo" (`forumfree/4-in-fondo.html`).
+- Per tornare alla v10 "Il Castello vivo" basta rimettere `forumfree/1-in-cima-v10.html` nel riquadro "in cima".
+
 ## v5 "Inchiostro"
 
 Tutto il forum come una gazzetta magica in bianco e nero: testata gotica, filetti tipografici, fotografie
