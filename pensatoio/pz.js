@@ -5438,7 +5438,7 @@ window.PZAPP = function () {
   var _bootV2 = boot;
   boot = function () {
     if (!sstore("in") && ON_BOARD && !/[#&]?(soglia)$/.test(location.hash)) H.classList.add("pz-gated");
-    _bootV2();
+    try { _bootV2(); } finally { window.PZREADY = true; }
     d.addEventListener("click", function (e) {
       if (e.target.closest("#pzpTheme")) { e.preventDefault(); setEd(ed() === "lumos" ? "nox" : "lumos", e); return; }
       if (e.target.closest("#pzpFind") && C.xFind) { e.preventDefault(); C.xFind(); return; }
@@ -5458,10 +5458,10 @@ window.PZAPP = function () {
     g.hidden = false;
     g.className = "gate tg";
     g.innerHTML = '<div class="tg-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
-      '<div class="tg-head" aria-hidden="true" style="--tg:url(' + BASE + 'testa.png)"><img class="tg-l" src="' + BASE + 'testa.png" alt="" decoding="async"><img class="tg-g" src="' + BASE + 'testa-verde.png" alt="" decoding="async"><i class="tg-sheen"></i><i class="tg-tmp2"></i><i class="tg-tmp"></i></div>' +
+      '<div class="tg-head" aria-hidden="true" style="--tg:url(' + BASE + 'testa.png)"><img class="tg-l" src="' + BASE + 'testa.png" alt="" decoding="async"><i class="tg-sheen"></i><i class="tg-tmp2"></i><i class="tg-tmp"></i></div>' +
       '<svg class="tg-str" aria-hidden="true"><path id="tgS3"/><path id="tgS2"/><path id="tgS1"/><g id="tgVial"></g></svg>' +
       '<div class="tg-t"><small>Ufficio del Preside · Torre Ovest · ' + T.n + " " + T.m + " " + T.y + ', 23:40</small><h1>Estrai un <em>ricordo</em></h1>' +
-      '<p id="tgP">Porta la bacchetta alla tempia, tieni premuto e allontanati piano. Il ricordo viene via come un filo d’argento.</p><div class="tg-bar"><i id="tgBar"></i></div><p class="tg-v" id="tgV"></p></div>' +
+      '<p id="tgP">Porta la bacchetta alla fronte, tieni premuto e allontanati piano. Il ricordo viene via come un filo d’argento.</p><div class="tg-bar"><i id="tgBar"></i></div><p class="tg-v" id="tgV"></p></div>' +
       '<button class="g-skip" id="gSkip">o premi un tasto qualsiasi</button>';
     var head = q(".tg-head", g), tmp = q(".tg-tmp", head), S = [q("#tgS1", g), q("#tgS2", g), q("#tgS3", g)], bar = q("#tgBar", g), msg = q("#tgP", g), vv = q("#tgV", g), vg = q("#tgVial", g);
     var Tp = { x: 0, y: 0 }, Pp = null, press = false, done = false, coil = 0, raf = 0, auto = null, prog = 0;
