@@ -1,5 +1,133 @@
-<!-- INCANTATIO "Il Pensatoio": forum partner. Ogni partner è un link dentro #inc-partners, con il banner in data-img e il nome in title, per esempio:
-<a data-partner href="https://altroforum.forumfree.it/" data-img="https://indirizzo/del/banner.gif" title="Nome del forum">Nome del forum</a>
-Le caselle vuote mostrano "Il tuo banner qui" e portano alla sezione Alleanze. Crediti e "Ti potrebbero interessare" li sistema pz.js. -->
-<div id="inc-partners" hidden>
+<!-- INCANTATIO "Il Pensatoio": riquadro in fondo. Qui stanno il pannello a sinistra, i crediti, i forum partner e la pagina di errore:
+     sono scritti direttamente su ForumFree (la grafica e' in Colori e stili), cosi' si vedono anche dove i file di GitHub non arrivano.
+     Forum partner: sostituire una casella "Il tuo banner qui" con  <a href="https://altroforum.forumfree.it/" target="_blank" title="Nome"><img src="https://indirizzo/banner.gif" alt="Nome"></a> -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&amp;family=Josefin+Sans:wght@300;400;600&amp;family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&amp;family=EB+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Poiret+One&amp;family=Mrs+Saint+Delafield&amp;display=swap">
+<input type="checkbox" id="pzpk" class="pzpk" aria-label="Apri il menu">
+<label for="pzpk" class="pzp-burger" title="Il menu"><i></i></label>
+<aside class="pzp" id="pzp" aria-label="Il menu di Incantatio">
+<div class="pzp-in">
+<button type="button" class="pzp-owl" id="pzpOwl" title="Il gufo del castello" aria-label="Il gufo del castello"><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M8 15c0-6.2 4.5-9.4 10-9.4s10 3.2 10 9.4v9c0 7-4.5 11.2-10 11.2S8 31 8 24z"/><path d="M10.5 8.2 8.6 3.4l4.6 2.9M25.5 8.2l1.9-4.8-4.6 2.9"/><path d="M8 19.5c-2.3 4-1.5 9.4 3 12.6M28 19.5c2.3 4 1.5 9.4-3 12.6"/><circle cx="13.2" cy="15.4" r="4.2"/><circle cx="22.8" cy="15.4" r="4.2"/><circle class="ey" cx="13.6" cy="15.8" r="1.8"/><circle class="ey" cx="23.2" cy="15.8" r="1.8"/><rect class="lid" x="8.9" y="11.1" width="8.6" height="8.6" rx="4.3"/><rect class="lid" x="18.5" y="11.1" width="8.6" height="8.6" rx="4.3"/><circle class="chk" cx="10.6" cy="21.4" r="1.4"/><circle class="chk" cx="25.4" cy="21.4" r="1.4"/><path d="M16.8 19.2 18 22l1.2-2.8"/><path d="M14.2 26.2c1.2.9 2.6.9 3.8 0M18 26.2c1.2.9 2.6.9 3.8 0M16.1 29.6c1.2.9 2.6.9 3.8 0"/><path d="M2 37.6h32M14.8 35.4v2.2M21.2 35.4v2.2"/></svg></button><div class="pzp-owl-say" id="pzpOwlSay" role="status"></div>
+<a class="pzp-brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor"/><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width=".5"/><path d="M20 20c0-2 2.5-3 4-1.5s1 5-3 5.5-7-2.5-6.5-7S20 9.5 25 10.5s9 6 7.5 11.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle class="dot" cx="20" cy="20" r="1.6"/></svg><span><b>Incantatio</b><small>MCMLXXXVI</small></span></a>
+<div class="pzp-date" id="pzpDate"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor"/><path d="M12 3a9 9 0 0 1 0 18a6 9 0 0 0 0-18z" fill="currentColor"/></svg><span>Gran Bretagna magica<em>dicembre 1986</em></span></div>
+<div class="pzp-me" id="pzpMe"></div>
+<details open><summary>I ricordi</summary><nav class="pzp-nav">
+<a href="/#" data-k="home"><i>✦</i>Il Pensatoio</a>
+<a href="/#castello" data-k="castello"><i>I</i>Benvenuti a Hogwarts</a>
+<a href="/?pag=compendio" data-k="compendio"><i>II</i>Il Compendio</a>
+<a href="/#smistamento" data-k="smistamento"><i>III</i>Il Cappello Parlante</a>
+<a href="/?f=65123333" data-k="schedario"><i>IV</i>Lo Schedario</a>
+<a href="/#gazzetta" data-k="gazzetta"><i>V</i>La Gazzetta</a>
+<a href="/#gufiera" data-k="gufiera"><i>VI</i>Posta e camino</a>
+<a href="/#mappa" data-k="mappa"><i>VII</i>La Mappa del Malandrino</a>
+<a href="/#ritratti" data-k="ritratti"><i>VIII</i>Ritratti e Coppa</a>
+<a href="/#libreria" data-k="libreria"><i>IX</i>L’Archivio</a>
+</nav></details>
+<details><summary>I luoghi</summary><nav class="pzp-nav">
+<a href="/?f=65123338"><i>I</i>Hogwarts</a>
+<a href="/?f=65123343"><i>II</i>Londra magica</a>
+<a href="/?f=65123539"><i>III</i>Gran Bretagna</a>
+<a href="/?f=65123351"><i>IV</i>Il mondo babbano</a>
+<a href="/?f=65123353"><i>V</i>Oltre la Manica</a>
+</nav></details>
+<details><summary>Il forum</summary><nav class="pzp-nav">
+<a href="/?f=65116940"><i>·</i>La Bacheca</a>
+<a href="/?f=65123332"><i>·</i>Il Manuale</a>
+<a href="/?f=65123337"><i>·</i>Cercasi</a>
+<a href="/?f=65123355"><i>·</i>Chiacchiere</a>
+<a href="/?f=65123356"><i>·</i>Giochi e contest</a>
+<a href="/?f=65123357"><i>·</i>Giocate concluse</a>
+<a href="/?f=65116942"><i>·</i>Alleanze</a>
+<a href="/?act=Members"><i>·</i>Gli iscritti</a>
+<a href="/?act=Online"><i>·</i>Chi c’è adesso</a>
+</nav></details>
+<div class="pzp-tools">
+<button type="button" class="wide" id="pzpWand" data-open-spell title="Impugna la bacchetta (tasto /)"><svg viewBox="0 0 40 40" width="16" height="16" aria-hidden="true"><path d="M5 35L29 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 35l6-6" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/><circle cx="30.5" cy="9.5" r="2.6" fill="currentColor"/></svg>Bacchetta <b id="pzpSpN"></b></button>
+<a href="/?act=Search" id="pzpFind" title="Accio: cerca nell’archivio"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Accio</a>
+<button type="button" id="pzpTheme" title="Nox o Lumos"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Nox</span></button>
 </div>
+</div>
+</aside>
+<section class="pzerr" id="pzerr" aria-label="Un ricordo che si è perso">
+<div class="pzerr-mist" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="pzerr-dust" aria-hidden="true"><b style="left:8%;animation-delay:-2s"></b><b style="left:17%;animation-delay:-9s"></b><b style="left:29%;animation-delay:-5s"></b><b style="left:41%;animation-delay:-12s"></b><b style="left:53%;animation-delay:-1s"></b><b style="left:62%;animation-delay:-7s"></b><b style="left:74%;animation-delay:-11s"></b><b style="left:86%;animation-delay:-4s"></b><b style="left:93%;animation-delay:-8s"></b></div>
+<div class="pzerr-seal" aria-hidden="true">Ricordo<br>smarrito</div>
+<div class="pzerr-in">
+<div class="pzerr-art" aria-hidden="true"><svg viewBox="0 0 330 330">
+<g class="vial"><path class="ln" d="M150 24h30v18h-30z"/><path class="ln" d="M154 42v54c0 10-30 22-30 62 0 44 22 70 41 72 19-2 41-28 41-72 0-40-30-52-30-62V42"/><path class="ln2" d="M134 176c10 6 20-6 31 0s20 6 31 0M132 196c12 6 22-6 33 0s22 6 33 0"/><path class="crk" d="M196 128l-10 14 8 6-12 16 6 4-9 14"/><path class="thr" d="M186 184c18 22 6 46-14 60s-30 34-10 56"/><path class="thr b" d="M182 192c26 20 22 50 2 64s-26 30-14 44"/></g>
+<circle class="drop" cx="165" cy="232" r="3"/><circle class="drop b" cx="165" cy="232" r="2.4"/>
+<ellipse class="ring" cx="165" cy="300" rx="40" ry="9"/><ellipse class="ring b" cx="165" cy="300" rx="40" ry="9"/>
+<path class="ln2" d="M60 300c20 14 70 22 105 22s85-8 105-22"/>
+</svg></div>
+<span class="pzerr-k">Ufficio Oggetti Smarriti · Ministero della Magia</span>
+<h1>Questo ricordo <em>si è perso</em></h1>
+<p class="pzerr-why" id="pzerrWhy">L’ampolla si è incrinata e il filo d’argento è scivolato via. Succede ai ricordi troppo vecchi, a quelli strappati in fretta e a quelli che qualcuno ha preferito dimenticare.</p>
+<p class="pzerr-ff" id="pzerrFF"></p>
+<div class="pzerr-acts"><a class="on" href="/">Riemergi nel Pensatoio</a><a href="javascript:history.back()">Torna indietro</a><a href="/?act=Search">Accio: cerca nell’archivio</a></div>
+<p class="pzerr-note">Se credi che sia colpa del Ministero, manda un gufo allo staff dalla <a href="/?f=65116940">Bacheca</a>.</p>
+</div>
+</section>
+<section class="pzcr" id="pzcr" aria-label="Crediti"><div class="pzcr-w">
+<div class="pzcr-word" aria-hidden="true"><svg viewBox="0 0 1600 210" preserveAspectRatio="xMidYMid meet"><text class="fill" x="800" y="170" text-anchor="middle" textLength="1540" lengthAdjust="spacingAndGlyphs">INCANTATIO</text><text x="800" y="170" text-anchor="middle" textLength="1540" lengthAdjust="spacingAndGlyphs">INCANTATIO</text></svg><span class="pzcr-vial"><svg viewBox="0 0 60 162"><path class="liq" d="M8 92c10-6 20 6 32 0s14-4 18-2v14c0 30-14 50-28 52-14-2-28-22-28-52z"/><path d="M24 18h12v40c0 8 16 18 16 46 0 32-14 52-22 54-8-2-22-22-22-54 0-28 16-38 16-46z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 3h16v16H22z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></div>
+<div class="pzcr-cols">
+<div><small class="k">Il sito</small><p>Gioco di ruolo play by forum nella Gran Bretagna magica del 1986, cinque anni dopo la caduta di Tu-Sai-Chi. Solo personaggi originali, otto discipline magiche e un sistema Forged in the Dark scritto per il forum.</p></div>
+<div><small class="k">Il Manuale</small><a href="/?f=65116940">La Bacheca</a><a href="/?f=65123332">Il Manuale</a><a href="/?pag=compendio">Il Compendio</a><a href="/?f=65123333">Lo Schedario</a><a href="/?f=65123337">Cercasi</a></div>
+<div><small class="k">I luoghi</small><a href="/?f=65123338">I · Hogwarts</a><a href="/?f=65123343">II · Londra magica</a><a href="/?f=65123539">III · Gran Bretagna</a><a href="/?f=65123351">IV · Il mondo babbano</a><a href="/?f=65123353">V · Oltre la Manica</a></div>
+<div><small class="k">Crediti</small><p>Harry Potter è © J.K. Rowling e Warner Bros.: gioco amatoriale, senza scopo di lucro e senza affiliazione ufficiale. Sistema: Forged in the Dark (Blades in the Dark di John Harper, licenza CC BY 3.0), riscritto per Incantatio. Foto da Unsplash. Caratteri: Cormorant Garamond, Bodoni Moda, Josefin Sans, Poiret One, EB Garamond, Mrs Saint Delafield.</p></div>
+</div>
+<p class="pzcr-sign"><span>Skin e codice creati da <b>Skylark</b> per <em>Incantatio</em></span><span>Il Pensatoio · MCMLXXXVI</span><a href="/#soglia">Rivedi l’ingresso</a></p>
+</div></section>
+<section class="pzpt" id="pzpt" aria-label="Forum partner"><div class="pzpt-w">
+<div class="pzpt-head"><small>Alleanze · gufi da altri castelli</small><h3>Forum <em>partner</em></h3><a href="/?f=65116942">Richiedi l’affiliazione →</a></div>
+<div class="pzpt-grid">
+<a class="free" href="/?f=65116942"><span>Il tuo banner qui</span></a>
+<a class="free" href="/?f=65116942"><span>Il tuo banner qui</span></a>
+<a class="free" href="/?f=65116942"><span>Il tuo banner qui</span></a>
+<a class="free" href="/?f=65116942"><span>Il tuo banner qui</span></a>
+<a class="free" href="/?f=65116942"><span>Il tuo banner qui</span></a>
+<a class="free" href="/?f=65116942"><span>Il tuo banner qui</span></a>
+</div></div></section>
+<script>
+(function(){var H=document.documentElement,B=document.body,L=String.fromCharCode(60),t=null;
+function q1(s,r){return (r||document).querySelector(s)}function qa(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function M(x){return x.replace(/‹/g,L)}
+try{t=JSON.parse(localStorage.getItem("incp:ed")||"null")||JSON.parse(localStorage.getItem("inc:theme")||"null")}catch(e){}
+if(!H.classList.contains("inc-lumos")&&!H.classList.contains("inc-nox"))H.classList.add(t==="lumos"?"inc-lumos":"inc-nox");
+/* il velo: si scioglie quando la pagina e' pronta, torna quando si cambia pagina */
+function ready(){var f=document.fonts&&document.fonts.ready,go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){H.classList.add("pz-ready")})})};(f?Promise.race([f,new Promise(function(r){setTimeout(r,900)})]):Promise.resolve()).then(go,go)}
+function wait(n){if(H.classList.contains("pz")&&!window.PZREADY&&n>0)return setTimeout(function(){wait(n-1)},60);ready()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){wait(45)});else wait(45);
+addEventListener("pageshow",function(e){H.classList.remove("pz-leave");if(e.persisted)H.classList.add("pz-ready")});
+addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest("a[href]");if(!a||(a.target&&a.target!=="_self")||a.hasAttribute("download")||a.hasAttribute("data-noveil"))return;var h=a.getAttribute("href");if(!h||h.charAt(0)==="#"||/^(javascript|mailto|tel):/i.test(h))return;var u;try{u=new URL(a.href)}catch(x){return}if(u.origin!==location.origin)return;if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;H.classList.add("pz-leave");setTimeout(function(){H.classList.remove("pz-leave")},5000)});
+/* il tema */
+var th=q1("#pzpTheme");function lab(){th.lastChild.textContent=H.classList.contains("inc-lumos")?"Lumos":"Nox"}lab();
+th.addEventListener("click",function(){if(window.PZAPP&&window.PZAPP.done)return;var l=!H.classList.contains("inc-lumos");H.classList.toggle("inc-lumos",l);H.classList.toggle("inc-nox",!l);try{localStorage.setItem("incp:ed",JSON.stringify(l?"lumos":"nox"))}catch(e){}lab()});
+/* le voci del pannello: dove sei, e una scintilla */
+var here=location.pathname+location.search+location.hash;qa("#pzp .pzp-nav a").forEach(function(a){var h=a.getAttribute("href");if(h===here||(h!=="/#"&&h.indexOf("?")>0&&location.search&&h.indexOf(location.search)>=0))a.classList.add("on");var b=document.createElement("b");b.className="sp";a.appendChild(b)});
+/* il gufo */
+var owl=q1("#pzpOwl"),say=q1("#pzpOwlSay"),k=0,tm=0,LN=["Uh-uh! Nessuna lettera smarrita, per ora.","Stanotte ho consegnato tre gufi. Due erano per il Preside.","Il Cappello Parlante non morde. Quasi mai.","Gli incantesimi si lanciano con la Bacchetta, qui sotto.","Si legge meglio con Lumos, quando fuori c’è il sole.","Un biscotto? No, grazie: solo topolini.","Se un ricordo si perde, il Pensatoio lo ritrova. Di solito.","In Guferia fa freddo. Porta una sciarpa della tua Casa."];
+if(owl)owl.addEventListener("click",function(){var n=q1(".menuwrap a[href='#notifications'] em, .menuwrap .notification-counter"),c=n&&parseInt(n.textContent,10);say.textContent=c?"Uh-uh! Hai "+c+(c>1?" notifiche":" notifica")+": le trovi sotto la campanella.":LN[k++%LN.length];say.classList.add("on");owl.classList.remove("hop");void owl.offsetWidth;owl.classList.add("hop");clearTimeout(tm);tm=setTimeout(function(){say.classList.remove("on")},3600)});
+/* il menu di ForumFree: solo icone */
+var IC={user:'‹circle cx="12" cy="8.4" r="3.6"/>‹path d="M4.8 20.2c1.1-4 3.9-6.1 7.2-6.1s6.1 2.1 7.2 6.1"/>',msg:'‹rect x="3.4" y="5.8" width="17.2" height="12.6" rx="1.8"/>‹path d="m4.2 7 7.8 6.2L19.8 7"/>',topics:'‹path d="M3.8 5.2h11.4v8.2H8.4l-4.6 3.4z"/>‹path d="M15.2 8.6h5v8.6l-3.2-2.4h-6.4v-1.4"/>',bell:'‹path d="M6.2 16.4v-5.2a5.8 5.8 0 0 1 11.6 0v5.2l1.6 2H4.6z"/>‹path d="M10 20.4a2.1 2.1 0 0 0 4 0"/>',admin:'‹circle cx="8.4" cy="12" r="3.6"/>‹path d="M12 12h8.4M17.4 12v3.2M20.4 12v2.2"/>',ff:'‹circle cx="12" cy="12" r="8.4"/>‹path d="M3.8 12h16.4M12 3.6c3.2 3.4 3.2 13.4 0 16.8M12 3.6c-3.2 3.4-3.2 13.4 0 16.8"/>',members:'‹circle cx="9" cy="8.8" r="3"/>‹circle cx="16.6" cy="10" r="2.4"/>‹path d="M3.4 19.2c.8-3.6 3-5.2 5.6-5.2s4.8 1.6 5.6 5.2M15 14.4c2.6-.4 4.6 1 5.4 4"/>',help:'‹circle cx="12" cy="12" r="8.4"/>‹path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6"/>‹circle class="f" cx="12" cy="16.8" r=".8"/>',login:'‹path d="M14 4.4h4.6v15.2H14M10.4 8.2 14.2 12l-3.8 3.8M14.2 12H4.4"/>',reg:'‹path d="M19.6 4.4C12 5 7.4 10.4 5.6 19.6M8.6 13.4h5.2M10.6 9.4h6"/>',mod:'‹path d="M12 3.6 5 6.4v5.2c0 4.4 3 7.6 7 8.8 4-1.2 7-4.4 7-8.8V6.4z"/>‹path d="m9.2 12 2 2 3.8-4"/>',dot:'‹path d="M12 4.5l1.6 5.9 5.9 1.6-5.9 1.6L12 19.5l-1.6-5.9L4.5 12l5.9-1.6z"/>'};
+function ico(k){return M('‹svg class="pzmi" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'‹/svg>')}
+var mw=q1("body > .Fixed > .menuwrap")||q1(".menuwrap");
+if(mw)qa(":scope > ul > li > a",mw).forEach(function(a){var h=a.getAttribute("href")||"",li=a.parentNode,left=li.parentNode.classList.contains("left"),k="dot",tp=(a.textContent||"").replace(/\s+/g," ").trim();
+if(li.classList.contains("rss"))return;
+if(/act=Profile/.test(h)&&left){k="user";var nk=q1(".nick",a);tp=(nk&&nk.textContent.trim())||"Il tuo profilo"}
+else if(/act=Msg/.test(h)){k="msg";tp="Messaggi privati"}else if(/act=UserCP/.test(h)){k="topics";tp="Le tue discussioni"}else if(/#notifications/.test(h)){k="bell";tp="Notifiche"}
+else if(/act=ModCP/.test(h)){k="mod";tp="Moderazione"}else if(/forumfree\.it\/\?cid=/.test(h)){k="admin";tp="Amministrazione"}else if(/act=Members/.test(h)){k="members";tp="Membri e staff"}
+else if(li.classList.contains("help")||/wiki|help/i.test(h)){k="help";tp="Aiuto"}else if(/act=Login|login/i.test(h)){k="login";tp="Entra"}else if(/act=Reg|regist/i.test(h)){k="reg";tp="Registrati"}
+else if(!left){k="ff";tp="ForumFree"}
+if(q1(".pzmi",a))return;a.insertAdjacentHTML("afterbegin",ico(k));a.setAttribute("data-k",k);a.setAttribute("data-tip",tp.slice(0,26));a.setAttribute("aria-label",tp);
+var sub=q1(":scope > ul",li);if(!sub)return;a.setAttribute("aria-haspopup","true");a.setAttribute("aria-expanded","false");sub.setAttribute("data-h",tp);
+if(k==="user"){var im=q1(".avatar img",a),hd=document.createElement("li");hd.className="pzmh";hd.innerHTML=M((im?"‹img src=\""+im.src+"\" alt=\"\">":"")+"‹div>‹span>‹/span>‹small>Al castello‹/small>‹a>Vedi il profilo →‹/a>‹/div>");q1("span",hd).textContent=tp;q1("a",hd).href=a.href;sub.insertBefore(hd,sub.firstChild);sub.classList.add("pzm-u")}
+a.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var o=!li.classList.contains("pz-open"),hh=q1(":scope > li.pzmh",sub);if(hh&&sub.firstChild!==hh)sub.insertBefore(hh,sub.firstChild);qa(".menuwrap li.pz-open").forEach(function(x){x.classList.remove("pz-open");var y=q1(":scope > a",x);if(y)y.setAttribute("aria-expanded","false")});if(o){li.classList.add("pz-open");a.setAttribute("aria-expanded","true")}})});
+document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest(".menuwrap li.pz-open > ul"))qa(".menuwrap li.pz-open").forEach(function(x){x.classList.remove("pz-open")})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")qa(".menuwrap li.pz-open").forEach(function(x){x.classList.remove("pz-open")})});
+/* la pagina di errore */
+if(!B.classList.contains("error"))return;
+var box=q1(".msg .alert, .msg"),raw=box?(box.querySelector("b")||box).textContent.replace(/\s+/g," ").trim():"",R=[[/not in our Database|non .{0,12}nel database|cancellat|deleted/i,"La pagina non è nell’archivio del Ministero: forse è stata cancellata, forse non è mai esistita."],[/permission|permess|autorizz|not allowed/i,"Questa porta è chiusa per te: serve un permesso che il Ministero non ti ha ancora concesso."],[/logged|log in|accedere|registrat|login/i,"Per vedere questo ricordo devi prima entrare con il tuo account."],[/out of date|broken|link|collegamento/i,"Il collegamento che ti ha portato qui è vecchio, o qualcuno l’ha spezzato."],[/search|ricerc/i,"Il Pensatoio ha cercato ovunque, ma non ha trovato nulla con quelle parole."]],why=null;
+R.some(function(x){if(x[0].test(raw)){why=x[1];return true}});
+if(why)q1("#pzerrWhy").textContent=why;
+if(raw)q1("#pzerrFF").textContent="Il registro di ForumFree dice: "+raw;
+H.classList.add("pzerr-ok");document.title="Un ricordo smarrito · Incantatio"})();
+</script>
