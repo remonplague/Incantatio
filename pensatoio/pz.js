@@ -356,6 +356,7 @@
 
   /* ---------- la scheda: "Campo: valore" e [b]Sezione[/b] ---------- */
   var FIELDS = {
+    disciplina: "disciplina", classe: "disciplina", vocazione: "disciplina", studiare: "studiare", scrutare: "scrutare", rintracciare: "rintracciare", preparare: "preparare", duellare: "duellare", sgattaiolare: "sgattaiolare", destreggiarsi: "destreggiarsi", scardinare: "scardinare", percepire: "percepire", imporsi: "imporsi", frequentare: "frequentare", convincere: "convincere", stress: "stress", traumi: "traumi", trauma: "traumi", ferite: "ferite", doti: "doti", dote: "doti", galeoni: "galeoni",
     nome: "nome", "nome completo": "nome", ritratto: "ritratto", immagine: "ritratto", avatar: "ritratto",
     soprannome: "alias", alias: "alias", casa: "casa", scuola: "casa", ruolo: "ruolo", anno: "anno", "anno scolastico": "anno",
     occupazione: "occupazione", lavoro: "occupazione", professione: "occupazione", sangue: "sangue", "stato di sangue": "sangue",
@@ -2735,6 +2736,12 @@
   PZ.CUP = { grifondoro: 0, tassorosso: 0, corvonero: 0, serpeverde: 0 }; PZ.ADS = []; PZ.ACT = {}; PZ.PRS = {}; PZ.STATS = {};
   PZ.GAZ = { kicker: "Prima pagina", head: "Il castello aspetta le sue storie", img: "1660991001601-6d89b1ec3bf2", body: [], sk: [] };
 
+  var ACTS = ["studiare", "scrutare", "rintracciare", "preparare", "duellare", "sgattaiolare", "destreggiarsi", "scardinare", "percepire", "imporsi", "frequentare", "convincere"];
+  function pzAct(c) {
+    var o = {};
+    ACTS.forEach(function (k) { var v = I.d.num(c[k]); o[k] = v == null ? 0 : Math.max(0, Math.min(4, v)); });
+    return o;
+  }
   function pzPg(c) {
     var hk = houseKey(c.casa) || "", stud = /stud/.test(fold(c.ruolo));
     var anno = c.anno ? (/^\d+$/.test(c.anno) ? roman(+c.anno) + " anno" : c.anno) : "";
@@ -2760,7 +2767,9 @@
       liv: I.d.num(c.livello) || 1, pf: c.pf || "—", ca: c.ca || "—", ab: ab, comp: pzSplit(c.competenze), tal: pzSplit(c.talenti),
       dons: c.doni || "Nessuno", corr: Math.max(0, Math.min(2, I.d.num(c.corruzione) || 0)), bors: bors.slice(0, 3),
       inv: pzSplit(c.inventario), asp: pzSec(c, "aspetto"), car: pzSec(c, "carattere"), sto: pzSec(c, "storia"), mag: pzSec(c, ["magia", "poteri"]),
-      leg: leg, player: c.player || "", mid: c.mid || "", status: c.status || "", sec: c.sec || "", raw: c
+      leg: leg, player: c.player || "", mid: c.mid || "", status: c.status || "", sec: c.sec || "", raw: c,
+      disc: c.disciplina || c.classe || c.vocazione || "", act: pzAct(c), stress: Math.max(0, Math.min(9, I.d.num(c.stress) || 0)),
+      traumi: pzSplit(c.traumi), doti: pzSplit(c.doti || c.talenti), ferite: pzSplit(c.ferite), gal: c.galeoni || ""
     };
   }
   function pzChars(list) {
@@ -2857,6 +2866,248 @@
     xFind: xFind, xNotebook: xNotebook, xGameTopics: xGameTopics, xTurn: xTurn, xByT: xByT, xPool: xPool, xThreads: xThreads,
     idle: idle, parseWhen: parseWhen
   };
+/* ---------- Incantatio · il sistema (Forged in the Dark, riscritto per il 1986) ---------- */
+(function () {
+  var ATTR = [
+    { k: "ingegno", n: "Ingegno", s: "la testa: capire, cercare, preparare", c: "#d9d9d9", act: [
+      ["studiare", "Studiare", "Leggere, ricordare, confrontare. Libri, rune, appunti, una scena del crimine."],
+      ["scrutare", "Scrutare", "Guardarsi intorno e capire cosa sta per succedere: un’uscita, un tranello, una bugia nell’aria."],
+      ["rintracciare", "Rintracciare", "Seguire una pista: orme, gufi, voci di corridoio, l’odore di un incantesimo appena lanciato."],
+      ["preparare", "Preparare", "Pozioni, amuleti, trappole, piani. Tutto quello che si fa prima, con calma e con le mani."]
+    ] },
+    { k: "polso", n: "Polso", s: "il corpo e la bacchetta sotto pressione", c: "#d9d9d9", act: [
+      ["duellare", "Duellare", "Incantesimi contro qualcuno che risponde. Scudi, disarmi, Schiantesimi, una ritirata ordinata."],
+      ["sgattaiolare", "Sgattaiolare", "Passare senza farsi vedere: corridoi dopo il coprifuoco, l’Ufficio Misteri, il dormitorio sbagliato."],
+      ["destreggiarsi", "Destreggiarsi", "Mani veloci e piedi leggeri: una scopa, una tasca altrui, una Pluffa, una scala che si muove."],
+      ["scardinare", "Scardinare", "Rompere, forzare, far saltare. Porte, protezioni, muri, e qualche volta le regole."]
+    ] },
+    { k: "cuore", n: "Cuore", s: "la magia sottile e le persone", c: "#d9d9d9", act: [
+      ["percepire", "Percepire", "Sentire la magia: un incantesimo nascosto, un ritratto che finge di dormire, una presenza nella stanza."],
+      ["imporsi", "Imporsi", "Farsi obbedire: da un elfo, da un Prefetto, da una creatura, dalla propria paura."],
+      ["frequentare", "Frequentare", "Conoscere la gente giusta: un barista dei Tre Manici, un impiegato del Ministero, il tuo vecchio compagno di dormitorio."],
+      ["convincere", "Convincere", "Parole, sorrisi, mezze verità. Il modo più antico di far cambiare idea a qualcuno."]
+    ] }
+  ];
+  var DISC = [
+    { k: "incantatore", n: "Incantatore", c: "#ffcc5c", c2: "#fff1c4", motto: "Una bacchetta, una parola, ed è fatta.",
+      s: "incanti, scudi, duello",
+      d: "Chi ha la mano ferma e la pronuncia perfetta. A Hogwarts è il primo a imparare un incanto nuovo; fuori, è quello che si mette davanti agli altri quando la situazione si scalda.",
+      start: ["Duellare", "Percepire"],
+      dote: ["Bacchetta pronta", "Quando lanci un incanto di grado I o II con l’azione Duellare, il primo tiro della scena ha +1 dado."],
+      abil: [
+        ["Protego Maxima", "Puoi resistere per un alleato vicino a te, anche se il colpo non era diretto a te."],
+        ["Non verbale", "Lanci incantesimi senza parlare: niente rumore, nessuno capisce cosa hai fatto finché non è troppo tardi."],
+        ["Duellante da club", "Contro un solo avversario in duello, la tua posizione migliora di un gradino."],
+        ["Pioggia di scintille", "Quando spingi un incantesimo, puoi colpire fino a tre bersagli invece di uno."],
+        ["Mano sicura", "Una volta per scena, ritira un dado di un tiro di Duellare o Destreggiarsi."],
+        ["Contro-maledizione", "Quando qualcuno ti lancia contro un incantesimo, puoi spendere 1 stress per annullarne l’effetto peggiore."]
+      ],
+      xp: "Hai risolto una situazione difficile con un incantesimo lanciato al momento giusto." },
+    { k: "trasfiguratore", n: "Trasfiguratore", c: "#7ee0d6", c2: "#d8fffa", motto: "Niente si crea, tutto si trasforma. Anche tu.",
+      s: "forma e materia",
+      d: "La disciplina della pazienza e della precisione. Una tazza diventa un topo, un topo diventa una tazza, e qualcuno, un giorno, diventa un animale senza bisogno di bacchetta.",
+      start: ["Preparare", "Scardinare"],
+      dote: ["Forma provvisoria", "Puoi trasfigurare un oggetto in un altro della stessa taglia per una scena, senza tiro, se nessuno ti mette fretta."],
+      abil: [
+        ["Animagus in corso", "Hai cominciato il lungo percorso: ogni volta che avanzi, segna un passo (servono quattro passi, e il Ministero vuole saperlo)."],
+        ["Mutaforma", "Puoi cambiare un tratto del tuo aspetto (capelli, occhi, voce) per una scena. Spendi 1 stress per due tratti."],
+        ["Materia viva", "Quando trasfiguri un oggetto in una creatura, la creatura obbedisce a un tuo ordine semplice."],
+        ["Rimettere a posto", "Annulli una trasfigurazione altrui con un tiro di Percepire, anche se è stata fatta da qualcuno più bravo di te."],
+        ["Il muro che non c’era", "Una volta per scena crei una barriera di pietra, legno o ghiaccio che regge un colpo di gravità 2."],
+        ["Precisione di McGranitt", "Quando tiri per trasfigurare, un 4 o 5 conta come 6 se non sei sotto pressione."]
+      ],
+      xp: "Hai cambiato la forma di qualcosa, o di te stesso, per cambiare il corso della scena." },
+    { k: "pozionista", n: "Pozionista", c: "#4cd08a", c2: "#c9ffe0", motto: "Il calderone non perdona chi ha fretta.",
+      s: "calderoni, veleni, antidoti",
+      d: "Chi sa che la magia più sottile non si urla: si misura, si mescola, si lascia sobbollire. Guarisce, avvelena, rende fortunati o sinceri, a seconda di cosa c’è nella fiala.",
+      start: ["Preparare", "Studiare"],
+      dote: ["Scorta personale", "All’inizio di ogni giocata hai due fiale di una pozione comune a scelta (Antidoto, Pozione Rimpolpasangue, Filtro Calmante)."],
+      abil: [
+        ["Bezoar in tasca", "Sei sempre pronto a un veleno: quando qualcuno viene avvelenato vicino a te, puoi annullarne l’effetto peggiore."],
+        ["Felix in miniatura", "Una volta per giocata, un tuo alleato può trasformare un fallimento in un successo parziale."],
+        ["Mani da guaritore", "Quando curi qualcuno, le sue ferite scendono di un livello in più."],
+        ["Alambicchi nascosti", "Prepari una pozione in metà del tempo, in qualsiasi luogo, con quello che trovi."],
+        ["Veritaserum (quasi)", "Con una goccia nel tè, il prossimo tiro di Convincere sullo stesso bersaglio ha +1 dado."],
+        ["Vapori", "Lanci una fiala che riempie una stanza di fumo, sonno o risate. Chi è dentro resiste con Cuore."]
+      ],
+      xp: "Una pozione, un veleno o un antidoto ha cambiato le sorti della scena." },
+    { k: "erborista", n: "Erborista", c: "#a8cf52", c2: "#eaffc4", motto: "Ogni pianta morde, se la tratti male.",
+      s: "piante, terra, rimedi",
+      d: "Chi passa più tempo nelle serre che in Sala Grande e ne esce con le mani sporche e un sorriso. Conosce la Mandragola, il Tranello del Diavolo e la pazienza delle cose che crescono.",
+      start: ["Studiare", "Frequentare"],
+      dote: ["Pollice verde", "Le piante magiche non ti attaccano per prime, e capisci sempre se una pianta è pericolosa prima di toccarla."],
+      abil: [
+        ["Tranello del Diavolo", "Fai crescere rampicanti che bloccano una porta o un avversario per una scena."],
+        ["Erbe di campo", "Trovi un ingrediente o un rimedio raro dove nessun altro guarderebbe. Gli alleati curati da te recuperano 1 stress."],
+        ["Radici profonde", "Quando resisti a fatica, freddo o veleni, hai +1 dado."],
+        ["Tentacula", "Hai una pianta tua, carnivora e affezionata: conta come un alleato di qualità 1 che cresce con te."],
+        ["Linfa e silenzio", "In un bosco, un parco o una serra ti muovi senza farti notare: posizione migliore per Sgattaiolare."],
+        ["Mandragola adulta", "Una volta per giocata, chi non ha paraorecchie nella scena cade a terra stordito."]
+      ],
+      xp: "Una pianta, un rimedio o la natura stessa ti hanno dato ragione." },
+    { k: "magizoologo", n: "Magizoologo", c: "#f08a3c", c2: "#ffe0c2", motto: "Le creature non sono mostri. Quasi mai.",
+      s: "creature, tracce, richiami",
+      d: "Chi ha sempre una tasca piena di briciole per un Asticello e una cicatrice da raccontare. Legge le tracce, calma gli Ippogrifi, sa quando inchinarsi e quando scappare.",
+      start: ["Rintracciare", "Imporsi"],
+      dote: ["Compagno", "Hai una creatura con te (un Kneazle, un Asticello, un gufo speciale): ti aiuta come un alleato e ti avverte del pericolo."],
+      abil: [
+        ["Inchino giusto", "Le creature magiche non ti attaccano per prime finché non le minacci."],
+        ["Fiuto", "Segui una pista vecchia di giorni, anche su pietra, neve o acqua."],
+        ["Richiamo", "Chiami una creatura comune dei dintorni (gufi, gatti, Doxy) che fa una cosa semplice per te."],
+        ["Pelle dura", "Hai già preso morsi, artigli e veleni: ignori il primo livello di ferite causato da una creatura."],
+        ["Valigia capiente", "Porti con te creature e attrezzi senza che nessuno se ne accorga. Una volta per giocata tiri fuori quella giusta."],
+        ["Linguaggio animale", "Capisci le intenzioni di una creatura e puoi farti capire. Con i Serpentese, attenzione: il Ministero ascolta."]
+      ],
+      xp: "Una creatura ti ha aiutato, ti ha morso o ti ha insegnato qualcosa." },
+    { k: "veggente", n: "Veggente", c: "#b18cff", c2: "#ece2ff", motto: "Ho già visto come finisce. Non ti piacerà.",
+      s: "sogni, foglie di tè, profezie",
+      d: "Chi sogna cose che succedono e legge il fondo delle tazze anche quando non vorrebbe. Metà dei professori non ci crede; l’altra metà le chiede consiglio di nascosto.",
+      start: ["Percepire", "Scrutare"],
+      dote: ["Presagio", "All’inizio di ogni giocata, scrivi un presagio in una riga. Quando si avvera, tu e un alleato recuperate 2 stress."],
+      abil: [
+        ["Occhio interiore", "Una volta per scena fai una domanda al Master su cosa sta per succedere: risponde il vero, ma in modo oscuro."],
+        ["L’ho sognato", "Dichiari che avevi previsto una cosa: hai preparato qualcosa a riguardo (un oggetto, un appiglio) che spunta adesso."],
+        ["Sfera di cristallo", "Vedi un luogo lontano che conosci per qualche istante. Costa 1 stress."],
+        ["Tazze e fondi", "Quando leggi il destino di qualcuno, il suo prossimo tiro ha +1 dado o −1 dado, a tua scelta."],
+        ["Già visto", "Una volta per giocata, annulli un tiro appena fatto (tuo o di un alleato) e lo fai rifare."],
+        ["Profezia", "Pronunci una profezia: il Master la terrà come un orologio che si riempie da solo. Quando si completa, accade."]
+      ],
+      xp: "Hai visto prima degli altri, e lo hai detto ad alta voce." },
+    { k: "spezzaincantesimi", n: "Spezzaincantesimi", c: "#63b8ff", c2: "#d7ecff", motto: "Ogni protezione ha un punto debole. Lo trovo io.",
+      s: "rune, maledizioni, serrature",
+      d: "Chi apre quello che non dovrebbe essere aperto. La Gringott li assume per le tombe d’Egitto, il Ministero per le case dei Mangiamorte, gli studenti per il reparto proibito.",
+      start: ["Scardinare", "Studiare"],
+      dote: ["Mani sulle rune", "Leggi e scrivi le Antiche Rune; capisci sempre di che tipo è una protezione prima di toccarla."],
+      abil: [
+        ["Finite!", "Quando tenti di annullare un incantesimo o una maledizione, la tua posizione migliora di un gradino."],
+        ["Chiavi di tutte le porte", "Nessuna serratura comune ti ferma: magica o babbana, si apre con un tiro di qualità migliore."],
+        ["Protezioni", "Una volta per scena metti una protezione su una stanza: chi entra o lancia incantesimi lì, lo sai."],
+        ["Maledizione al contrario", "Quando qualcuno usa magia oscura vicino a te, puoi assorbirne una parte: subisci tu 2 stress invece del danno."],
+        ["Tomba d’Egitto", "Hai già visto di peggio: hai +1 dado per resistere a trappole, maledizioni e paure antiche."],
+        ["Firma magica", "Riconosci chi ha lanciato un incantesimo dalla traccia che ha lasciato, se lo hai già visto lanciare una volta."]
+      ],
+      xp: "Hai spezzato, aggirato o capito una protezione, una maledizione o una serratura." },
+    { k: "maledettore", n: "Maledettore", c: "#ff3355", c2: "#ffc8d1", motto: "Tutto ha un prezzo. Anche la conoscenza.",
+      s: "magia oscura, a un prezzo",
+      d: "Chi ha aperto il libro sbagliato e non è riuscito a chiuderlo. Conosce maledizioni, fatture e scorciatoie che il Ministero vieta. Non è per forza cattivo: è solo disposto a pagare.",
+      start: ["Imporsi", "Duellare"],
+      dote: ["Il prezzo", "Quando usi magia oscura, puoi pagare 2 stress per ottenere effetto grande. Se ti segnano un trauma così, è un trauma oscuro."],
+      abil: [
+        ["Fattura gentile", "Le tue fatture minori (Furnunculus, Tarantallegra, Pungiglione) non lasciano tracce che il Ministero possa seguire."],
+        ["Voce che ferma", "Una volta per scena, con una parola, blocchi qualcuno sul posto finché non resiste con Cuore."],
+        ["Sangue freddo", "Paura, dolore e interrogatori: hai +1 dado per resistere."],
+        ["Libro proibito", "Conosci un incantesimo oscuro di grado III. Usarlo è sempre posizione disperata, e qualcuno se ne accorgerà."],
+        ["Ombra in tasca", "Spendi 1 stress per sparire da una stanza buia mentre nessuno ti guarda."],
+        ["Cicatrice", "Ignori il primo livello di ferite in una scena; ma chi ti guarda bene vede che qualcosa in te è cambiato."]
+      ],
+      xp: "Hai scelto la strada oscura per ottenere quello che volevi, e hai pagato il prezzo." }
+  ];
+  var DK = {};
+  DISC.forEach(function (x) { DK[x.k] = x; });
+  function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, ""); }
+  function discOf(p) {
+    if (!p) return null;
+    var raw = p.disc || p.disciplina || p.classe || "";
+    var f = fold(raw);
+    if (!f) return null;
+    for (var i = 0; i < DISC.length; i++) if (f.indexOf(DISC[i].k.slice(0, 7)) >= 0) return DISC[i];
+    return null;
+  }
+  var RULES = [
+    ["Il tiro", "Quando fai qualcosa di rischioso, scegli l’azione che descrive come lo fai e tira tanti dadi a sei facce quanti sono i punti in quell’azione (da 0 a 4). Tieni il risultato più alto. Con 0 punti tiri due dadi e tieni il più basso.", [["6", "Ce la fai, e bene."], ["4 · 5", "Ce la fai, ma con un prezzo: una complicazione, un danno, meno effetto."], ["1 · 3", "Non ce la fai, e le cose peggiorano."], ["6 · 6", "Critico: ce la fai con un vantaggio in più."]]],
+    ["Posizione ed effetto", "Prima di tirare, il Master (o chi gioca la scena con te) dice quanto è rischioso e quanto puoi ottenere. Puoi cambiare la tua posizione con un piano migliore, un aiuto o una spinta.", [["Controllata", "Hai tempo e spazio. Se va male, riprovi."], ["Rischiosa", "La normalità a Hogwarts e fuori: se va male, fa male."], ["Disperata", "Stai giocando col fuoco. Ma se va bene, segni esperienza."], ["Effetto", "Limitato, standard o grande: quanto cambia il mondo se riesci."]]],
+    ["Stress e traumi", "Hai nove caselle di stress. Lo spendi per spingerti oltre o per evitare il peggio. Quando la nona si riempie, prendi un trauma (Ossessionato, Paranoico, Freddo, Spericolato, Instabile…) e svuoti lo stress. Al quarto trauma il personaggio lascia il gioco attivo.", [["Spingersi", "2 stress: +1 dado, oppure effetto migliore."], ["Aiutare", "1 stress: un alleato ha +1 dado."], ["Resistere", "Tiri l’attributo: subisci 6 meno il dado più alto in stress, e il danno si riduce o sparisce."], ["Sfogarsi", "Fra una giocata e l’altra, un vizio o un conforto (Burrobirra, Quidditch, lettere a casa) toglie stress."]]],
+    ["Ferite", "Le ferite hanno tre livelli: lievi (−1 dado su quello che le riguarda), serie (−1 dado su tutto) e gravi (hai bisogno di aiuto: San Mungo, Madama Chips o un Pozionista). Oltre il terzo livello, il personaggio è in pericolo di vita.", []],
+    ["La magia", "Tutti i maghi lanciano incantesimi: un incantesimo è il modo in cui fai un’azione. Uno Schiantesimo in duello si tira con Duellare, un Alohomora con Scardinare, un Revelio con Percepire. Gli incantesimi hanno tre gradi.", [["Grado I", "Li conosce chiunque abbia finito il primo anno."], ["Grado II", "Servono il quinto anno, oppure la disciplina giusta."], ["Grado III", "Solo nella tua disciplina, o pagando 2 stress per provarci lo stesso."], ["Senza Perdono", "Avada Kedavra, Crucio e Imperio portano dritti ad Azkaban. Nel gioco esistono; nei post dei personaggi giocanti, no."]]],
+    ["Orologi", "Le cose che richiedono tempo (un piano, una ricerca, un pericolo che si avvicina) si segnano con un orologio di 4, 6 o 8 spicchi. Ogni passo avanti riempie uno spicchio; quando è pieno, succede.", []],
+    ["Avanzare", "Segni esperienza quando tiri in posizione disperata, quando usi la tua disciplina come dice il suo segno e quando la tua storia (legami, casa, segreti) cambia la scena. Con sei punti, sali di un punto in un’azione o prendi una nuova dote della disciplina.", []]
+  ];
+  window.PZ_SYS = { ATTR: ATTR, DISC: DISC, DK: DK, discOf: discOf, RULES: RULES, fold: fold };
+})();
+/* ---------- Incantatio · l'animazione di ogni disciplina, dietro il ritratto ---------- */
+(function () {
+  function R(n, s) { var x = Math.sin(n * 12.9898 + (s || 0) * 78.233) * 43758.5453; return x - Math.floor(x); }
+  function pt(a, r) { return [(Math.cos(a) * r).toFixed(1), (Math.sin(a) * r).toFixed(1)]; }
+  function star(x, y, s) { return "M" + x + " " + (y - s) + "L" + (x + s * .28) + " " + (y - s * .28) + "L" + (x + s) + " " + y + "L" + (x + s * .28) + " " + (y + s * .28) + "L" + x + " " + (y + s) + "L" + (x - s * .28) + " " + (y + s * .28) + "L" + (x - s) + " " + y + "L" + (x - s * .28) + " " + (y - s * .28) + "Z"; }
+  function dl(i, step, mod) { return "animation-delay:-" + ((i * step) % (mod || 9)).toFixed(2) + "s"; }
+  var FX = {
+    incantatore: function () {
+      var s = '<circle class="f-st f-rot" r="93" stroke-dasharray="1.5 6"/><g class="f-rotr"><circle class="f-bb" r="100"/>';
+      for (var i = 0; i < 24; i++) { var a = i / 24 * Math.PI * 2, p = pt(a, 80), q = pt(a, i % 2 ? 84 : 88); s += '<path class="f-st" d="M' + p[0] + " " + p[1] + "L" + q[0] + " " + q[1] + '"/>'; }
+      s += '<circle class="f-st f-dim" r="76"/></g>';
+      s += '<g class="f-rot2"><circle class="f-bb" r="100"/><path class="f-tr" d="M-88 -20A90 90 0 0 1 20 -88"/><path class="f-tr" style="animation-delay:-1.3s" d="M88 30A92 92 0 0 1 -10 92"/><path class="f-tr" style="animation-delay:-2.4s" d="M-60 70A94 94 0 0 1 -94 0"/></g>';
+      for (var j = 0; j < 12; j++) { var b = j / 12 * Math.PI * 2 + R(j) * .4, r = 84 + R(j, 2) * 14, c = pt(b, r); s += '<path class="f-fill f-glint" style="' + dl(j, 0.73, 4.6) + '" d="' + star(+c[0], +c[1], 3 + R(j, 3) * 4) + '"/>'; }
+      return s;
+    },
+    trasfiguratore: function () {
+      var hex = "", tri = "";
+      for (var i = 0; i < 6; i++) { var p = pt(i / 6 * Math.PI * 2 - Math.PI / 2, 86); hex += (i ? "L" : "M") + p[0] + " " + p[1]; }
+      for (var k = 0; k < 3; k++) { var t = pt(k / 3 * Math.PI * 2 - Math.PI / 2, 96); tri += (k ? "L" : "M") + t[0] + " " + t[1]; }
+      return '<g class="f-rot"><circle class="f-bb" r="100"/><rect class="f-st" x="-66" y="-66" width="132" height="132" rx="2"/></g><g class="f-rotr"><path class="f-st f-morph" d="' + hex + 'Z"/></g><g class="f-rot2"><path class="f-st f-dim" d="' + tri + 'Z"/></g>' +
+        '<circle class="f-st f-dim" r="94" stroke-dasharray="20 8 2 8"/>' +
+        [0, 1, 2, 3, 4, 5].map(function (i) { var p = pt(i / 6 * Math.PI * 2 - Math.PI / 2, 86); return '<circle class="f-fill f-pulse" style="' + dl(i, .5, 3) + '" cx="' + p[0] + '" cy="' + p[1] + '" r="2.6"/>'; }).join("");
+    },
+    pozionista: function () {
+      var s = '<ellipse class="f-st f-pulse" cx="0" cy="88" rx="78" ry="10"/><ellipse class="f-st f-dim" cx="0" cy="88" rx="92" ry="13"/>';
+      for (var i = 0; i < 16; i++) { var x = -84 + R(i) * 168, r = 1.6 + R(i, 5) * 4.2; s += '<circle class="f-st f-bub" style="' + dl(i, .61, 5) + ';--bx:' + ((R(i, 7) - .5) * 26).toFixed(0) + 'px" cx="' + x.toFixed(1) + '" cy="92" r="' + r.toFixed(1) + '"/>'; }
+      s += '<path class="f-tr f-slow" d="M-92 80C-104 40 -70 20 -90 -20S-70 -70 -96 -96"/><path class="f-tr f-slow" style="animation-delay:-2s" d="M92 80C104 40 70 20 90 -20S70 -70 96 -96"/>';
+      return s;
+    },
+    erborista: function () {
+      var vine = function (sx, flip) {
+        var d = "M" + 0 + " 98C" + (-40 * sx) + " 80 " + (-96 * sx) + " 60 " + (-90 * sx) + " 10S" + (-60 * sx) + " -70 " + (-20 * sx) + " -96";
+        var leaves = [[-70, 60, -30], [-94, 18, 10], [-82, -34, 40], [-50, -78, 70]].map(function (l, i) {
+          return '<g transform="translate(' + (l[0] * sx) + " " + l[1] + ") rotate(" + (l[2] * sx) + ')"><path class="f-leaf" style="' + dl(i, .7, 4) + '" d="M0 0C6 -6 16 -6 22 0C16 6 6 6 0 0Z"/></g>';
+        }).join("");
+        return '<path class="f-st f-grow" style="' + (flip ? "animation-delay:-3s" : "") + '" d="' + d + '"/>' + leaves;
+      };
+      var s = vine(1) + vine(-1, true);
+      for (var p = 0; p < 7; p++) s += '<ellipse class="f-fill f-fall" style="' + dl(p, 1.13, 8) + ";--fx:" + ((R(p, 3) - .5) * 60).toFixed(0) + 'px" cx="' + (-70 + R(p) * 140).toFixed(0) + '" cy="-100" rx="3" ry="1.6"/>';
+      return s;
+    },
+    magizoologo: function () {
+      var feather = "M0 -14C6 -8 6 6 0 14C-6 6 -6 -8 0 -14ZM0 -14V16";
+      var s = '<circle class="f-st f-rot" r="92" stroke-dasharray="3 10"/>';
+      for (var i = 0; i < 6; i++) s += '<g transform="translate(' + (-80 + R(i) * 160).toFixed(0) + ' -96)"><path class="f-st f-feather" style="' + dl(i, 1.37, 9) + ";--fx:" + ((R(i, 2) - .5) * 70).toFixed(0) + 'px" d="' + feather + '"/></g>';
+      for (var k = 0; k < 8; k++) {
+        var a = k / 8 * Math.PI * 2 - Math.PI / 2, c = pt(a, 84), deg = a * 180 / Math.PI + 90;
+        s += '<g class="f-paw" style="animation-delay:' + (k * .45).toFixed(2) + 's" transform="translate(' + c[0] + " " + c[1] + ") rotate(" + deg.toFixed(0) + ') scale(.8)"><ellipse class="f-fill" cx="0" cy="3" rx="4.2" ry="3.6"/><circle class="f-fill" cx="-4.6" cy="-3" r="1.7"/><circle class="f-fill" cx="-1.5" cy="-5.4" r="1.7"/><circle class="f-fill" cx="1.8" cy="-5.4" r="1.7"/><circle class="f-fill" cx="4.8" cy="-3" r="1.7"/></g>';
+      }
+      return s;
+    },
+    veggente: function () {
+      var s = '<circle class="f-glow" r="96"/><g class="f-rot"><circle class="f-bb" r="100"/><circle class="f-st f-dim" r="90"/>';
+      for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2, p = pt(a, 90), q = pt(a, 96); s += '<path class="f-st" d="M' + p[0] + " " + p[1] + "L" + q[0] + " " + q[1] + '"/><circle class="f-fill" cx="' + pt(a + .26, 93)[0] + '" cy="' + pt(a + .26, 93)[1] + '" r="1"/>'; }
+      s += "</g>";
+      var st = [];
+      for (var k = 0; k < 14; k++) { var b = R(k) * Math.PI * 2, r = 70 + R(k, 4) * 26, c = pt(b, r); st.push(c); s += '<circle class="f-fill f-twk" style="' + dl(k, .53, 3.4) + '" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (1 + R(k, 6) * 1.8).toFixed(1) + '"/>'; }
+      s += '<path class="f-con" d="M' + st[0].join(" ") + "L" + st[3].join(" ") + "L" + st[7].join(" ") + "L" + st[11].join(" ") + '"/><path class="f-con" style="animation-delay:-3s" d="M' + st[2].join(" ") + "L" + st[5].join(" ") + "L" + st[9].join(" ") + '"/>';
+      s += '<g transform="translate(0 -84)"><path class="f-eye f-st" d="M-16 0C-8 -8 8 -8 16 0C8 8 -8 8 -16 0Z"/><circle class="f-eye f-fill" r="3.6"/></g>';
+      return s;
+    },
+    spezzaincantesimi: function () {
+      var G = ["M-3 -5L3 -5L0 5", "M-3 5V-5L3 0L-3 5", "M0 -5V5M-3 -2L3 2", "M-3 -5L3 5M3 -5L-3 5", "M-3 -5H3V5", "M0 -5L-3 5M0 -5L3 5M-2 1H2", "M-3 0H3M0 -5V5", "M-3 -5Q3 0 -3 5"];
+      var s = '<circle class="f-st f-dim" r="96"/><circle class="f-st f-dim" r="72"/>';
+      for (var i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2 - Math.PI / 2, c = pt(a, 84), deg = a * 180 / Math.PI + 90; s += '<path class="f-st f-rune" style="animation-delay:' + (i * .22).toFixed(2) + 's" transform="translate(' + c[0] + " " + c[1] + ") rotate(" + deg.toFixed(0) + ') scale(1.2)" d="' + G[i % G.length] + '"/>'; }
+      s += '<g class="f-brk"><path class="f-st" d="M-96 -8A96 96 0 0 1 -40 -87"/></g><g class="f-brk" style="animation-delay:-1.1s"><path class="f-st" d="M40 -87A96 96 0 0 1 96 -8"/></g><g class="f-brk" style="animation-delay:-2.2s"><path class="f-st" d="M96 8A96 96 0 0 1 40 87"/></g><g class="f-brk" style="animation-delay:-3.3s"><path class="f-st" d="M-40 87A96 96 0 0 1 -96 8"/></g>';
+      s += '<path class="f-crk" d="M-72 -72L-62 -58L-70 -50L-58 -40"/><path class="f-crk" style="animation-delay:-2s" d="M74 66L62 58L68 48L56 40"/>';
+      return s;
+    },
+    maledettore: function () {
+      var s = '<g class="f-rotr"><circle class="f-bb" r="100"/>';
+      for (var i = 0; i < 20; i++) { var a = i / 20 * Math.PI * 2, p = pt(a - .07, 86), q = pt(a, 97), r = pt(a + .07, 86); s += '<path class="f-thorn" d="M' + p[0] + " " + p[1] + "L" + q[0] + " " + q[1] + "L" + r[0] + " " + r[1] + '"/>'; }
+      s += '<circle class="f-st f-dim" r="86"/></g>';
+      for (var k = 0; k < 5; k++) { var x = -80 + k * 40; s += '<path class="f-smoke" style="' + dl(k, .9, 4.5) + '" d="M' + x + " 100C" + (x - 20) + " 60 " + (x + 24) + " 30 " + (x + 2) + " -10S" + (x - 22) + " -60 " + (x + 8) + ' -100"/>'; }
+      for (var e = 0; e < 12; e++) s += '<circle class="f-fill f-ember" style="' + dl(e, .77, 6) + ";--bx:" + ((R(e, 9) - .5) * 40).toFixed(0) + 'px" cx="' + (-90 + R(e) * 180).toFixed(0) + '" cy="96" r="' + (1 + R(e, 2) * 1.8).toFixed(1) + '"/>';
+      return s;
+    }
+  };
+  window.PZ_FX = function (k, idle) {
+    var D = window.PZ_SYS && PZ_SYS.DK[k];
+    if (!FX[k] || !D) return "";
+    return '<span class="pzfx-w pzfx-' + k + (idle ? " idle" : "") + '" style="--dc:' + D.c + ";--dc2:" + D.c2 + '" aria-hidden="true"><svg class="pzfx" viewBox="-100 -100 200 200" focusable="false">' + FX[k]() + "</svg></span>";
+  };
+})();
 
   /* ---------- profilo: i personaggi del giocatore ---------- */
   function profile() {
@@ -5109,6 +5360,814 @@ window.PZAPP = function () {
     });
     if (PAG && /^(compendio|incantesimi|pozioni|erbologia|bestiario|razze|mercato)$/.test(PAG) && !DATA_OK && I.u.needData) I.u.needData().then(function () { cmpData(); var m = q("#main"); if (m) { m.remove(); var mm = q(".mem-more"); if (mm) mm.remove(); page(); } });
   }
+
+  /* =====================================================================
+     v2 · il pannello a sinistra (scritto su ForumFree), la soglia nuova,
+     i ricordi in ordine, i crediti e i partner che arrivano da ForumFree
+     ===================================================================== */
+  var BASE = (function () {
+    var s = qa("script[src]").map(function (x) { return x.src; }).filter(function (u) { return /\/pensatoio\/pz\.js/.test(u); })[0];
+    return s ? s.replace(/pz\.js.*$/, "") : "https://cdn.jsdelivr.net/gh/remonplague/Incantatio@main/pensatoio/";
+  })();
+  VIALS = [
+    { k: "castello", n: "I", t: "Benvenuti a Hogwarts", s: "il castello e le finestre accese", w: "Ottilie Vane" },
+    { k: "compendio", n: "II", t: "Il Compendio", s: "il sistema e il manuale", w: "Isolde Varga" },
+    { k: "smistamento", n: "III", t: "Il Cappello Parlante", s: "lo smistamento", w: "il Cappello in persona" },
+    { k: "schedario", n: "IV", t: "Lo Schedario", s: "streghe e maghi", w: "Silas Crane, prefetto" },
+    { k: "gazzetta", n: "V", t: "La Gazzetta", s: "edizione della sera", w: "Aldous Grimsby, direttore" },
+    { k: "gufiera", n: "VI", t: "Posta e camino", s: "gufi, chiacchiere, registro", w: "Marigold Featherstone" },
+    { k: "mappa", n: "VII", t: "La Mappa del Malandrino", s: "giura, e si apre", w: "quattro amici (presunti)" },
+    { k: "ritratti", n: "VIII", t: "Ritratti e Coppa", s: "la galleria e i punti", w: "un ritratto senza nome" },
+    { k: "libreria", n: "IX", t: "L’Archivio", s: "fuori dal gioco", w: "un Indicibile" },
+    { k: "giocata", n: "X", t: "L’ultima scena", s: "la giocata più recente", w: "chi c’era" }
+  ];
+  VK = {}; VIALS.forEach(function (x) { VK[x.k] = x; });
+  VK.coppa = VK.ritratti; VK.cappello = VK.smistamento;
+
+  function shell() {
+    var b = d.body;
+    if (q("#gate")) return;
+    var top = d.createElement("div");
+    top.innerHTML = '<div class="grain" aria-hidden="true"></div><div id="gate" class="gate" hidden></div>';
+    while (top.lastChild) b.insertBefore(top.lastChild, b.firstChild);
+    var end = d.createElement("div");
+    end.innerHTML = '<div class="spell" id="spell" role="dialog" aria-label="La bacchetta"></div><div class="toast" id="toast" aria-live="polite"></div><div id="pour" aria-hidden="true"></div><div class="dive" id="dive"></div><div class="inkx" id="inkx"></div><div class="floo" id="floo"></div><canvas id="patro" aria-hidden="true"></canvas><div class="lift" id="lift" aria-hidden="true"><i></i><i></i></div>';
+    while (end.firstChild) b.appendChild(end.firstChild);
+  }
+  function partners() {}
+  function credits() {}
+  function ffaLast() {}
+
+  /* il pannello: ForumFree lo disegna, qui si riempiono le parti vive */
+  function topbar() {
+    var p = q("#pzp");
+    if (!p) return;
+    var logged = !!C.myId(), m = logged && me() ? pg(me()) : null;
+    var dt = q("#pzpDate");
+    if (dt) dt.innerHTML = C.moonSvg(MO.frac, 18) + "<span>" + esc(T.day) + " · Highlands<em>" + T.n + " " + T.m + " " + T.y + "</em></span>";
+    var box = q("#pzpMe");
+    if (box) {
+      if (m && m.n && m !== NOPG) {
+        var k = (window.PZ_SYS && PZ_SYS.discOf) ? PZ_SYS.discOf(m) : null;
+        box.innerHTML = '<a class="pzp-card' + (k ? " d-" + k.k : "") + '" href="' + (m.t ? "/?t=" + m.t : "/?f=" + C.S.schedario) + '"><span class="pzp-pic">' + (k && window.PZ_FX ? PZ_FX(k.k) : "") + (F(m.img) ? '<img src="' + esc(F(m.img, 200, 250)) + '" alt="" referrerpolicy="no-referrer">' : '<span class="pz-ini">' + esc(m.n.charAt(0)) + "</span>") + "</span><span class=\"pzp-who\"><small>Gioca come</small><b>" + esc(m.n) + "</b><em>" + esc(k ? k.n : (m.ruolo || "")) + "</em></span></a>" +
+          (P.MINE.length > 1 ? '<button type="button" class="pzp-switch" data-inc-pick>Cambia personaggio</button>' : "");
+      } else if (logged) box.innerHTML = '<a class="pzp-card none" href="/?f=' + C.S.schedario + '"><span class="pzp-who"><small>Ancora nessun personaggio</small><b>Consegna una scheda</b></span></a>';
+      else box.innerHTML = '<a class="pzp-card none" href="/?act=Login"><span class="pzp-who"><small>Sei un visitatore</small><b>Entra nel castello</b></span></a>';
+    }
+    setEd(ed());
+    spCount();
+    var cur = ON_BOARD ? curNav : PAGEV;
+    navOn(cur === "scheda" ? "schedario" : cur === "luogo" || cur === "giocata" ? "" : cur);
+  }
+  function navOn(v) {
+    var any = false;
+    qa("#pzp .pzp-nav a[data-k]").forEach(function (a) {
+      var k = a.getAttribute("data-k"), on = (k === "home" && v === "" && ON_BOARD) || (k === v) || (k === "smistamento" && v === "cappello") || (k === "ritratti" && v === "coppa");
+      a.classList.toggle("on", on);
+      if (on) any = true;
+    });
+    if (!any) qa("#pzp .pzp-nav a:not([data-k])").forEach(function (a) {
+      var h = a.getAttribute("href") || "", f = (h.match(/[?&]f=(\d+)/) || [])[1];
+      a.classList.toggle("on", !!f && (f === C.fid() || f === (I.PARENT && I.PARENT[C.fid()])));
+    });
+  }
+  function spCount() { var n = q("#pzpSpN"); if (n) n.textContent = known().length + "/" + LIST.length; }
+  var _setEdV2 = setEd;
+  setEd = function (x, ev) { _setEdV2(x, ev); var b = q("#pzpTheme span"); if (b) b.textContent = x === "lumos" ? "Lumos" : "Nox"; };
+
+  var _bootV2 = boot;
+  boot = function () {
+    if (!sstore("in") && ON_BOARD && !/[#&]?(soglia)$/.test(location.hash)) H.classList.add("pz-gated");
+    _bootV2();
+    d.addEventListener("click", function (e) {
+      if (e.target.closest("#pzpTheme")) { e.preventDefault(); setEd(ed() === "lumos" ? "nox" : "lumos", e); return; }
+      if (e.target.closest("#pzpFind") && C.xFind) { e.preventDefault(); C.xFind(); return; }
+      var a = e.target.closest("#pzp a[href]");
+      if (a && ON_BOARD) {
+        var h = a.getAttribute("href");
+        if (/^\/#/.test(h)) { e.preventDefault(); var t = h.slice(1) || "#"; if (location.hash === t || (t === "#" && !location.hash)) go(); else location.hash = t; }
+        var tg = q("#pzpt"); if (tg) tg.checked = false;
+      }
+    });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") { var tg = q("#pzpt"); if (tg && tg.checked) tg.checked = false; } });
+  };
+  function gate(force) {
+    var g = q("#gate");
+    if (!force && sstore("in")) { g.hidden = true; H.classList.remove("pz-gated"); return; }
+    H.classList.add("pz-gated");
+    g.hidden = false;
+    g.className = "gate tg";
+    g.innerHTML = '<div class="tg-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="tg-head" aria-hidden="true" style="--tg:url(' + BASE + 'testa.png)"><img class="tg-l" src="' + BASE + 'testa.png" alt="" decoding="async"><img class="tg-g" src="' + BASE + 'testa-verde.png" alt="" decoding="async"><i class="tg-sheen"></i><i class="tg-tmp2"></i><i class="tg-tmp"></i></div>' +
+      '<svg class="tg-str" aria-hidden="true"><path id="tgS3"/><path id="tgS2"/><path id="tgS1"/><g id="tgVial"></g></svg>' +
+      '<div class="tg-t"><small>Ufficio del Preside · Torre Ovest · ' + T.n + " " + T.m + " " + T.y + ', 23:40</small><h1>Estrai un <em>ricordo</em></h1>' +
+      '<p id="tgP">Porta la bacchetta alla tempia, tieni premuto e allontanati piano. Il ricordo viene via come un filo d’argento.</p><div class="tg-bar"><i id="tgBar"></i></div><p class="tg-v" id="tgV"></p></div>' +
+      '<button class="g-skip" id="gSkip">o premi un tasto qualsiasi</button>';
+    var head = q(".tg-head", g), tmp = q(".tg-tmp", head), S = [q("#tgS1", g), q("#tgS2", g), q("#tgS3", g)], bar = q("#tgBar", g), msg = q("#tgP", g), vv = q("#tgV", g), vg = q("#tgVial", g);
+    var Tp = { x: 0, y: 0 }, Pp = null, press = false, done = false, coil = 0, raf = 0, auto = null, prog = 0;
+    function temple() { var b = tmp.getBoundingClientRect(); Tp = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+    function pts(t) {
+      var dx = Pp.x - Tp.x, dy = Pp.y - Tp.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, bend = Math.min(90, L * .2), out = [];
+      return [0, .9, -.8].map(function (off, k) {
+        var dd = "";
+        for (var i = 0; i <= 44; i++) {
+          var s = i / 44, sn = Math.sin(s * Math.PI), w = Math.sin(s * 9 - t * .006 + k * 1.7) * (6 + k * 3) * sn;
+          var x = Tp.x + dx * s + nx * (bend * sn * (k ? .85 : 1) + w + off * 5 * sn), y = Tp.y + dy * s + ny * (bend * sn + w + off * 5 * sn);
+          if (coil > 0) {
+            var th = s * 5.4 * Math.PI + t * .004 + k, r = 3 + 34 * Math.pow(1 - s, .9) * (1 - coil * .35);
+            x = x + (Pp.x + Math.cos(th) * r - x) * coil; y = y + (Pp.y + Math.sin(th) * r * .9 - y) * coil;
+          }
+          dd += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+        }
+        return dd;
+      });
+    }
+    function draw(t) {
+      if (g.hidden) return;
+      raf = requestAnimationFrame(draw);
+      if (!Pp) { S.forEach(function (p) { p.setAttribute("d", ""); }); return; }
+      var ds = pts(t); S.forEach(function (p, k) { p.setAttribute("d", ds[k]); });
+      if (press && !done) {
+        prog = Math.max(0, Math.min(1, (Math.hypot(Pp.x - Tp.x, Pp.y - Tp.y) - 50) / Math.min(360, innerWidth * .3)));
+        bar.style.transform = "scaleX(" + prog.toFixed(3) + ")";
+        if (prog >= 1) success();
+      }
+    }
+    function success() {
+      if (done) return;
+      done = true; press = false;
+      g.classList.add("got");
+      bar.style.transform = "scaleX(1)";
+      msg.textContent = "Il filo si stacca. Piano, piano…";
+      var t0 = performance.now();
+      (function k(now) { coil = Math.min(1, (now - t0) / 800); coil = 1 - Math.pow(1 - coil, 3); if (coil < 1) requestAnimationFrame(k); })(t0);
+      setTimeout(function () {
+        vg.innerHTML = '<g transform="translate(' + (Pp.x - 30).toFixed(0) + " " + (Pp.y - 112).toFixed(0) + ')"><path class="tg-vl" d="' + VIALP + '"/><path class="tg-vk" d="M23 2h14v15H23z"/></g>';
+        vv.innerHTML = "Un ricordo: «Incantatio, 18 dicembre 1986».";
+      }, 650);
+      setTimeout(function () { g.classList.add("out"); }, 2300);
+      setTimeout(function () { H.classList.remove("pz-gated"); }, 2500);
+      setTimeout(function () { g.hidden = true; g.innerHTML = ""; cancelAnimationFrame(raf); sstore("in", "1"); if (LQ) LQ.impulse(1); toast("Sei nel Pensatoio. Scegli un’ampolla, versala nel bacile e cadici dentro. Il menu è a sinistra. Premi <b>/</b> per la bacchetta."); }, 3300);
+    }
+    function autoRun() {
+      if (done || auto) return;
+      temple(); press = true; Pp = { x: Tp.x, y: Tp.y };
+      var tgt = { x: Math.max(Tp.x + 160, innerWidth * .47), y: innerHeight * .8 }, t0 = performance.now();
+      g.classList.add("pull");
+      auto = function (now) { var k = Math.min(1, (now - t0) / 1500), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; Pp = { x: Tp.x + (tgt.x - Tp.x) * e, y: Tp.y + (tgt.y - Tp.y) * e }; if (k < 1 && !done) requestAnimationFrame(auto); else success(); };
+      requestAnimationFrame(auto);
+    }
+    g.addEventListener("pointerdown", function (e) {
+      if (done || auto || e.target.closest("#gSkip")) return;
+      temple(); press = true; Pp = { x: e.clientX, y: e.clientY }; g.classList.add("pull");
+      try { g.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    g.addEventListener("pointermove", function (e) { if (press && !done && !auto) Pp = { x: e.clientX, y: e.clientY }; });
+    g.addEventListener("pointerup", function () {
+      if (!press || done || auto) return;
+      press = false; g.classList.remove("pull");
+      var from = Pp, t0 = performance.now();
+      msg.textContent = "Piano: i ricordi si strappano. Riprova, tenendo premuto più a lungo.";
+      (function back(now) { var k = Math.min(1, (now - t0) / 380); Pp = { x: from.x + (Tp.x - from.x) * k, y: from.y + (Tp.y - from.y) * k }; bar.style.transform = "scaleX(" + (prog * (1 - k)).toFixed(3) + ")"; if (k < 1) requestAnimationFrame(back); else Pp = null; })(t0);
+    });
+    q("#gSkip", g).addEventListener("click", autoRun);
+    var key = function (e) {
+      if (g.hidden || done) { d.removeEventListener("keydown", key); return; }
+      if (e.key === "Tab" || e.key === "Shift") return;
+      e.preventDefault(); autoRun();
+    };
+    d.addEventListener("keydown", key);
+    requestAnimationFrame(draw);
+  }
+
+
+  /* =====================================================================
+     v2 · il Compendio: il sistema, le discipline e gli elenchi, con i filtri
+     e lo scorrimento interno, tutto in uno schermo
+     ===================================================================== */
+  CTABS = [["sistema", "Il sistema", "sy"], ["discipline", "Le discipline", "di"], ["incantesimi", "Incantesimi", "sp"], ["pozioni", "Pozioni", "po"], ["erbologia", "Erbologia", "pl"], ["bestiario", "Bestiario", "be"], ["razze", "Retaggi e doni", "ra"], ["mercato", "Mercato", "me"]];
+  var GRADO = ["I", "I", "II", "II", "III", "III", "III", "III", "III", "III"];
+  function spDisc(n, sc, tg) {
+    var f = fold(n + " " + (tg || ""));
+    if (/crucio|imperio|avada|sectumsempra|morsmordre|ardemonio|maledett|oscur|inferi|legilimens/.test(f)) return "maledettore";
+    if (/alohomora|colloport|cistem|finite|revelio|protego|salvio|cave inimicum|repello|muffliato|homenum|reparo|evanesco|specialis/.test(f)) return "spezzaincantesimi";
+    if (/orchideous|herbivicus|lumos solem|herbifors|aguamenti/.test(f)) return "erborista";
+    if (/avis|serpensortia|immobulus|oppugno|ferula|brachiabind/.test(f)) return "magizoologo";
+    if (/trasfigur/.test(fold(sc))) return "trasfiguratore";
+    if (/guarig/.test(fold(sc))) return "pozionista";
+    if (/divina/.test(fold(sc))) return "veggente";
+    return "incantatore";
+  }
+  function cmpData() {
+    var D = window.INC_DATA || {};
+    if (!D.incantesimi) return null;
+    var sp = (D.incantesimi.items || []).map(function (x) { return { n: x.n, it: x.it, g: GRADO[Math.min(9, x.lv || 0)], sc: x.sc, dk: spDisc(x.n, x.sc, x.tg), ds: x.ds }; });
+    var po = (D.pozioni.items || []).map(function (x) { return { n: x.n, en: x.en, ra: x.ra, g: GRADO[Math.min(9, x.lv || 0)], ty: x.ty, ds: x.ds, ing: x.ing }; });
+    var pl = (D.erbologia.items || []).map(function (x) { return { n: x.n, la: x.la, ty: x.ty, pe: x.pe, ra: x.ra, ds: x.ds, uso: x.uso }; });
+    var be = (D.bestiario.items || []).map(function (x) { return { n: x.n, en: x.en, cl: x.cl, ca: x.ca, ha: x.ha, ds: x.ds }; });
+    var ra = (D.razze.groups || []).map(function (g) { return { n: g.n, k: g.k, intro: g.intro, items: (g.items || []).map(function (i) { return [i.n, i.w, i.ds]; }) }; });
+    var me2 = { intro: D.mercato.intro, rules: D.mercato.rules || [], shops: D.mercato.shops || [] };
+    window.INC_CMP = { sp: sp, po: po, pl: pl, be: be, ra: ra, me: me2 };
+    DATA_OK = true;
+    return window.INC_CMP;
+  }
+  function chipRow(name, opts) {
+    return '<div class="cf-row" data-f="' + name + '">' + opts.map(function (o, i) { return '<button type="button" class="cf' + (i ? "" : " on") + '" data-v="' + esc(o[0]) + '"' + (o[2] ? ' style="--dc:' + o[2] + '"' : "") + ">" + o[1] + "</button>"; }).join("") + "</div>";
+  }
+  function dName(k) { var x = window.PZ_SYS && PZ_SYS.DK[k]; return x ? x.n : k; }
+  function dCol(k) { var x = window.PZ_SYS && PZ_SYS.DK[k]; return x ? x.c : "var(--ink)"; }
+  function cmpBody(t) {
+    var S = window.PZ_SYS, DATA2 = window.INC_CMP || {}, f = "", b = "";
+    if (t === "sistema") {
+      b = '<div class="cs-attr">' + S.ATTR.map(function (a) {
+        return '<div class="cs-a"><small>' + esc(a.s) + "</small><h3>" + esc(a.n) + "</h3>" + a.act.map(function (x) { return "<p><b>" + esc(x[1]) + "</b>" + esc(x[2]) + "</p>"; }).join("") + "</div>";
+      }).join("") + "</div>" +
+        S.RULES.map(function (r, i) {
+          return '<details class="cs-r"' + (i < 2 ? " open" : "") + '><summary><i>' + C.roman(i + 1) + "</i>" + esc(r[0]) + "</summary><p>" + esc(r[1]) + "</p>" + (r[2].length ? '<dl>' + r[2].map(function (x) { return "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "") + "</details>";
+        }).join("");
+      return { f: '<p class="cf-note">Forged in the Dark, riscritto per il 1986: tre attributi, dodici azioni, otto discipline. Le regole servono a raccontare, non a vincere.</p>', b: '<div class="cs-sys">' + b + "</div>" };
+    }
+    if (t === "discipline") {
+      var L = S.DISC.map(function (x, i) {
+        return '<button type="button" class="cd-i' + (i ? "" : " on") + '" data-dk="' + x.k + '" style="--dc:' + x.c + ";--dc2:" + x.c2 + '"><span class="cd-em">' + PZ_FX(x.k, true) + "<i>" + C.roman(i + 1) + "</i></span><b>" + esc(x.n) + "</b><small>" + esc(x.s) + "</small></button>";
+      }).join("");
+      return { f: '<p class="cf-note">Ogni personaggio ha una disciplina: il tipo di mago che è. Studenti e adulti, tutti allo stesso modo.</p>', b: '<div class="cd"><div class="cd-l">' + L + '</div><article class="cd-d" id="cdD">' + discDetail(S.DISC[0]) + "</article></div>" };
+    }
+    if (t === "incantesimi") {
+      f = chipRow("g", [["", "Tutti i gradi"], ["I", "Grado I"], ["II", "Grado II"], ["III", "Grado III"]]) +
+        chipRow("dk", [["", "Tutte le discipline"]].concat(S.DISC.map(function (x) { return [x.k, x.n, x.c]; })));
+      b = (DATA2.sp || []).map(function (s) {
+        var k = fold(s.n), can = !!SP[k];
+        return '<div class="ent" data-g="' + s.g + '" data-dk="' + s.dk + '" style="--dc:' + dCol(s.dk) + '">' + (can ? '<button class="try" data-cast="' + esc(k) + '">Prova</button>' : "") + "<h3>" + esc(s.n) + "</h3><h4>" + esc(s.it) + '</h4><div class="chips"><span class="chip g">Grado ' + s.g + '</span><span class="chip d">' + esc(dName(s.dk)) + '</span></div><p>' + esc(s.ds) + "</p></div>";
+      }).join("");
+    } else if (t === "pozioni") {
+      f = chipRow("g", [["", "Tutte"], ["I", "Grado I"], ["II", "Grado II"], ["III", "Grado III"]]);
+      b = (DATA2.po || []).map(function (s) { return '<div class="ent" data-g="' + s.g + '" style="--dc:' + dCol("pozionista") + '"><h3>' + esc(s.n) + "</h3><h4>" + esc([s.en, s.ra].filter(Boolean).join(" · ")) + '</h4><div class="chips"><span class="chip g">Grado ' + s.g + "</span>" + (s.ty ? '<span class="chip">' + esc(s.ty) + "</span>" : "") + "</div><p>" + esc(s.ds) + "</p>" + (s.ing ? '<p class="ing">' + ico("cauldron", 13) + esc(s.ing) + "</p>" : "") + "</div>"; }).join("");
+    } else if (t === "erbologia") {
+      f = chipRow("pe", [["", "Tutte"], ["1", "Innocue"], ["2", "Da maneggiare"], ["3", "Pericolose"], ["4", "Letali"]]);
+      b = (DATA2.pl || []).map(function (s) { var pe = Math.max(1, Math.min(4, +s.pe || 1)); return '<div class="ent" data-pe="' + pe + '" style="--dc:' + dCol("erborista") + '"><h3>' + esc(s.n) + "</h3><h4>" + esc(s.la || "") + '</h4><div class="chips"><span class="chip">' + esc(s.ty || "Pianta") + '</span><span class="chip">' + esc(s.ra || "") + '</span><span class="chip dots">' + "●".repeat(pe) + "○".repeat(4 - pe) + "</span></div><p>" + esc(s.ds) + "</p>" + (s.uso ? '<p class="ing">' + esc(s.uso) + "</p>" : "") + "</div>"; }).join("");
+    } else if (t === "bestiario") {
+      f = chipRow("cl", [["", "Tutte"], ["X", "X · noiose"], ["XX", "XX · innocue"], ["XXX", "XXX · per maghi esperti"], ["XXXX", "XXXX · pericolose"], ["XXXXX", "XXXXX · letali"]]);
+      b = (DATA2.be || []).map(function (s) { return '<div class="ent" data-cl="' + esc(s.cl) + '" style="--dc:' + dCol("magizoologo") + '"><h3>' + esc(s.n) + "</h3><h4>" + esc([s.en, s.ca].filter(Boolean).join(" · ")) + '</h4><div class="chips"><span class="chip g">' + esc(s.cl) + "</span></div><p>" + esc(s.ds) + "</p>" + (s.ha ? '<p class="ing">' + esc(s.ha) + "</p>" : "") + "</div>"; }).join("");
+    } else if (t === "razze") {
+      f = chipRow("grp", [["", "Tutto"]].concat((DATA2.ra || []).map(function (g) { return [g.k, g.k]; })));
+      b = (DATA2.ra || []).map(function (g) { return '<div class="ent sub" data-grp="' + esc(g.k) + '"><h4>' + esc(g.k) + "</h4><h3>" + esc(g.n) + "</h3><p>" + esc(g.intro) + '</p><div class="race-g">' + g.items.map(function (x) { return "<div><b>" + esc(x[0]) + "</b><small>" + esc(x[1]) + "</small><p>" + esc(x[2]) + "</p></div>"; }).join("") + "</div></div>"; }).join("");
+    } else {
+      var me2 = DATA2.me || { intro: "", rules: [], shops: [] };
+      f = chipRow("sh", [["", "Tutte le botteghe"]].concat(me2.shops.map(function (s, i) { return [String(i), s.n]; })));
+      b = '<div class="ent sub wide"><h4>Le botteghe</h4><h3>Il Mercato del 1986</h3><p>' + esc(me2.intro) + "</p>" + me2.rules.map(function (r) { return '<p class="ing">' + esc(r) + "</p>"; }).join("") + "</div>" +
+        me2.shops.map(function (s, i) { return '<div class="ent shop" data-sh="' + i + '"><h3>' + esc(s.n) + "</h3><h4>" + esc(s.where || "") + "</h4><ul>" + (s.items || []).map(function (x) { return "<li><span>" + esc(x[0]) + "</span><b>" + esc(x[1]) + "</b></li>"; }).join("") + "</ul></div>"; }).join("");
+    }
+    return { f: f, b: '<div class="cmpd-g" id="cmpG">' + b + "</div>" };
+  }
+  function discDetail(x) {
+    return '<header style="--dc:' + x.c + ";--dc2:" + x.c2 + '"><span class="cd-big">' + PZ_FX(x.k) + '<i class="cd-sig">' + C.roman(PZ_SYS.DISC.indexOf(x) + 1) + "</i></span><div><small>Disciplina</small><h3>" + esc(x.n) + "</h3><p class=\"mot\">«" + esc(x.motto) + "»</p></div></header>" +
+      "<p>" + esc(x.d) + '</p><div class="cd-g"><div><small>Si comincia con</small><p>' + x.start.map(function (a) { return "<b>" + esc(a) + "</b> 2"; }).join(" · ") + '</p></div><div><small>La dote</small><p><b>' + esc(x.dote[0]) + "</b> " + esc(x.dote[1]) + '</p></div></div><small class="k">Le altre doti, una per avanzamento</small><ul class="cd-ab">' +
+      x.abil.map(function (a) { return "<li><b>" + esc(a[0]) + "</b>" + esc(a[1]) + "</li>"; }).join("") + '</ul><p class="cd-xp"><small>Segna esperienza quando</small>' + esc(x.xp) + "</p>";
+  }
+  function vCompendio(tab) {
+    var t = CTABS.filter(function (x) { return x[0] === tab; })[0] || CTABS[0];
+    var r = cmpBody(t[0]);
+    var html = '<section class="cmpd v2" id="s-cmp"><div class="wrap"><header class="cmpd-h"><div class="cmpd-t"><small>' + (VK.compendio ? VK.compendio.n + " · " : "") + 'Il Manuale</small><h2>Il <em>Compendio</em></h2></div>' +
+      '<nav class="tabs" role="tablist">' + CTABS.map(function (x) { return '<button type="button" role="tab" class="ct' + (x === t ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</nav></header>" +
+      '<div class="cmpd-f" id="cmpF">' + r.f + '</div><div class="cmpd-s" id="cmpS">' + r.b + "</div></div></section>";
+    return { html: html, after: function (root) { cmpWire(root, t[0]); } };
+  }
+  function cmpWire(root, cur) {
+    var sec = q("#s-cmp", root) || root;
+    function apply() {
+      var sel = {};
+      qa(".cf-row", sec).forEach(function (row) { var on = q(".cf.on", row); sel[row.getAttribute("data-f")] = on ? on.getAttribute("data-v") : ""; });
+      var n = 0;
+      qa("#cmpG > .ent", sec).forEach(function (e) {
+        var ok = Object.keys(sel).every(function (k) { return !sel[k] || e.getAttribute("data-" + k) === sel[k]; });
+        e.hidden = !ok;
+        if (ok) n++;
+      });
+      var c = q(".cf-count", sec);
+      if (!c && q("#cmpF .cf-row", sec)) { c = d.createElement("span"); c.className = "cf-count"; q("#cmpF", sec).appendChild(c); }
+      if (c) c.textContent = n + (n === 1 ? " voce" : " voci");
+    }
+    function show(t) {
+      cur = t;
+      var r = cmpBody(t);
+      qa(".ct", sec).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === t); });
+      q("#cmpF", sec).innerHTML = r.f;
+      q("#cmpS", sec).innerHTML = r.b;
+      q("#cmpS", sec).scrollTop = 0;
+      apply();
+      try { history.replaceState(null, "", ON_BOARD ? "#compendio/" + t : location.pathname + "?pag=" + (/^(sistema|discipline)$/.test(t) ? "compendio" : t) + (/^(sistema|discipline)$/.test(t) ? "#" + t : "")); } catch (x) {}
+    }
+    sec.addEventListener("click", function (e) {
+      var tb = e.target.closest(".ct[data-tab]");
+      if (tb) { show(tb.getAttribute("data-tab")); return; }
+      var cf = e.target.closest(".cf");
+      if (cf) { qa(".cf", cf.parentNode).forEach(function (x) { x.classList.toggle("on", x === cf); }); apply(); return; }
+      var di = e.target.closest(".cd-i[data-dk]");
+      if (di) {
+        qa(".cd-i", sec).forEach(function (x) { x.classList.toggle("on", x === di); });
+        var D = q("#cdD", sec);
+        D.classList.remove("in"); void D.offsetWidth;
+        D.innerHTML = discDetail(PZ_SYS.DK[di.getAttribute("data-dk")]);
+        D.classList.add("in");
+      }
+    });
+    apply();
+  }
+  function pageCompendio(tab) {
+    var h = (location.hash || "").replace("#", "");
+    var t = /^(sistema|discipline)$/.test(h) ? h : PAG === "compendio" || PAG === "" ? "sistema" : CTABS.filter(function (x) { return x[0] === tab; })[0] ? tab : "sistema";
+    var r = vCompendio(t);
+    return { html: r.html, v: "compendio", after: r.after };
+  }
+
+  /* i numeri dei ricordi nei titoli seguono l'ordine nuovo */
+  Object.keys(MEM).forEach(function (k) {
+    var m = MEM[k], h = m.html, key = k === "cappello" ? "smistamento" : k === "coppa" ? "ritratti" : k;
+    if (!h || m.v2) return;
+    m.v2 = true;
+    m.html = function () { var n = VK[key] ? VK[key].n : ""; return h().replace(/(<small>)[IVX]+ · /, "$1" + (n ? n + " · " : "")); };
+  });
+
+  /* =====================================================================
+     v2 · ritratti nuovi con l'animazione della disciplina, post di gioco,
+     tiri Forged in the Dark, schedario e scheda
+     ===================================================================== */
+  function discK(k) { var c = P.PGS[k]; return c && window.PZ_SYS ? PZ_SYS.discOf(c) : null; }
+  function por(k, w, h, cls, idle) {
+    var c = pg(k), dk = discK(k), src = F(c.img, w || 420, h || 525);
+    return '<span class="pz-por' + (cls ? " " + cls : "") + (dk ? " d-" + dk.k : "") + '"' + (dk ? ' style="--dc:' + dk.c + ";--dc2:" + dk.c2 + '"' : "") + ">" + (dk ? PZ_FX(dk.k, idle) : "") +
+      '<span class="pz-fr">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '<span class="pz-ini">' + esc((c.n || "?").charAt(0)) + "</span>") + "</span></span>";
+  }
+  function postWho(k, nick) {
+    if (!k || !P.PGS[k]) {
+      return '<div class="post-who off"><span class="pz-por sm"><span class="pz-fr"><span class="pz-ini">' + esc((nick || "?").charAt(0)) + '</span></span></span><b>' + esc(nick || "Fuori dal gioco") + '</b><small class="ofg">fuori dal personaggio</small></div>';
+    }
+    var p = pg(k), dk = discK(k);
+    return '<div class="post-who">' + por(k, 420, 525) + "<b>" + esc(p.n) + "</b>" + (dk ? '<em class="dsc" style="--dc:' + dk.c + '">' + esc(dk.n) + "</em>" : "") + "<small>" + esc(p.ruolo) + "</small>" + (p.casa ? sash(p.casa) : "") + '<a class="sl" href="/?t=' + k + '">La scheda</a></div>';
+  }
+  /* i tiri: [roll]azione|dadi|risultati|posizione|effetto|nota[/roll] */
+  var ROLL2 = /\[roll\]([^|\[]*)\|(\d+)\|([\d,\s]+)\|([^|\[]*)\|([^|\[]*)\|([^\[]*)\[\/roll\]/i;
+  var D6 = function (v, keep) { return '<span class="d6' + (keep ? " keep" : "") + '" data-v="' + v + '"><svg viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="6"/>' + ({ 1: [[15, 15]], 2: [[9, 9], [21, 21]], 3: [[8, 8], [15, 15], [22, 22]], 4: [[9, 9], [21, 9], [9, 21], [21, 21]], 5: [[8, 8], [22, 8], [15, 15], [8, 22], [22, 22]], 6: [[9, 7], [21, 7], [9, 15], [21, 15], [9, 23], [21, 23]] }[v] || []).map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.4"/>'; }).join("") + "</svg></span>"; };
+  function fitdOut(dice, n) {
+    if (!dice.length) return { k: "ko", t: "Fallimento", v: 0 };
+    var zero = n === 0, v = zero ? Math.min.apply(null, dice) : Math.max.apply(null, dice), six = dice.filter(function (x) { return x === 6; }).length;
+    if (!zero && six >= 2) return { k: "crit", t: "Critico", v: 6, s: "Ce la fa, e ottiene qualcosa in più." };
+    if (v === 6) return { k: "ok", t: "Successo pieno", v: 6, s: "Ce la fa, e bene." };
+    if (v >= 4) return { k: "mid", t: "Successo parziale", v: v, s: "Ce la fa, ma a un prezzo." };
+    return { k: "ko", t: "Fallimento", v: v, s: "Non ce la fa, e le cose peggiorano." };
+  }
+  function rollHTML(r, pend) {
+    if (!r.fitd) {
+      var tot = r.d + r.mod;
+      return '<div class="roll old ' + (r.ok ? "ok" : "ko") + '"><div class="rl"><small>Tiro di dado · vecchio sistema</small><b>' + esc(r.lab) + "</b>" + (r.note ? "<p>" + esc(r.note) + "</p>" : "") + '</div><div class="res"><b>' + tot + "</b>" + r.d + " " + sg(r.mod) + "</div></div>";
+    }
+    var o = fitdOut(r.dice, r.n), kept = false;
+    var dice = r.dice.map(function (x) { var k2 = !kept && x === o.v; if (k2) kept = true; return D6(x, k2); }).join("");
+    return '<div class="roll fitd ' + o.k + (pend ? " pend" : "") + '"><div class="rd">' + dice + '</div><div class="rl"><small>' + esc(r.n ? r.n + (r.n === 1 ? " dado" : " dadi") : "Nessun punto · 2 dadi, il più basso") + (r.pos ? " · " + esc(r.pos) : "") + (r.eff ? " · effetto " + esc(r.eff) : "") + "</small><b>" + esc(r.lab) + "</b>" + (r.note ? "<p>" + esc(r.note) + "</p>" : "") + '</div><div class="res"><b>' + o.t + "</b><em>" + (o.s || "") + "</em></div></div>";
+  }
+  function rollsIn(cell) {
+    var w = d.createTreeWalker(cell, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) if (ROLL2.test(n.nodeValue) || ROLLRE.test(n.nodeValue)) list.push(n);
+    list.forEach(function (t) {
+      var m2 = t.nodeValue.match(ROLL2), m = m2 ? null : t.nodeValue.match(ROLLRE), box = d.createElement("div"), whole;
+      if (m2) {
+        whole = m2[0];
+        box.innerHTML = rollHTML({ fitd: true, lab: m2[1].trim(), n: +m2[2], dice: m2[3].split(",").map(function (x) { return +x; }).filter(function (x) { return x >= 1 && x <= 6; }), pos: m2[4].trim(), eff: m2[5].trim(), note: m2[6].trim() });
+      } else {
+        whole = m[0];
+        box.innerHTML = rollHTML({ lab: m[1], d: +m[2], mod: +String(m[3]).replace("−", "-"), dc: +m[4] || 0, ok: m[5] === "ok", note: m[6] });
+      }
+      var rest = t.nodeValue.split(whole);
+      t.nodeValue = rest[0];
+      t.parentNode.insertBefore(box.firstChild, t.nextSibling);
+      if (rest[1]) t.parentNode.insertBefore(d.createTextNode(rest[1]), t.nextSibling.nextSibling);
+    });
+  }
+  /* la busta: si scrive, si tira, si sigilla */
+  var ALLACT = [];
+  if (window.PZ_SYS) PZ_SYS.ATTR.forEach(function (a) { a.act.forEach(function (x) { ALLACT.push([x[0], x[1], a.n]); }); });
+  function compose(host) {
+    var ta = q('form textarea[name="Post"]');
+    if (!ta || !host || q("#compose")) return;
+    var form = ta.form, cur = me(), cc = cur ? pg(cur) : null;
+    var box = d.createElement("div");
+    box.className = "compose v2";
+    box.id = "compose";
+    var opts = ALLACT.map(function (a) { var v = cc && cc.act ? cc.act[a[0]] || 0 : 0; return '<option value="' + a[0] + '" data-n="' + v + '">' + esc(a[1]) + " · " + v + "</option>"; }).join("");
+    box.innerHTML = postWho(cur, C.txt(q(".menuwrap a[class*=user]"))) + '<div class="cmp-b" id="cmpB"><h4>' + (cur ? "Rispondi come " + esc(pg(cur).n) : "Rispondi") + "</h4>" +
+      '<div class="dicep v2" id="dicep"><div class="dp-r"><label>Azione<select id="dAct">' + opts + '</select></label><label>Posizione<select id="dPos"><option>controllata</option><option selected>rischiosa</option><option>disperata</option></select></label><label>Effetto<select id="dEff"><option>limitato</option><option selected>standard</option><option>grande</option></select></label></div>' +
+      '<div class="dp-r"><span class="dp-tg"><button type="button" data-b="aiuto" title="Un alleato spende 1 stress">+1 aiuto</button><button type="button" data-b="spinta" title="Spendi 2 stress">+1 spinta</button><button type="button" data-b="dote" title="Una dote della disciplina">+1 dote</button></span><b class="dp-n" id="dN">0 dadi</b><input id="dNote" placeholder="Che cosa fa, in una riga (facoltativo)"><button type="button" class="btn on" id="dGo">Tira</button></div></div>' +
+      '<div class="pend" id="pend"></div><div class="cmp-tools"><button class="btn" type="button" id="dTog">' + D6(5).replace('class="d6"', 'class="d6 ic"') + 'Tira i dadi</button><button class="btn" type="button" data-open-spell>' + WAND.replace(/width="24" height="24"/, 'width="18" height="18"') + 'Lancia un incantesimo</button><button class="btn on" type="button" id="send">' + ico("seal", 16) + "Sigilla e spedisci</button></div></div>";
+    host.appendChild(box);
+    var b = q("#cmpB", box);
+    b.insertBefore(form, q("#dicep", box));
+    form.classList.add("pz-form");
+    var pend = null, bon = {};
+    function count() {
+      var sel = q("#dAct", box), n = +(sel.options[sel.selectedIndex] || {}).getAttribute("data-n") || 0;
+      n += Object.keys(bon).filter(function (k) { return bon[k]; }).length;
+      q("#dN", box).textContent = n ? n + (n === 1 ? " dado" : " dadi") : "0 punti · 2 dadi, il più basso";
+      return n;
+    }
+    count();
+    q("#dAct", box).addEventListener("change", count);
+    q("#dTog", box).addEventListener("click", function () { q("#dicep", box).classList.toggle("open"); });
+    q(".dp-tg", box).addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; var k = x.getAttribute("data-b"); bon[k] = !bon[k]; x.classList.toggle("on", bon[k]); count(); });
+    q("#dGo", box).addEventListener("click", function () {
+      var n = count(), k = Math.max(n, 2), dice = [];
+      for (var i = 0; i < (n ? n : 2); i++) dice.push(1 + Math.floor(Math.random() * 6));
+      var sel = q("#dAct", box), lab = sel.options[sel.selectedIndex].textContent.split(" · ")[0];
+      var extra = Object.keys(bon).filter(function (x) { return bon[x]; });
+      pend = { fitd: true, lab: lab + (extra.length ? " (" + extra.join(", ") + ")" : ""), n: n, dice: dice, pos: q("#dPos", box).value, eff: q("#dEff", box).value, note: q("#dNote", box).value.trim() };
+      q("#pend", box).innerHTML = rollHTML(pend, true);
+      qa("#pend .d6", box).forEach(function (el, j) { el.style.animationDelay = (j * .08) + "s"; });
+      void k;
+    });
+    q("#send", box).addEventListener("click", function () {
+      if (!ta.value.replace(/\[pg[:=]\d+\]/i, "").trim()) { toast("La pergamena è vuota. Anche i gufi hanno una dignità."); return; }
+      if (pend) ta.value += "\n\n[roll]" + pend.lab.replace(/[|\[\]]/g, " ") + "|" + pend.n + "|" + pend.dice.join(",") + "|" + pend.pos + "|" + pend.eff + "|" + pend.note.replace(/[|\[\]]/g, " ") + "[/roll]";
+      b.insertAdjacentHTML("beforeend", '<span class="stamp">I</span>');
+      var sub = q('input[type=submit][name=submit], input[type=submit]:not([name=preview]), button[type=submit]', form);
+      setTimeout(function () { owlFly(null); if (form.requestSubmit) form.requestSubmit(sub || undefined); else if (sub) sub.click(); else form.submit(); }, 600);
+    });
+    q("[data-reply]") && q("[data-reply]").addEventListener("click", function (e) { e.preventDefault(); box.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { ta.focus(); }, 500); });
+  }
+  /* la scheda: il ritratto nuovo e la parte di sistema */
+  var _vSchV2 = vScheda;
+  vScheda = function (id) {
+    var r = _vSchV2(id), c = P.PGS[id];
+    if (!c) return r;
+    var dk = discK(id), S = window.PZ_SYS;
+    r.html = r.html.replace(/<div class="sch-por h-[a-z]* lv"><div class="fr">[\s\S]*?<\/div><div class="plate2">/, '<div class="sch-por v2 lv">' + por(id, 700, 875, "xl") + '<div class="plate2">');
+    var acts = S.ATTR.map(function (a) {
+      return '<div class="fa"><h5>' + esc(a.n) + "</h5>" + a.act.map(function (x) { var v = (c.act || {})[x[0]] || 0; return '<button type="button" class="fr2" data-a="' + x[0] + '" data-v="' + v + '" title="' + esc(x[2]) + '"><span>' + esc(x[1]) + '</span><i>' + [0, 1, 2, 3].map(function (j) { return "<u" + (j < v ? ' class="on"' : "") + "></u>"; }).join("") + "</i></button>"; }).join("") + "</div>";
+    }).join("");
+    var stress = "";
+    for (var i = 0; i < 9; i++) stress += "<u" + (i < (c.stress || 0) ? ' class="on"' : "") + "></u>";
+    var card = '<div class="card c7 fitd"' + (dk ? ' style="--dc:' + dk.c + ";--dc2:" + dk.c2 + '"' : "") + '><span class="lbl">La disciplina</span>' +
+      '<div class="fd-d"><span class="fd-em">' + (dk ? PZ_FX(dk.k) + "<i>" + C.roman(S.DISC.indexOf(dk) + 1) + "</i>" : "<i>?</i>") + "</span><div><b>" + esc(dk ? dk.n : "Da scegliere") + "</b><em>" + esc(dk ? "«" + dk.motto + "»" : "Scrivi «Disciplina:» nella scheda: Incantatore, Trasfiguratore, Pozionista, Erborista, Magizoologo, Veggente, Spezzaincantesimi o Maledettore.") + "</em></div></div>" +
+      (dk ? '<p class="fd-dote"><b>' + esc(dk.dote[0]) + "</b>" + esc(dk.dote[1]) + "</p>" : "") + ((c.doti || []).length ? '<div class="fd-chips">' + c.doti.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" : "") +
+      '<span class="lbl" style="display:block;margin:18px 0 10px">Le azioni <small>tocca un’azione per tirare</small></span><div class="fd-act" id="abil">' + acts + "</div>" +
+      '<div class="fd-tr"><div><small>Stress</small><span class="st">' + stress + '</span></div><div><small>Traumi</small><b>' + esc((c.traumi || []).join(", ") || "Nessuno") + "</b></div><div><small>Ferite</small><b>" + esc((c.ferite || []).join(", ") || "Nessuna") + "</b></div></div></div>";
+    r.html = r.html.replace(/<div class="card c7">[\s\S]*?<\/dl><\/div>(?=<div class="card c5">)/, card);
+    r.html = r.html.replace(/<span class="lbl" style="display:block;margin:20px 0 10px">Corruzione<\/span><p class="prior">[\s\S]*?<\/p>/, "");
+    var after = r.after;
+    r.after = function (root) {
+      after(root);
+      var ab = q("#abil", root);
+      if (ab) ab.addEventListener("click", function (e) {
+        var x = e.target.closest(".fr2");
+        if (!x) return;
+        var n = +x.getAttribute("data-v"), dice = [];
+        for (var j = 0; j < (n || 2); j++) dice.push(1 + Math.floor(Math.random() * 6));
+        var o = fitdOut(dice, n);
+        x.classList.remove("rolled"); void x.offsetWidth; x.classList.add("rolled");
+        toast("<b>" + esc(C.txt(q("span", x))) + "</b> · " + dice.join(" · ") + " → <b>" + o.t + "</b>", 3200);
+      });
+    };
+    return r;
+  };
+  /* lo schedario: il registro con i filtri, uno schermo */
+  function vSchedario(status, f) {
+    var S = window.PZ_SYS, keys = Object.keys(P.PGS).filter(function (k) { var s = P.PGS[k].status; return status ? s === status : !s || s === "approvata" || s === "png"; });
+    var cards = keys.map(function (k, i) {
+      var c = P.PGS[k], dk = discK(k);
+      return '<a class="rg-c" href="' + (ON_BOARD ? "#scheda/" + k : "/?t=" + k) + '" data-h="' + esc(c.casa || "") + '" data-dk="' + (dk ? dk.k : "") + '" style="--i:' + i + (dk ? ";--dc:" + dk.c : "") + '">' + por(k, 420, 525, "", true) + "<b>" + esc(c.n) + "</b>" + (dk ? '<em class="dsc">' + esc(dk.n) + "</em>" : '<em class="dsc none">disciplina da scegliere</em>') + "<small>" + (c.casa ? sash(c.casa) : "") + "<span>" + esc(c.ruolo) + "</span></small></a>";
+    }).join("");
+    var subs = typeof subsOf === "function" && !ON_BOARD ? subsOf() : [];
+    var html = '<section class="reg v2"><div class="wrap"><header class="cmpd-h"><div class="cmpd-t"><small>' + (VK.schedario ? VK.schedario.n + " · " : "") + "Lo Schedario" + (f && C.NAMES[f] && f !== C.S.schedario ? " · " + esc(C.NAMES[f]) : "") + '</small><h2>Il registro <em>dei maghi</em></h2></div>' +
+      (subs.length ? '<nav class="rg-subs">' + subs.map(function (x) { return '<a href="' + esc(x.href) + '">' + esc(x.n) + "<small>" + esc(x.tp) + "</small></a>"; }).join("") + "</nav>" : "") + "</header>" +
+      '<div class="cmpd-f">' + chipRow("h", [["", "Tutte le Case"], ["grifondoro", "Grifondoro", "#c8303b"], ["tassorosso", "Tassorosso", "#e2b23a"], ["corvonero", "Corvonero", "#3d6ecf"], ["serpeverde", "Serpeverde", "#2e8b57"]]) +
+      chipRow("dk", [["", "Tutte le discipline"]].concat(S.DISC.map(function (x) { return [x.k, x.n, x.c]; }))) + "</div>" +
+      '<div class="cmpd-s"><div class="rg-g" id="cmpG">' + cards + '<a class="rg-c add" href="' + (ON_BOARD ? "#smistamento" : "/#smistamento") + '"><span class="pz-por"><span class="pz-fr"><span class="pz-ini">+</span></span></span><b>Il tuo personaggio</b><small><span>prima passa dal Cappello, poi consegna la scheda</span></small></a></div></div></div></section>';
+    return { html: html, after: function (root) {
+      var sec = q(".reg.v2", root) || root;
+      sec.addEventListener("click", function (e) {
+        var cf = e.target.closest(".cf");
+        if (!cf) return;
+        qa(".cf", cf.parentNode).forEach(function (x) { x.classList.toggle("on", x === cf); });
+        var sel = {};
+        qa(".cf-row", sec).forEach(function (row) { var on = q(".cf.on", row); sel[row.getAttribute("data-f")] = on ? on.getAttribute("data-v") : ""; });
+        qa(".rg-c[data-h]", sec).forEach(function (c) { c.hidden = !Object.keys(sel).every(function (k) { return !sel[k] || c.getAttribute("data-" + k) === sel[k]; }); });
+      });
+    } };
+  }
+  function pageSchedario(f) {
+    var status = f === C.S.cimitero ? "cimitero" : f === C.S.png ? "png" : f === C.S.approvate ? "approvata" : "";
+    var r = vSchedario(status, f);
+    r.html = r.html.replace(/<\/div><\/section>$/, "</div></section>" + (f === C.S.schedario ? '<section class="plate pz-revs"><div class="wrap"><div class="sh"><small>Sul tavolo dello staff</small><h2>Schede <em>in revisione</em></h2><p>Apri una discussione qui con la tua scheda: lo staff la legge, la commenta e, quando è pronta, la sposta tra le approvate.</p></div><div class="pz-ff pz-rev" id="pzFF"></div></div></section>' : '<section class="plate pz-revs"><div class="wrap"><div class="pz-ff pz-rev" id="pzFF"></div></div></section>'));
+    var after = r.after;
+    return { html: r.html, v: "schedario", after: function (root) {
+      after(root);
+      ffInto(q("#pzFF", root));
+      if (f === C.S.schedario) d.body.classList.add("pz-showlist");
+    } };
+  }
+
+  /* =====================================================================
+     v2 · gli incantesimi: un motore di particelle su tela, effetti rifatti
+     ===================================================================== */
+  var FXC = null, FXX = null, FXP = [], FXRAF = 0, FXDPR = 1, FXHOOK = [], SPR = {};
+  function fxCanvas() {
+    if (FXC) return FXC;
+    FXC = d.createElement("canvas");
+    FXC.id = "pzfxc";
+    FXC.setAttribute("aria-hidden", "true");
+    d.body.appendChild(FXC);
+    FXX = FXC.getContext("2d");
+    var fit = function () { FXDPR = Math.min(2, window.devicePixelRatio || 1); FXC.width = innerWidth * FXDPR; FXC.height = innerHeight * FXDPR; };
+    fit();
+    addEventListener("resize", fit);
+    return FXC;
+  }
+  function sprite(r, g, b) {
+    var k = r + "," + g + "," + b;
+    if (SPR[k]) return SPR[k];
+    var c = d.createElement("canvas"), s = 64;
+    c.width = c.height = s;
+    var x = c.getContext("2d"), gr = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, "rgba(255,255,255,1)");
+    gr.addColorStop(.18, "rgba(" + k + ",.95)");
+    gr.addColorStop(.5, "rgba(" + k + ",.35)");
+    gr.addColorStop(1, "rgba(" + k + ",0)");
+    x.fillStyle = gr;
+    x.fillRect(0, 0, s, s);
+    SPR[k] = c;
+    return c;
+  }
+  function fxAdd(p) { p.t = 0; FXP.push(p); fxRun(); return p; }
+  function fxHook(fn, ms) { FXHOOK.push({ fn: fn, end: performance.now() + ms, t0: performance.now() }); fxRun(); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ramp(stops, t) {
+    for (var i = 0; i < stops.length - 1; i++) if (t <= stops[i + 1][0]) { var a = stops[i], b = stops[i + 1], u = (t - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], u) | 0, lerp(a[2], b[2], u) | 0, lerp(a[3], b[3], u) | 0, lerp(a[4], b[4], u)]; }
+    var l = stops[stops.length - 1]; return [l[1], l[2], l[3], l[4]];
+  }
+  var last = 0;
+  function fxRun() {
+    if (FXRAF) return;
+    fxCanvas();
+    last = performance.now();
+    FXRAF = requestAnimationFrame(fxTick);
+  }
+  function fxTick(now) {
+    var dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    var x = FXX, W = FXC.width, Hh = FXC.height;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, W, Hh);
+    x.setTransform(FXDPR, 0, 0, FXDPR, 0, 0);
+    FXHOOK = FXHOOK.filter(function (h) { var k = (now - h.t0) / (h.end - h.t0); if (k >= 1) return false; h.fn(x, k, dt, now); return true; });
+    for (var i = FXP.length - 1; i >= 0; i--) {
+      var p = FXP[i];
+      p.t += dt;
+      if (p.t >= p.life) { FXP.splice(i, 1); continue; }
+      var k = p.t / p.life;
+      if (p.upd) p.upd(p, dt, k, now);
+      p.vx += (p.ax || 0) * dt; p.vy += (p.ay || 0) * dt;
+      if (p.drag) { p.vx *= Math.pow(p.drag, dt * 60); p.vy *= Math.pow(p.drag, dt * 60); }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      var col = p.ramp ? ramp(p.ramp, k) : p.col, a = (p.alpha == null ? 1 : p.alpha) * (col[3] == null ? 1 : col[3]) * (p.fade === false ? 1 : k < .1 ? k / .1 : 1 - Math.max(0, (k - .55) / .45));
+      if (a <= .002) continue;
+      var sz = p.size * (p.grow ? lerp(1, p.grow, k) : 1);
+      x.globalAlpha = Math.max(0, Math.min(1, a));
+      x.globalCompositeOperation = p.blend || "lighter";
+      if (p.draw) p.draw(x, p, sz, col, k);
+      else x.drawImage(sprite(col[0], col[1], col[2]), p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = "source-over";
+    if (FXP.length || FXHOOK.length) FXRAF = requestAnimationFrame(fxTick);
+    else { FXRAF = 0; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, Hh); }
+  }
+  function rr(a, b) { return a + Math.random() * (b - a); }
+  function shake(px, ms) { var m = q("#main") || d.body; m.animate([{ transform: "translate(0,0)" }, { transform: "translate(" + px + "px," + (-px / 2) + "px)" }, { transform: "translate(" + (-px) + "px," + (px / 3) + "px)" }, { transform: "translate(" + (px / 2) + "px," + px / 2 + "px)" }, { transform: "translate(0,0)" }], { duration: ms || 420, easing: "ease-out" }); }
+  function here() { return { x: (typeof pt !== "undefined" && pt && pt.x) ? pt.x : innerWidth / 2, y: (typeof pt !== "undefined" && pt && pt.y) ? pt.y : innerHeight / 2 }; }
+  var FIRE = [[0, 255, 250, 225, .95], [.12, 255, 214, 120, .9], [.32, 255, 140, 40, .8], [.55, 230, 70, 22, .6], [.75, 120, 34, 18, .3], [1, 40, 30, 28, 0]];
+  function fxFire(sec) {
+    var W = innerWidth, Hh = innerHeight, T = (sec || 3.4) * 1000, t0 = performance.now();
+    fxHook(function (x, k, dt, now) {
+      var inten = k < .12 ? k / .12 : k > .7 ? 1 - (k - .7) / .3 : 1;
+      var n = Math.round(W / 9 * inten * dt * 60 / 6);
+      for (var i = 0; i < n; i++) {
+        var bx = Math.random() * W, edge = Math.pow(Math.abs(bx / W - .5) * 2, 2);
+        fxAdd({ x: bx, y: Hh + 20, vx: rr(-18, 18), vy: -rr(160, 330) * (1 - edge * .35), size: rr(46, 96) * (1 - edge * .3), grow: .18, life: rr(.55, 1.15), ramp: FIRE, seed: Math.random() * 6.28,
+          upd: function (p, dt2, kk, nw) { p.vx += Math.sin(p.y * .018 + nw * .004 + p.seed) * 140 * dt2; } });
+      }
+      if (Math.random() < .5 * inten) fxAdd({ x: Math.random() * W, y: Hh - rr(0, 60), vx: rr(-30, 30), vy: -rr(80, 200), size: rr(3, 6), life: rr(1.4, 2.6), col: [255, 190, 90, 1], seed: Math.random() * 6.28, upd: function (p, dt2, kk, nw) { p.vx += Math.sin(nw * .006 + p.seed) * 80 * dt2; } });
+      if (Math.random() < .18 * inten) fxAdd({ x: Math.random() * W, y: Hh * rr(.55, .8), vx: rr(-10, 10), vy: -rr(30, 60), size: rr(140, 260), grow: 1.8, life: rr(2, 3.2), col: [26, 22, 22, .16], blend: "source-over" });
+      var g = x.createLinearGradient(0, Hh, 0, Hh * .55);
+      g.addColorStop(0, "rgba(255,120,40," + (.32 * inten) + ")");
+      g.addColorStop(1, "rgba(255,120,40,0)");
+      x.globalCompositeOperation = "lighter";
+      x.globalAlpha = .7 + Math.sin(now * .02) * .1;
+      x.fillStyle = g;
+      x.fillRect(0, Hh * .55, W, Hh * .45);
+      x.globalAlpha = 1;
+      x.globalCompositeOperation = "source-over";
+    }, T);
+    void t0;
+  }
+  function fxBurst(px, py, n, col, sp, size, life, grav) {
+    for (var i = 0; i < n; i++) { var a = Math.random() * 6.283, v = rr(sp * .3, sp); fxAdd({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: grav || 0, drag: .96, size: rr(size * .5, size), life: rr(life * .5, life), col: col }); }
+  }
+  function fxBeam(x1, y1, x2, y2, col, ms) {
+    fxHook(function (x, k) {
+      var a = k < .25 ? k / .25 : 1 - (k - .25) / .75, ex = lerp(x1, x2, Math.min(1, k * 4)), ey = lerp(y1, y2, Math.min(1, k * 4));
+      x.globalCompositeOperation = "lighter";
+      for (var w = 14; w > 0; w -= 4) { x.strokeStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (a * (w === 2 ? 1 : .18)) + ")"; x.lineWidth = w; x.lineCap = "round"; x.beginPath(); x.moveTo(x1, y1); var mx = (x1 + ex) / 2 + Math.sin(k * 40) * 6, my = (y1 + ey) / 2 + Math.cos(k * 37) * 6; x.quadraticCurveTo(mx, my, ex, ey); x.stroke(); }
+      x.strokeStyle = "rgba(255,255,255," + a + ")"; x.lineWidth = 2; x.beginPath(); x.moveTo(x1, y1); x.lineTo(ex, ey); x.stroke();
+      x.globalCompositeOperation = "source-over";
+    }, ms || 700);
+  }
+  function fxRing(px, py, col, r1, ms, w) {
+    fxHook(function (x, k) { x.globalCompositeOperation = "lighter"; x.strokeStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (1 - k) + ")"; x.lineWidth = (w || 3) * (1 - k) + .5; x.beginPath(); x.arc(px, py, r1 * (1 - Math.pow(1 - k, 3)), 0, 6.283); x.stroke(); x.globalCompositeOperation = "source-over"; }, ms || 900);
+  }
+  function bird(x, p, sz) {
+    var f = Math.sin(p.t * 18 + p.seed) * .9;
+    x.save(); x.translate(p.x, p.y); x.rotate(Math.atan2(p.vy, p.vx));
+    x.strokeStyle = "rgba(240,240,240,.95)"; x.lineWidth = 1.6; x.lineCap = "round";
+    x.beginPath(); x.moveTo(-sz, -sz * f); x.quadraticCurveTo(-sz * .4, -sz * .1, 0, 0); x.quadraticCurveTo(-sz * .4, sz * .1, -sz, sz * f); x.stroke();
+    x.restore();
+  }
+  function petal(x, p, sz, col) {
+    x.save(); x.translate(p.x, p.y); x.rotate(p.rot + p.t * p.spin);
+    x.fillStyle = "rgb(" + col[0] + "," + col[1] + "," + col[2] + ")";
+    for (var i = 0; i < 5; i++) { x.rotate(1.2566); x.beginPath(); x.ellipse(0, -sz * .5, sz * .28, sz * .5, 0, 0, 6.283); x.fill(); }
+    x.fillStyle = "#fff3b0"; x.beginPath(); x.arc(0, 0, sz * .16, 0, 6.283); x.fill();
+    x.restore();
+  }
+  function shard(x, p, sz) {
+    x.save(); x.translate(p.x, p.y); x.rotate(p.rot + p.t * p.spin);
+    x.fillStyle = "rgba(230,230,230,.9)"; x.beginPath(); x.moveTo(0, -sz); x.lineTo(sz * .6, sz * .4); x.lineTo(-sz * .5, sz * .7); x.closePath(); x.fill();
+    x.restore();
+  }
+  /* gli effetti, uno per incantesimo */
+  var FXS = {
+    "incendio": function () { var h = q("#hearth"); if (h) { h.classList.add("roar"); setTimeout(function () { h.classList.remove("roar"); }, 4000); } fxFire(3.6); return "Fuoco! Il camino ruggisce e il pavimento scotta."; },
+    "lumos": function (a, e) {
+      var o = here();
+      fxHook(function (x, k) { var a2 = k < .2 ? k / .2 : 1 - (k - .2) / .8, r = 140 + 80 * k; var g = x.createRadialGradient(o.x, o.y, 0, o.x, o.y, r); g.addColorStop(0, "rgba(255,250,235," + (.9 * a2) + ")"); g.addColorStop(.3, "rgba(255,240,200," + (.35 * a2) + ")"); g.addColorStop(1, "rgba(255,240,200,0)"); x.globalCompositeOperation = "lighter"; x.fillStyle = g; x.fillRect(o.x - r, o.y - r, r * 2, r * 2); x.globalCompositeOperation = "source-over"; }, 1500);
+      fxBurst(o.x, o.y, 26, [255, 245, 215, 1], 160, 10, 1.1);
+      setTimeout(function () { setEd("lumos", e); }, 380);
+      return "La punta della bacchetta si accende: edizione del mattino.";
+    },
+    "nox": function (a, e) {
+      fxHook(function (x, k) { var a2 = k < .5 ? k / .5 : 1 - (k - .5) / .5, W = innerWidth, Hh = innerHeight, r = Math.hypot(W, Hh) * (1 - .55 * a2); var g = x.createRadialGradient(W / 2, Hh / 2, r * .25, W / 2, Hh / 2, r); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + (.92 * a2) + ")"); x.fillStyle = g; x.fillRect(0, 0, W, Hh); }, 1500);
+      setTimeout(function () { setEd("nox", e); }, 650);
+      return "Buio. Si legge a lume di candela.";
+    },
+    "lumos maxima": function () {
+      var o = here(), tx = o.x, ty = Math.max(80, o.y - 220);
+      fxHook(function (x, k) {
+        var cy = lerp(o.y, ty, Math.min(1, k * 2.2)), a2 = k < .45 ? 1 : 1 - (k - .45) / .55, r = 40 + 60 * Math.min(1, k * 2.2) + (k > .45 ? (k - .45) * 2200 : 0);
+        var g = x.createRadialGradient(tx, cy, 0, tx, cy, r); g.addColorStop(0, "rgba(255,255,255," + a2 + ")"); g.addColorStop(.25, "rgba(255,250,230," + (.7 * a2) + ")"); g.addColorStop(1, "rgba(255,250,230,0)");
+        x.globalCompositeOperation = "lighter"; x.fillStyle = g; x.fillRect(tx - r, cy - r, r * 2, r * 2);
+        x.save(); x.translate(tx, cy); x.rotate(k * 1.2); for (var i = 0; i < 12; i++) { x.rotate(.5236); x.fillStyle = "rgba(255,250,235," + (.12 * a2) + ")"; x.beginPath(); x.moveTo(0, 0); x.lineTo(-6, r * 1.4); x.lineTo(6, r * 1.4); x.fill(); } x.restore();
+        x.globalCompositeOperation = "source-over";
+      }, 2200);
+      return "Una sfera di luce sale e si apre. Qualcuno, nel dormitorio, impreca.";
+    },
+    "aguamenti": function () {
+      var o = here(), W = innerWidth, Hh = innerHeight, b = q(".burnx");
+      if (b) b.remove();
+      fxHook(function (x, k) {
+        if (k > .8) return;
+        for (var i = 0; i < 9; i++) fxAdd({ x: o.x, y: o.y, vx: rr(260, 420) * (o.x > W / 2 ? -1 : 1) * rr(.7, 1), vy: -rr(260, 460), ay: 900, size: rr(8, 18), life: rr(.9, 1.4), col: [170, 220, 255, .75], upd: function (p) { if (p.y > Hh - 6 && !p.sp) { p.sp = 1; p.vy *= -.25; p.vx *= .5; if (Math.random() < .3) fxRing(p.x, Hh - 4, [190, 230, 255], 30, 700, 1.4); } } });
+      }, 2200);
+      return "Un getto d’acqua dalla bacchetta. Gazza non sarà contento.";
+    },
+    "periculum": function () {
+      var W = innerWidth, Hh = innerHeight;
+      for (var j = 0; j < 4; j++) (function (j) {
+        setTimeout(function () {
+          var sx = W * rr(.2, .8), ty = Hh * rr(.15, .4);
+          fxAdd({ x: sx, y: Hh, vx: rr(-40, 40), vy: -rr(620, 820), size: 22, life: (Hh - ty) / 700, col: [255, 90, 70, 1], fade: false,
+            upd: function (p) { fxAdd({ x: p.x, y: p.y, vx: rr(-20, 20), vy: rr(20, 60), size: 10, life: .5, col: [255, 120, 80, .8] }); if (p.t + .02 >= p.life) { fxBurst(p.x, p.y, 70, [255, 70, 60, 1], 320, 14, 1.4, 160); fxRing(p.x, p.y, [255, 80, 70], 120, 700, 2); } } });
+        }, j * 320);
+      })(j);
+      return "Razzi rossi nel cielo: lo staff è stato avvisato. (Non è vero.)";
+    },
+    "orchideous": function () {
+      var o = here(), C2 = [[255, 160, 200], [255, 220, 120], [200, 160, 255], [255, 255, 255], [255, 120, 140]];
+      for (var i = 0; i < 46; i++) { var a = Math.random() * 6.283, v = rr(80, 380), c = C2[i % C2.length]; fxAdd({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, ay: 260, drag: .97, size: rr(10, 22), life: rr(1.8, 3), col: c.concat([1]), blend: "source-over", rot: Math.random() * 6, spin: rr(-3, 3), draw: petal, grow: .7 }); }
+      fxBurst(o.x, o.y, 20, [255, 230, 240, 1], 140, 14, .9);
+      return "Fiori, ovunque. Neville sarebbe fiero di te. Fra qualche anno.";
+    },
+    "avis": function () {
+      var o = here();
+      for (var i = 0; i < 18; i++) { var a = -Math.PI / 2 + rr(-1.1, 1.1), v = rr(180, 340); fxAdd({ x: o.x + rr(-10, 10), y: o.y + rr(-10, 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: -40, size: rr(7, 12), life: rr(2.2, 3.4), col: [255, 255, 255, 1], blend: "source-over", seed: Math.random() * 6, draw: bird, upd: function (p, dt2, kk, nw) { p.vx += Math.sin(nw * .003 + p.seed) * 60 * dt2; } }); }
+      fxBurst(o.x, o.y, 14, [255, 255, 255, 1], 90, 8, .7);
+      return "Uno stormo di uccellini esce dalla bacchetta e se ne va per i fatti suoi.";
+    },
+    "stupeficium": function () {
+      var o = here(), tx = innerWidth * rr(.3, .7), ty = innerHeight * rr(.25, .6);
+      fxBeam(o.x, o.y, tx, ty, [255, 50, 60], 650);
+      setTimeout(function () { fxBurst(tx, ty, 60, [255, 60, 70, 1], 380, 16, .9); fxRing(tx, ty, [255, 90, 90], 160, 700, 4); shake(10, 420); }, 180);
+      return "Un lampo rosso. Qualcosa, laggiù, è andato a gambe all’aria.";
+    },
+    "expelliarmus": function () {
+      var o = here(), tx = innerWidth * rr(.25, .75), ty = innerHeight * rr(.2, .5);
+      fxBeam(tx, ty, o.x, o.y, [255, 120, 60], 600);
+      setTimeout(function () {
+        fxAdd({ x: o.x, y: o.y, vx: rr(-260, 260), vy: -rr(380, 520), ay: 900, size: 34, life: 1.4, col: [240, 240, 240, 1], blend: "source-over", rot: 0, spin: rr(10, 16), fade: false,
+          draw: function (x, p, sz) { x.save(); x.translate(p.x, p.y); x.rotate(p.rot + p.t * p.spin); x.strokeStyle = "#e8e8e8"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(-sz / 2, 0); x.lineTo(sz / 2, 0); x.stroke(); x.restore(); } });
+        fxBurst(o.x, o.y, 30, [255, 140, 80, 1], 260, 12, .8);
+      }, 160);
+      return "La bacchetta ti vola via di mano. Era la tua, sì.";
+    },
+    "protego": function () {
+      var o = here();
+      fxHook(function (x, k) {
+        var a2 = k < .15 ? k / .15 : 1 - Math.max(0, (k - .6) / .4), r = 120 + 10 * Math.sin(k * 30) * (1 - k);
+        x.globalCompositeOperation = "lighter";
+        var g = x.createRadialGradient(o.x, o.y, r * .6, o.x, o.y, r); g.addColorStop(0, "rgba(200,230,255,0)"); g.addColorStop(.85, "rgba(200,230,255," + (.18 * a2) + ")"); g.addColorStop(1, "rgba(230,245,255," + (.6 * a2) + ")");
+        x.fillStyle = g; x.beginPath(); x.arc(o.x, o.y, r, 0, 6.283); x.fill();
+        x.strokeStyle = "rgba(220,240,255," + (.35 * a2) + ")"; x.lineWidth = 1;
+        for (var i = 0; i < 6; i++) { x.beginPath(); for (var j = 0; j <= 6; j++) { var an = j / 6 * 6.283 + k * .6, rr2 = r * (.35 + i * .11), px = o.x + Math.cos(an) * rr2, py = o.y + Math.sin(an) * rr2; j ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+        x.globalCompositeOperation = "source-over";
+      }, 2600);
+      return "Uno scudo trasparente vibra intorno a te.";
+    },
+    "glacius": function () {
+      var W = innerWidth, Hh = innerHeight, cr = [];
+      for (var i = 0; i < 70; i++) { var side = i % 4, s = Math.random(); cr.push({ x: side === 0 ? s * W : side === 1 ? W : side === 2 ? s * W : 0, y: side === 0 ? 0 : side === 1 ? s * Hh : side === 2 ? Hh : s * Hh, a: [Math.PI / 2, Math.PI, -Math.PI / 2, 0][side] + rr(-.6, .6), l: rr(60, 190) }); }
+      fxHook(function (x, k) {
+        var g2 = k < .35 ? k / .35 : 1, a2 = k < .7 ? 1 : 1 - (k - .7) / .3;
+        x.strokeStyle = "rgba(225,240,255," + (.75 * a2) + ")"; x.lineWidth = 1.2; x.globalCompositeOperation = "lighter";
+        cr.forEach(function (c) { var L = c.l * g2, ex = c.x + Math.cos(c.a) * L, ey = c.y + Math.sin(c.a) * L; x.beginPath(); x.moveTo(c.x, c.y); x.lineTo(ex, ey); for (var j = 1; j < 4; j++) { var bx = c.x + Math.cos(c.a) * L * j / 4, by = c.y + Math.sin(c.a) * L * j / 4, bl = L * .22 * (1 - j / 5); x.moveTo(bx, by); x.lineTo(bx + Math.cos(c.a + .7) * bl, by + Math.sin(c.a + .7) * bl); x.moveTo(bx, by); x.lineTo(bx + Math.cos(c.a - .7) * bl, by + Math.sin(c.a - .7) * bl); } x.stroke(); });
+        var g = x.createRadialGradient(W / 2, Hh / 2, Math.min(W, Hh) * .3, W / 2, Hh / 2, Math.hypot(W, Hh) * .6); g.addColorStop(0, "rgba(200,230,255,0)"); g.addColorStop(1, "rgba(200,230,255," + (.22 * a2 * g2) + ")"); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+        x.globalCompositeOperation = "source-over";
+      }, 4200);
+      return "La brina si arrampica sugli angoli dello schermo. Brrr.";
+    },
+    "bombarda": function () {
+      var o = here();
+      fxBurst(o.x, o.y, 90, [255, 170, 80, 1], 520, 22, 1, 300);
+      for (var i = 0; i < 22; i++) { var a = Math.random() * 6.283, v = rr(200, 520); fxAdd({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 100, ay: 900, size: rr(5, 11), life: rr(1, 1.8), col: [220, 220, 220, 1], blend: "source-over", rot: Math.random() * 6, spin: rr(-12, 12), draw: shard }); }
+      for (var j = 0; j < 8; j++) fxAdd({ x: o.x + rr(-30, 30), y: o.y + rr(-30, 30), vx: rr(-40, 40), vy: -rr(20, 70), size: rr(120, 220), grow: 1.8, life: rr(1.6, 2.6), col: [40, 36, 34, .3], blend: "source-over" });
+      fxRing(o.x, o.y, [255, 200, 140], 240, 600, 6);
+      shake(16, 600);
+      return "BUM. Il Ministero ha appena ricevuto una segnalazione.";
+    },
+    "fumos": function () {
+      var o = here();
+      for (var i = 0; i < 40; i++) fxAdd({ x: o.x + rr(-40, 40), y: o.y + rr(-20, 20), vx: rr(-90, 90), vy: rr(-80, 20), drag: .98, size: rr(90, 200), grow: 2.2, life: rr(2.6, 4), col: [120, 120, 124, .18], blend: "source-over" });
+      return "Una nuvola di fumo grigio. Ora nessuno ti vede. E tu non vedi nessuno.";
+    },
+    "ventus": function () {
+      var W = innerWidth, Hh = innerHeight, m = q("#main");
+      if (m) m.animate([{ transform: "skewX(0)" }, { transform: "skewX(-2deg) translateX(14px)" }, { transform: "skewX(1deg) translateX(-6px)" }, { transform: "skewX(0)" }], { duration: 1400, easing: "ease-out" });
+      for (var i = 0; i < 60; i++) fxAdd({ x: -40, y: rr(0, Hh), vx: rr(700, 1100), vy: rr(-80, 80), size: rr(8, 16), life: rr(1, 1.8), col: [210, 210, 200, .9], blend: "source-over", rot: Math.random() * 6, spin: rr(-10, 10), seed: Math.random() * 6, draw: function (x, p, sz) { x.save(); x.translate(p.x, p.y); x.rotate(p.rot + p.t * p.spin); x.fillStyle = "rgba(200,200,190,.85)"; x.beginPath(); x.ellipse(0, 0, sz * .5, sz * .22, 0, 0, 6.283); x.fill(); x.restore(); }, upd: function (p, dt2, kk, nw) { p.vy += Math.sin(nw * .01 + p.seed) * 300 * dt2; } });
+      fxHook(function (x, k) { x.strokeStyle = "rgba(255,255,255," + (.12 * (1 - k)) + ")"; x.lineWidth = 1; for (var i = 0; i < 14; i++) { var y = (i / 14) * Hh + Math.sin(k * 8 + i) * 20, x0 = lerp(-W * .4, W, k) + i * 30; x.beginPath(); x.moveTo(x0, y); x.bezierCurveTo(x0 + 120, y - 20, x0 + 220, y + 20, x0 + 340, y); x.stroke(); } }, 1400);
+      return "Una folata attraversa la pagina e si porta via un paio di foglie.";
+    },
+    "obliviate": function () {
+      var W = innerWidth, Hh = innerHeight;
+      fxHook(function (x, k) {
+        var a2 = k < .4 ? k / .4 : 1 - (k - .4) / .6;
+        x.fillStyle = "rgba(220,220,225," + (.55 * a2) + ")"; x.fillRect(0, 0, W, Hh);
+        x.globalCompositeOperation = "lighter";
+        for (var i = 0; i < 5; i++) { x.strokeStyle = "rgba(255,255,255," + (.25 * a2) + ")"; x.lineWidth = 20 - i * 3; x.beginPath(); for (var t = 0; t < 1; t += .01) { var an = t * 12 + k * 8 + i, r = t * Math.hypot(W, Hh) * .5, px = W / 2 + Math.cos(an) * r, py = Hh / 2 + Math.sin(an) * r; t ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+        x.globalCompositeOperation = "source-over";
+      }, 2600);
+      var m = q("#main"); if (m) m.animate([{ filter: "blur(0)" }, { filter: "blur(8px)" }, { filter: "blur(0)" }], { duration: 2600, easing: "ease-in-out" });
+      setTimeout(function () { toast("…dove eravamo? Ah, già."); }, 2700);
+      return "";
+    },
+    "finite incantatem": function () {
+      var o = here();
+      fxRing(o.x, o.y, [255, 255, 255], Math.hypot(innerWidth, innerHeight), 1100, 3);
+      FXP.length = 0;
+      FXHOOK.length = 0;
+      finite();
+      return "Tutto torna com’era. Più o meno.";
+    },
+    "reparo": function () {
+      var o = here();
+      for (var i = 0; i < 36; i++) { var a = Math.random() * 6.283, r = rr(120, 280), sx = o.x + Math.cos(a) * r, sy = o.y + Math.sin(a) * r; fxAdd({ x: sx, y: sy, vx: (o.x - sx) / .9, vy: (o.y - sy) / .9, size: rr(5, 10), life: .9, col: [230, 230, 230, 1], blend: "source-over", rot: Math.random() * 6, spin: rr(-6, 6), draw: shard }); }
+      setTimeout(function () { fxBurst(o.x, o.y, 24, [255, 255, 255, 1], 120, 12, .6); }, 850);
+      qa(".oblix").forEach(function (x) { x.remove(); });
+      var gz = q("#gzLead"); if (gz && gz.classList.contains("skeeter")) q("#quillBtn").click();
+      return "I cocci volano indietro e si rimettono insieme.";
+    },
+    "accio": null
+  };
+  FXS["stupefy"] = FXS["stupeficium"];
+  /* agganciamo gli effetti nuovi all'elenco degli incantesimi */
+  [["incendio", "Incendio"], ["lumos", "Lumos"], ["nox", "Nox"], ["lumos maxima", "Lumos Maxima"], ["aguamenti", "Aguamenti"], ["periculum", "Periculum"], ["orchideous", "Orchideous"], ["obliviate", "Obliviate"], ["finite incantatem", "Finite Incantatem"], ["reparo", "Reparo"]].forEach(function (s) {
+    if (SP[s[0]] && FXS[s[0]]) SP[s[0]][2] = MOTION ? FXS[s[0]] : SP[s[0]][2];
+  });
+  [["avis", "Avis"], ["stupeficium", "Stupeficium"], ["expelliarmus", "Expelliarmus"], ["protego", "Protego"], ["glacius", "Glacius"], ["bombarda", "Bombarda"], ["fumos", "Fumos"], ["ventus", "Ventus"]].forEach(function (s) {
+    if (SP[s[0]]) return;
+    var e = [s[0], s[1], function (a, ev) { return MOTION ? FXS[s[0]](a, ev) : s[1] + ": l’effetto si vede solo con le animazioni attive."; }];
+    LIST.push(e);
+    SP[s[0]] = e;
+  });
+  SP["stupefy"] = SP["stupeficium"];
+  SP["finite"] = SP["finite incantatem"];
+  function burn() { if (MOTION) fxFire(3); }
+  window.PZFXN = function () { return [FXP.length, FXHOOK.length, FXC ? FXC.width + "x" + FXC.height : 0]; };
 
   boot();
 };
