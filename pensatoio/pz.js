@@ -3122,7 +3122,7 @@
     var HOST=location.hostname.indexOf("forumfree.it")>0&&location.hostname.indexOf("msg.")!==0;
     function hcol(n){var s=0;for(var i=0;n.length>i;i++)s=(s*31+n.charCodeAt(i))%9973;return HC[s%4]}
     function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
-    function parse(html){var d=document.createElement("ol");d.innerHTML=html;return qa("li",d).map(function(li){var n=q1(".nickname",li),w=q1(".when",li),m=q1(".tm",li)||li;return {n:n?n.textContent.trim():"Qualcuno",u:n?n.getAttribute("href"):"",w:w?w.textContent.trim():"",h:m.innerHTML}})}
+    function parse(html){var d=document.createElement("ol");d.innerHTML=html;return qa("li",d).map(function(li){var n=q1(".nickname",li),w=q1(".when",li),c=li.cloneNode(true);qa("img[onclick], a[href*=\"ripe.net\"], .when, .nickname, .tsep",c).forEach(function(x){x.parentNode.removeChild(x)});var h=c.innerHTML.replace(/^(\s|&nbsp;|:)+/,"").trim();return {n:n?n.textContent.trim():"Qualcuno",u:n?n.getAttribute("href"):"",w:w?w.textContent.trim():"",h:h}})}
     function row(m,big){var me=ME&&m.n===ME,c=hcol(m.n);return M("‹li class=\""+(me?"me":"")+"\" style=\"--hc:"+c+"\">‹i class=\"av\">"+esc(m.n.charAt(0).toUpperCase())+"‹/i>‹div>‹p class=\"by\">‹b>"+esc(m.n)+"‹/b> ‹time>"+esc(m.w)+"‹/time>‹/p>‹p class=\"tx\">"+m.h+"‹/p>‹/div>‹/li>")}
     var ALL=[];
     function draw(){if(!ALL.length)return;cp.innerHTML=ALL.slice(0,3).map(function(m){return row(m)}).join("");cl.innerHTML=ALL.slice(0,60).reverse().map(function(m){return row(m,1)}).join("");cl.scrollTop=cl.scrollHeight;var nw=ALL.length-seen;if(!cw.hidden){seen=ALL.length;nw=0}cn.hidden=!(nw>0&&seen>0);cn.textContent=nw}
@@ -5482,7 +5482,7 @@ window.PZAPP = function () {
   };
   function gate(force) {
     var g = q("#gate");
-    if (!force && sstore("in")) { g.hidden = true; H.classList.remove("pz-gated"); return; }
+    if (!force && (sstore("in") || /^msg\./.test(location.hostname))) { g.hidden = true; H.classList.remove("pz-gated"); return; }
     H.classList.add("pz-gated");
     g.hidden = false;
     g.className = "gate tg";
