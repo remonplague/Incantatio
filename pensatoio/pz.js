@@ -3108,32 +3108,100 @@
     return '<span class="pzfx-w pzfx-' + k + (idle ? " idle" : "") + '" style="--dc:' + D.c + ";--dc2:" + D.c2 + '" aria-hidden="true"><svg class="pzfx" viewBox="-100 -100 200 200" focusable="false">' + FX[k]() + "</svg></span>";
   };
 })();
-/* Incantatio - il Camino: la tagboard di ForumFree come chat della Metropolvere, da ogni pagina.
-   Il markup sta nel riquadro "in fondo" di ForumFree (#pzc, #pzcw); qui la logica. */
+/* Incantatio - la Metropolvere: la tagboard di ForumFree come chat nel pannello, da ogni pagina.
+   Il markup sta nel riquadro "in fondo" (#pzc). Dentro vive Pix, il poltergeist: /tira, /moneta, /meteo, /aiuto. */
 (function () {
   function start() {
     var H = document.documentElement, L = "<";
     function q1(s, r) { return (r || document).querySelector(s); }
     function qa(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
-    function M(x) { return x.replace(/‹/g, L); }
-    if (!q1("#pzcw")) return;
-    /* il camino: la tagboard come chat, da ogni pagina */
-    var cw=q1("#pzcw"),cl=q1("#pzcL"),cp=q1("#pzcPrev"),cn=q1("#pzcN"),cf=q1("#pzcF"),ct=q1("#pzcT"),co=q1("#pzcOpen"),ME=((q1(".menuwrap ul.left > li:first-child .nick")||{}).textContent||"").trim(),TT=0,busy=0,seen=0,tmr=0,HC=["#ff3355","#ffcc5c","#4cd08a","#63b8ff"];
-    var HOST=location.hostname.indexOf("forumfree.it")>0&&location.hostname.indexOf("msg.")!==0;
-    function hcol(n){var s=0;for(var i=0;n.length>i;i++)s=(s*31+n.charCodeAt(i))%9973;return HC[s%4]}
-    function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
-    function parse(html){var d=document.createElement("ol");d.innerHTML=html;return qa("li",d).map(function(li){var n=q1(".nickname",li),w=q1(".when",li),c=li.cloneNode(true);qa("img[onclick], a[href*=\"ripe.net\"], .when, .nickname, .tsep",c).forEach(function(x){x.parentNode.removeChild(x)});var h=c.innerHTML.replace(/^(\s|&nbsp;|:)+/,"").trim();return {n:n?n.textContent.trim():"Qualcuno",u:n?n.getAttribute("href"):"",w:w?w.textContent.trim():"",h:h}})}
-    function row(m,big){var me=ME&&m.n===ME,c=hcol(m.n);return M("‹li class=\""+(me?"me":"")+"\" style=\"--hc:"+c+"\">‹i class=\"av\">"+esc(m.n.charAt(0).toUpperCase())+"‹/i>‹div>‹p class=\"by\">‹b>"+esc(m.n)+"‹/b> ‹time>"+esc(m.w)+"‹/time>‹/p>‹p class=\"tx\">"+m.h+"‹/p>‹/div>‹/li>")}
-    var ALL=[];
-    function draw(){if(!ALL.length)return;cp.innerHTML=ALL.slice(0,3).map(function(m){return row(m)}).join("");cl.innerHTML=ALL.slice(0,60).reverse().map(function(m){return row(m,1)}).join("");cl.scrollTop=cl.scrollHeight;var nw=ALL.length-seen;if(!cw.hidden){seen=ALL.length;nw=0}cn.hidden=!(nw>0&&seen>0);cn.textContent=nw}
-    function req(body,cb){var x=new XMLHttpRequest();x.open("POST","/",true);x.setRequestHeader("Content-type","application/x-www-form-urlencoded");x.onreadystatechange=function(){if(x.readyState===4)cb(x.status===200?x.responseText:null)};x.send(body)}
-    function pull(){if(busy||!HOST)return;busy=1;req("ajax=Tagboard&time="+(TT||0),function(t){busy=0;if(t&&t.indexOf("‹li".replace("‹",L))>-1){var tm=t.match(/\d+/);if(tm)TT=tm[0];var nu=parse(t);if(!ALL.length){ALL=nu;seen=seen||ALL.length}else{var k={};ALL.forEach(function(m){k[m.n+m.w+m.h]=1});ALL=nu.filter(function(m){return !k[m.n+m.w+m.h]}).concat(ALL)}draw()}clearTimeout(tmr);tmr=setTimeout(pull,cw.hidden?45000:12000)})}
-    function openC(o){cw.hidden=!o;co.setAttribute("aria-expanded",o?"true":"false");H.classList.toggle("pzc-on",o);if(o){seen=ALL.length;draw();setTimeout(function(){ct.focus()},50);clearTimeout(tmr);pull()}}
-    if(cw&&HOST){co.addEventListener("click",function(){openC(cw.hidden)});q1("#pzcX").addEventListener("click",function(){openC(false)});cp.addEventListener("click",function(){openC(true)});
-    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!cw.hidden)openC(false)});
-    ct.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();cf.requestSubmit()}});
-    cf.addEventListener("submit",function(e){e.preventDefault();var v=ct.value.trim();if(!v||busy)return;busy=1;ct.disabled=true;cw.classList.remove("floo");void cw.offsetWidth;cw.classList.add("floo");req("ajax=Tagboard&ffmsg="+escape(v.replace(/%u/g,"%u0025u").replace(/\+/g,"%u002B")),function(t){busy=0;ct.disabled=false;if(t!==null){ct.value="";TT=0;ALL=[];pull()}ct.focus()})});
-    pull()}else if(q1("#pzc"))q1("#pzc").hidden=true;
+    var box = q1("#pzc"), cl = q1("#pzcL"), cf = q1("#pzcF"), ct = q1("#pzcT"), cb = q1("#pzcBig");
+    if (!box || !cl || !cf) return;
+    var HOST = location.hostname.indexOf("forumfree.it") > 0 && location.hostname.indexOf("msg.") !== 0;
+    if (!HOST || !H.classList.contains("pz")) { box.hidden = true; return; }
+    var ME = ((q1(".menuwrap ul.left > li:first-child .nick") || {}).textContent || "").trim();
+    var HC = ["#ff6a55", "#ffcc5c", "#4cd08a", "#86a8ff", "#c49bff", "#ff8fb8"], TT = 0, busy = 0, tmr = 0, ALL = [], seen = -1;
+    function hcol(n) { var s = 0; for (var i = 0; n.length > i; i++) s = (s * 31 + n.charCodeAt(i)) % 9973; return HC[s % HC.length]; }
+    function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+    function tag(t, a, inner) { return L + t + (a ? " " + a : "") + ">" + (inner || "") + L + "/" + t + ">"; }
+    function parse(html) {
+      var d = document.createElement("ol"); d.innerHTML = html;
+      return qa("li", d).map(function (li) {
+        var n = q1(".nickname", li), w = q1(".when", li), c = li.cloneNode(true);
+        qa("img[onclick], a[href*=\"ripe.net\"], .when, .nickname, .tsep", c).forEach(function (x) { x.parentNode.removeChild(x); });
+        return { n: n ? n.textContent.trim() : "Qualcuno", w: w ? w.textContent.trim() : "", h: c.innerHTML.replace(/^(\s|&nbsp;|:)+/, "").trim() };
+      });
+    }
+    function key(m) { return m.n + "|" + m.w + "|" + m.h; }
+    function row(m, prev) {
+      var pix = /^\[Pix\]/i.test(m.h.replace(/<[^>]+>/g, "").trim()), who = pix ? "Pix" : m.n, h = pix ? m.h.replace(/\[Pix\]\s*/i, "") : m.h;
+      var same = prev && !prev.pix && !pix && prev.n === m.n, me = ME && m.n === ME && !pix;
+      var cls = "pzm" + (same ? " cont" : "") + (me ? " me" : "") + (pix ? " pix" : "") + (m.local ? " local" : "") + (m.fresh ? " fresh" : "");
+      return tag("li", 'class="' + cls + '" style="--hc:' + (pix ? "#b9f5d0" : hcol(m.n)) + '"',
+        (same ? "" : tag("i", 'class="av" aria-hidden="true"', pix ? "✦" : esc(who.charAt(0).toUpperCase()))) +
+        tag("div", 'class="b"', (same ? "" : tag("p", 'class="by"', tag("b", "", esc(who)) + (pix ? tag("em", "", "poltergeist") : "") + tag("time", "", esc(m.w)))) + tag("p", 'class="tx"', h)));
+    }
+    function draw() {
+      var list = ALL.slice(0, 50).reverse(), out = "", prev = null;
+      list.forEach(function (m) { var pix = /^\[Pix\]/i.test(m.h.replace(/<[^>]+>/g, "").trim()); out += row(m, prev); prev = { n: m.n, pix: pix }; });
+      var atEnd = cl.scrollHeight - cl.scrollTop - cl.clientHeight < 40;
+      cl.innerHTML = out || tag("li", 'class="pzm-empty"', "Le braci sono tiepide. Getta un pizzico di polvere e saluta.");
+      if (atEnd || seen < 0) cl.scrollTop = cl.scrollHeight;
+      seen = ALL.length;
+      ALL.forEach(function (m) { m.fresh = false; });
+    }
+    function req(body, cb2) { var x = new XMLHttpRequest(); x.open("POST", "/", true); x.setRequestHeader("Content-type", "application/x-www-form-urlencoded"); x.onreadystatechange = function () { if (x.readyState === 4) cb2(x.status === 200 ? x.responseText : null); }; x.send(body); }
+    function pull(full) {
+      if (busy) return; busy = 1;
+      req("ajax=Tagboard&time=" + (full ? 0 : TT || 0), function (t) {
+        busy = 0;
+        if (t && t.indexOf(L + "li") > -1) {
+          var tm = t.match(/\d+/); if (tm) TT = tm[0];
+          var nu = parse(t), k = {};
+          if (full || !ALL.length) { var old = {}; ALL.forEach(function (m) { if (!m.local) old[key(m)] = 1; }); nu.forEach(function (m) { if (ALL.length && !old[key(m)]) m.fresh = true; }); ALL = nu.concat(ALL.filter(function (m) { return m.local && m.keep > Date.now(); })); }
+          else { ALL.forEach(function (m) { k[key(m)] = 1; }); nu = nu.filter(function (m) { return !k[key(m)]; }); nu.forEach(function (m) { m.fresh = true; }); ALL = nu.concat(ALL.filter(function (m) { return !m.pending; })); }
+          draw();
+        }
+        clearTimeout(tmr); tmr = setTimeout(function () { pull(false); }, box.classList.contains("big") ? 9000 : 20000);
+      });
+    }
+    function send(v, cb3) {
+      var p = { n: ME || "Tu", w: "ora", h: esc(v.replace(/^\[Pix\]\s*/i, "")), pending: true, fresh: true };
+      if (/^\[Pix\]/i.test(v)) p.h = "[Pix] " + p.h;
+      ALL.unshift(p); draw(); cl.scrollTop = cl.scrollHeight;
+      box.classList.remove("floo"); void box.offsetWidth; box.classList.add("floo");
+      busy = 1;
+      req("ajax=Tagboard&ffmsg=" + escape(v.replace(/%u/g, "%u0025u").replace(/\+/g, "%u002B")), function (t) { busy = 0; setTimeout(function () { pull(true); }, 400); if (cb3) cb3(t); });
+    }
+    function local(html) { ALL.unshift({ n: "Pix", w: "", h: "[Pix] " + html, local: true, keep: Date.now() + 60000, fresh: true }); draw(); cl.scrollTop = cl.scrollHeight; }
+    /* Pix, il poltergeist del camino */
+    var MESI = ["neve leggera sul Lago Nero", "nebbia fitta fino alle serre", "pioggia gelata contro le finestre", "cielo limpido e stelle sopra la Torre di Astronomia", "vento che fa sbattere le imposte della Guferia", "brina sui vetri e un sole pallido"];
+    function cmd(v) {
+      var m = v.match(/^\/(\w+)\s*(.*)$/); if (!m) return false;
+      var c = m[1].toLowerCase(), a = m[2].trim(), who = ME || "Qualcuno";
+      if (c === "tira" || c === "dadi" || c === "roll") {
+        var n = Math.max(0, Math.min(6, parseInt(a, 10) || 1)), dd = [], i, k = n || 2;
+        for (i = 0; k > i; i++) dd.push(1 + Math.floor(Math.random() * 6));
+        var best = n ? Math.max.apply(null, dd) : Math.min.apply(null, dd), six = dd.filter(function (x) { return x === 6; }).length;
+        var out = n && six > 1 ? "critico!" : best === 6 ? "successo pieno" : best >= 4 ? "successo parziale" : "fallimento";
+        send("[Pix] " + who + " tira " + (n || "0 (due, il peggiore)") + (n === 1 ? " dado" : " dadi") + ": " + dd.join(" · ") + " → " + out);
+        return true;
+      }
+      if (c === "moneta" || c === "zellino") { send("[Pix] " + who + " lancia uno zellino: " + (Math.random() < .5 ? "testa" : "croce") + "!"); return true; }
+      if (c === "meteo") { var dd2 = new Date(), s = (dd2.getFullYear() * 400 + dd2.getMonth() * 31 + dd2.getDate()) % MESI.length; send("[Pix] Su Hogwarts oggi: " + MESI[s] + "."); return true; }
+      if (c === "gufo") { local("Il gufo è partito. Se non torna, è colpa di Pix. Probabilmente."); return true; }
+      local("Pix sa fare poche cose, ma le fa male: " + tag("b", "", "/tira 3") + " (dadi del sistema), " + tag("b", "", "/moneta") + ", " + tag("b", "", "/meteo") + ". Il resto lo sparge per la sala comune.");
+      return true;
+    }
+    cf.addEventListener("submit", function (e) {
+      e.preventDefault(); var v = ct.value.trim(); if (!v) return;
+      ct.value = "";
+      if (v.charAt(0) === "/" && cmd(v)) return;
+      send(v);
+    });
+    if (cb) cb.addEventListener("click", function () { var o = box.classList.toggle("big"); cb.setAttribute("aria-pressed", o ? "true" : "false"); setTimeout(function () { cl.scrollTop = cl.scrollHeight; ct.focus(); }, 60); clearTimeout(tmr); pull(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("big")) cb.click(); });
+    pull(true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
@@ -6282,6 +6350,167 @@ window.PZAPP = function () {
       li.classList.add("pz-post");
     });
   }
+
+  /* ---------- il profilo: un fascicolo vero del Ministero ---------- */
+  function dossier() {
+    var pr = q(".profile");
+    if (!pr || q(".pzf")) return;
+    var nickEl = q(".left .nick", pr);
+    if (!nickEl) return;
+    var mid = String(C.param("MID") || ""), nick = C.txt(nickEl), img = q(".left h2 .avatar img", pr), src = img ? img.getAttribute("src") : "";
+    var grp = C.txt(q(".profile-group dd", pr)) || "Mago registrato", st = C.txt(q(".u_status dd", pr)), on = /online/i.test(st);
+    var rows = qa("ul.main_list dl", pr).filter(function (dl) { return !dl.closest("#tab102") && !dl.classList.contains("profile-group"); }).map(function (dl) {
+      var dt = C.txt(q("dt", dl)), dd = q("dd", dl);
+      if (!dt || !dd || !C.txt(dd)) return "";
+      return '<div class="pzf-row"><label>' + esc(dt) + "</label><span>" + dd.innerHTML + "</span></div>";
+    }).join("");
+    var posts = q(".left .mini_buttons a.member_posts", pr), mp = "/?act=Msg&CODE=04&MID=" + encodeURIComponent(mid);
+    var today = new Date(), tday = today.getDate() + " " + ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"][today.getMonth()] + " 1986";
+    var crest = '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle cx="30" cy="30" r="22" stroke-dasharray="2 3"/><path d="M17 41V20l13 13 13-13v21"/><path d="M22 46h16"/></svg>';
+    var sec = d.createElement("section");
+    sec.className = "pzf";
+    sec.innerHTML = '<div class="pzf-folder"><div class="pzf-tab"><span>Fascicolo n° ' + esc(mid.slice(-5)) + "</span><b>" + esc(nick) + '</b></div><div class="pzf-paper">' +
+      '<header class="pzf-lh">' + crest + '<div class="pzf-lh-t"><small>Ministero della Magia</small><b>Ufficio Registrazione Maghi e Streghe</b><span>Livello 2 · Whitehall, Londra</span></div><div class="pzf-no"><small>Pratica</small><b>' + esc(mid.slice(-5)) + "</b><span>" + esc(tday) + "</span></div></header>" +
+      '<div class="pzf-body"><figure class="pzf-photo"><i class="pzf-clip" aria-hidden="true"></i>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span class="pzf-noimg">' + esc(nick.charAt(0)) + "</span>") + "<figcaption>Foto segnaletica · si muove</figcaption></figure>" +
+      '<div class="pzf-fields"><p class="pzf-k">Nome registrato</p><h1 class="pzf-name">' + esc(nick) + '</h1><div class="pzf-row"><label>Qualifica</label><span>' + esc(grp) + '</span></div><div class="pzf-row"><label>Stato</label><span class="' + (on ? "on" : "") + '">' + (on ? "Al castello, in questo momento" : esc(st || "Fuori dal castello")) + "</span></div>" + rows + "</div>" +
+      '<div class="pzf-stamp s1" aria-hidden="true">Registrato</div><div class="pzf-stamp s2" aria-hidden="true">Bacchetta in regola</div></div>' +
+      '<div class="pzf-sec pzf-pgs"><h3><span>Allegato A</span> Personaggi a carico</h3><div class="pzf-slot" id="pzfPgs"><p class="pzf-none">Nessun personaggio allegato al fascicolo.</p></div></div>' +
+      '<div class="pzf-sec pzf-tr"><h3><span>Allegato B</span> Chi ha consultato il fascicolo</h3><div class="pzf-slot" id="pzfTr"><p class="pzf-none">Nessuna consultazione registrata.</p></div></div>' +
+      '<footer class="pzf-sign"><div><span>Il funzionario incaricato</span><b class="sig">Mafalda Hopkirk</b></div><div class="pzf-acts">' + (mid && mid !== C.myId() ? '<a class="on" href="' + mp + '">' + ico("owl", 15) + "Manda un gufo</a>" : "") + (posts ? '<a href="' + esc(posts.getAttribute("href")) + '">' + ico("scroll", 15) + "I suoi messaggi</a>" : "") + "</div></footer>" +
+      "</div></div>";
+    pr.parentNode.insertBefore(sec, pr);
+    pr.classList.add("pzf-src");
+    var tries = 0, iv = setInterval(function () {
+      tries++;
+      var pgs = q(".inc-prof-pgs .inc-reg-g"), tr = q("#profile-tracker");
+      if (pgs && !q("#pzfPgs .inc-reg-g") && pgs.children.length && !q(".inc-empty", pgs)) { q("#pzfPgs").innerHTML = ""; q("#pzfPgs").appendChild(pgs); }
+      if (tr && tr.children.length && !q("#pzfTr #profile-tracker")) { q("#pzfTr").innerHTML = ""; q("#pzfTr").appendChild(tr); }
+      if (tries > 40 || (q("#pzfPgs .inc-reg-g") && q("#pzfTr #profile-tracker"))) clearInterval(iv);
+    }, 250);
+  }
+  var _bootE = boot;
+  boot = function () {
+    _bootE();
+    if (/^profile$/i.test(String(C.param("act") || ""))) {
+      var n = 0, w = setInterval(function () { n++; if (q(".profile .left .nick") || n > 30) { clearInterval(w); try { dossier(); } catch (e) {} } }, 120);
+    }
+  };
+
+  /* ---------- Compendio: sigilli per ogni incantesimo, bestiario a schede, mercato fuori ---------- */
+  CTABS = CTABS.filter(function (t) { return t[0] !== "mercato"; });
+  function hsh(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function sigil(name) {
+    var h = hsh(name), r = function (n) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return h % n; };
+    var n = 3 + r(5), rot = r(360), out = '<circle cx="30" cy="30" r="26" class="o"/><circle cx="30" cy="30" r="21" class="o2"/>', pts = [];
+    for (var i = 0; i < n; i++) { var a = (rot + i * 360 / n) * Math.PI / 180, rr = 13 + r(8); pts.push([30 + Math.cos(a) * rr, 30 + Math.sin(a) * rr]); }
+    out += '<path class="s" d="M' + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + 'Z"/>';
+    var k = r(3);
+    if (k === 0) out += '<path class="s" d="M30 9v42M9 30h42"/>';
+    else if (k === 1) out += '<circle class="s" cx="30" cy="30" r="' + (5 + r(5)) + '"/>';
+    else out += '<path class="s" d="M' + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1) + "Q30 30 " + pts[pts.length - 1][0].toFixed(1) + " " + pts[pts.length - 1][1].toFixed(1) + '"/>';
+    pts.forEach(function (p, j) { if (j % 2 === 0) out += '<circle class="p" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8"/>'; });
+    return '<svg class="sigil" viewBox="0 0 60 60" aria-hidden="true">' + out + "</svg>";
+  }
+  var BC = { X: "#9a9a9a", XX: "#4cd08a", XXX: "#ffcc5c", XXXX: "#ff8a3c", XXXXX: "#ff3355" };
+  var BL = { X: "noiosa", XX: "innocua, si può addomesticare", XXX: "un mago competente se la cava", XXXX: "pericolosa", XXXXX: "letale, nota come assassina di maghi" };
+  var GLY = {
+    ala: '<path d="M8 40c10-2 16-8 20-18 2 8 8 12 16 12-6 4-14 6-22 6z"/><path d="M28 22c4-8 12-12 22-12-4 6-6 12-14 16"/>',
+    acqua: '<path d="M6 34c6-6 12-6 18 0s12 6 18 0 8-4 12-2"/><path d="M6 44c6-6 12-6 18 0s12 6 18 0 8-4 12-2"/><path d="M26 26c2-8 8-12 14-12-2 4-2 8 2 12"/>',
+    spirito: '<path d="M30 10c-9 0-14 7-14 16v20l5-4 4 4 5-4 5 4 4-4 5 4V26c0-9-5-16-14-16z"/><circle cx="25" cy="25" r="2"/><circle cx="35" cy="25" r="2"/>',
+    zampa: '<circle cx="30" cy="36" r="8"/><circle cx="18" cy="24" r="4"/><circle cx="26" cy="17" r="4"/><circle cx="35" cy="17" r="4"/><circle cx="43" cy="24" r="4"/>',
+    piccolo: '<path d="M14 38c0-10 7-18 16-18s16 8 16 18"/><path d="M22 22l-4-8M38 22l4-8"/><circle cx="25" cy="30" r="1.8"/><circle cx="35" cy="30" r="1.8"/><path d="M14 38h32"/>'
+  };
+  function glyphOf(s) {
+    var t = fold([s.n, s.en, s.ca, s.ha].join(" "));
+    if (/drag|ippogrif|fenice|thestral|uccell|gufo|grifone|occamy|billywig|snaso alato|alat|piuma/.test(t)) return "ala";
+    if (/acqu|lago|mare|fiume|marid|avvincin|kelpie|plimpy|sirena|kappa|stagno/.test(t)) return "acqua";
+    if (/dissennat|molliccio|poltergeist|fantasm|spirit|lethifold|ombra|inferi/.test(t)) return "spirito";
+    if (/snaso|puffskein|gnomo|folletto|fata|piccol|knarl|crup|porlock|doxy/.test(t)) return "piccolo";
+    return "zampa";
+  }
+  var _cmpBodyF = cmpBody;
+  cmpBody = function (t) {
+    var r = _cmpBodyF(t);
+    if (t === "incantesimi") {
+      r.b = r.b.replace(/(<div class="ent"[^>]*>)((?:<button[^>]*>Prova<\/button>)?)<h3>([^<]*)<\/h3>/g, function (m, a, b, n) { return a + b + '<span class="sig-w">' + sigil(n) + "</span><h3>" + n + "</h3>"; });
+      r.b = r.b.replace('class="cmpd-g"', 'class="cmpd-g spg"');
+    }
+    if (t === "bestiario") {
+      var D2 = cmpData() || {}, be = D2.be || [];
+      window.__pzBE = be;
+      r.b = '<div class="cmpd-g bst" id="cmpG">' + be.map(function (s, i) {
+        var cl = String(s.cl || "X").trim().toUpperCase(), lv = Math.min(5, cl.length), col = BC[cl] || "#9a9a9a";
+        return '<button type="button" class="ent bc" data-cl="' + esc(s.cl) + '" data-bi="' + i + '" style="--bc:' + col + '"><span class="bc-pic"><svg viewBox="0 0 60 60" aria-hidden="true">' + GLY[glyphOf(s)] + '</svg></span><b class="bc-n">' + esc(s.n) + '</b><span class="bc-t">' + esc(s.ca || s.en || "") + '</span><span class="bc-d">' + "●".repeat(lv) + '<i>' + "●".repeat(5 - lv) + "</i></span></button>";
+      }).join("") + "</div>";
+    }
+    return r;
+  };
+  function bstOpen(i) {
+    var be = window.__pzBE || [], s = be[i];
+    if (!s) return;
+    var cl = String(s.cl || "X").trim().toUpperCase(), lv = Math.min(5, cl.length), col = BC[cl] || "#9a9a9a", m = q("#bstM");
+    if (!m) { m = d.createElement("div"); m.id = "bstM"; m.className = "bstm"; d.body.appendChild(m); }
+    m.style.setProperty("--bc", col);
+    m.innerHTML = '<div class="bstm-b" role="dialog" aria-label="' + esc(s.n) + '"><button type="button" class="bstm-x" aria-label="Chiudi">×</button><div class="bstm-pic"><svg viewBox="0 0 60 60" aria-hidden="true">' + GLY[glyphOf(s)] + '</svg></div><div class="bstm-t"><span class="bstm-k"><i></i>Classificazione M.A.M. · ' + esc(cl) + "</span><h3>" + esc(s.n) + "</h3>" + (s.en ? "<em>" + esc(s.en) + "</em>" : "") +
+      '<span class="bc-d">' + "●".repeat(lv) + "<i>" + "●".repeat(5 - lv) + "</i><small>" + esc(BL[cl] || "") + "</small></span><p>" + esc(s.ds || "") + '</p><div class="bstm-i">' + (s.ha ? "<div><small>Dove vive</small><span>" + esc(s.ha) + "</span></div>" : "") + (s.ca ? "<div><small>Specie</small><span>" + esc(s.ca) + "</span></div>" : "") + '<div><small>Compagno</small><span>' + (lv <= 2 ? "Possibile, se il personaggio la sa trattare" : lv === 3 ? "Solo con un Magizoologo" : "No, salvo decisione dello staff") + "</span></div></div>" +
+      '<div class="bstm-n"><button type="button" data-bn="' + ((i - 1 + be.length) % be.length) + '">← Precedente</button><button type="button" data-bn="' + ((i + 1) % be.length) + '">Successiva →</button></div></div></div>';
+    m.hidden = false;
+    H.classList.add("pz-modal");
+  }
+  d.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".ent.bc[data-bi]");
+    if (b) { bstOpen(+b.getAttribute("data-bi")); return; }
+    var n = e.target.closest && e.target.closest("#bstM [data-bn]");
+    if (n) { bstOpen(+n.getAttribute("data-bn")); return; }
+    var m = q("#bstM");
+    if (m && !m.hidden && (e.target === m || e.target.closest(".bstm-x"))) { m.hidden = true; H.classList.remove("pz-modal"); }
+  });
+  d.addEventListener("keydown", function (e) { var m = q("#bstM"); if (e.key === "Escape" && m && !m.hidden) { m.hidden = true; H.classList.remove("pz-modal"); } });
+
+  /* ---------- i post: niente righe vuote prima del testo ---------- */
+  var _p2dressF = p2dress;
+  p2dress = function (body) {
+    function blankNode(n) { return n && ((n.nodeType === 3 && !n.textContent.replace(/\u00a0/g, " ").trim()) || n.nodeName === "BR" || (n.nodeType === 1 && /^(P|DIV|SPAN)$/.test(n.nodeName) && !n.textContent.trim() && !n.querySelector("img,iframe,video"))); }
+    while (blankNode(body.firstChild)) body.removeChild(body.firstChild);
+    while (blankNode(body.lastChild)) body.removeChild(body.lastChild);
+    _p2dressF(body);
+  };
+
+  /* ---------- Diagon Alley: il mercato come funzione a parte ---------- */
+  var COIN = { G: 493, F: 29, Z: 1 };
+  function toZ(p) { var z = 0, m, re = /(\d+(?:[.,]\d+)?)\s*([GFZ])/gi; while ((m = re.exec(String(p || "")))) z += parseFloat(m[1].replace(",", ".")) * COIN[m[2].toUpperCase()]; return Math.round(z); }
+  function fromZ(z) { var g = Math.floor(z / 493), f = Math.floor((z % 493) / 29), zz = z % 29; return [g ? g + " G" : "", f ? f + " F" : "", zz || (!g && !f) ? zz + " Z" : ""].filter(Boolean).join(" "); }
+  function shop() {
+    var D2 = cmpData() || {}, me2 = D2.me || { shops: [] }, k = me(), p = k && P.PGS[k] ? pg(k) : null, purse = p ? toZ(p.gal) : 0, cart = [];
+    var m = q("#shopM");
+    if (!m) { m = d.createElement("div"); m.id = "shopM"; m.className = "shopm"; d.body.appendChild(m); }
+    function paint(si) {
+      var s = me2.shops[si] || { items: [] }, tot = cart.reduce(function (a, x) { return a + x.z; }, 0);
+      m.innerHTML = '<div class="shopm-b" role="dialog" aria-label="Diagon Alley"><button type="button" class="bstm-x" aria-label="Chiudi">×</button><header class="shopm-h"><div><small>Londra · dietro il Paiolo Magico</small><h3>Diagon <em>Alley</em></h3></div><div class="shopm-purse"><small>' + (p ? esc(p.n) + " · borsellino" : "Nessun personaggio") + "</small><b>" + (p ? fromZ(Math.max(0, purse - tot)) : "—") + "</b></div></header>" +
+        '<div class="shopm-c"><nav class="shopm-s">' + me2.shops.map(function (x, i) { return '<button type="button" data-si="' + i + '" class="' + (i === si ? "on" : "") + '"><b>' + esc(x.n) + "</b><small>" + esc(x.where || "") + "</small></button>"; }).join("") + '</nav><ul class="shopm-l">' + (s.items || []).map(function (it, j) {
+          var nm = it.n || it[0], pr = it.p || it[1] || it.pr || "", z = toZ(pr);
+          return '<li><span><b>' + esc(nm) + "</b>" + (it.d ? "<small>" + esc(it.d) + "</small>" : "") + '</span><em>' + esc(pr) + '</em><button type="button" data-add="' + j + '"' + (z ? "" : " disabled") + ">Prendi</button></li>";
+        }).join("") + '</ul></div><footer class="shopm-f"><div class="shopm-cart">' + (cart.length ? cart.map(function (x, i) { return '<span>' + esc(x.n) + ' <button type="button" data-rm="' + i + '">×</button></span>'; }).join("") : "<i>Il sacchetto è vuoto.</i>") + '</div><b>' + (tot ? fromZ(tot) : "") + '</b><button type="button" class="shopm-pay"' + (cart.length && p ? "" : " disabled") + ">Firma la ricevuta</button></footer></div>";
+      m.setAttribute("data-si", si);
+    }
+    m.onclick = function (e) {
+      var si = +(m.getAttribute("data-si") || 0), b = e.target.closest("button");
+      if (e.target === m || (b && b.classList.contains("bstm-x"))) { m.hidden = true; H.classList.remove("pz-modal"); return; }
+      if (!b) return;
+      if (b.hasAttribute("data-si")) { paint(+b.getAttribute("data-si")); return; }
+      if (b.hasAttribute("data-add")) { var it = (me2.shops[si].items || [])[+b.getAttribute("data-add")], nm = it.n || it[0], pr = it.p || it[1] || it.pr || ""; cart.push({ n: nm, z: toZ(pr) }); paint(si); return; }
+      if (b.hasAttribute("data-rm")) { cart.splice(+b.getAttribute("data-rm"), 1); paint(si); return; }
+      if (b.classList.contains("shopm-pay")) {
+        var code = "[ricevuta]" + p.n + "|" + cart.map(function (x) { return x.n; }).join("; ") + "|" + fromZ(cart.reduce(function (a, x) { return a + x.z; }, 0)) + "[/ricevuta]";
+        try { navigator.clipboard.writeText(code); } catch (x) {}
+        toast("Ricevuta copiata: incollala nel registro della Gringott, e la Gringott la scala dal borsellino.");
+      }
+    };
+    paint(0);
+    m.hidden = false;
+    H.classList.add("pz-modal");
+  }
+  d.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#pzpShop")) { e.preventDefault(); shop(); } });
 
   boot();
 };
