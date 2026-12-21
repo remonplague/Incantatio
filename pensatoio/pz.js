@@ -6486,8 +6486,8 @@ window.PZAPP = function () {
         if (tn.parentNode.closest(".p2-loc, .p2-mood, .roll, .quote, blockquote")) continue;
         var mm = tn.textContent.match(/^([\s«"“'‘—–-]*)([A-Za-zÀ-ÿ])/);
         if (!mm) { if (tn.textContent.trim()) break; continue; }
-        var rest = tn.splitText(mm[1].length), cap = d.createElement("span");
-        rest.splitText(1); cap.className = "p2-cap"; cap.textContent = rest.textContent; rest.parentNode.replaceChild(cap, rest);
+        var lead = mm[1].replace(/^\s+/, "").length, rest = tn.splitText(mm[1].length - lead), cap = d.createElement("span");
+        rest.splitText(lead + 1); cap.className = "p2-cap" + (lead ? " q" : ""); cap.textContent = rest.textContent; rest.parentNode.replaceChild(cap, rest);
         body.classList.add("has-cap");
         break;
       }
