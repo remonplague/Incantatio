@@ -3639,7 +3639,7 @@ window.PZAPP = function () {
     var res = store("house");
     return '<section class="hat" id="s-cappello" data-rail="VI"><div class="wrap hat-g"><div class="hat-art lv">' + HAT +
       ['Coraggio…', 'Lealtà…', 'Ingegno…', 'Ambizione…'].map(function (w, i) { return '<span class="hat-whisper" style="left:' + [6, 70, 12, 64][i] + "%;top:" + [18, 26, 70, 74][i] + "%;animation-delay:" + i * 1.75 + 's">' + w + "</span>"; }).join("") + "</div>" +
-      '<div class="hat-t"><span class="lbl">VI · La cerimonia</span><h2>Il Cappello <em class="gilt">non sbaglia mai.</em> Quasi.</h2><p>' + (res ? "Ti ha già messo in " + houseN(res) + ". Puoi sempre chiedergli di ripensarci: brontola, ma ci ripensa." : "Cinque domande, un cappello vecchio di mille anni e nessuna risposta giusta. Scopri dove metterebbe il tuo personaggio prima di scrivere la scheda.") + '</p><a class="btn on" href="#smistamento">' + ico("crown", 16) + "Mettiti il Cappello</a></div></div></section>";
+      '<div class="hat-t"><span class="lbl">VI · La cerimonia</span><h2>Il Cappello <em class="gilt">non sbaglia mai.</em> Quasi.</h2><p>' + (res ? "Ti ha già messo in " + houseN(res) + ". Puoi sempre chiedergli di ripensarci: brontola, ma ci ripensa." : "Sette domande, un cappello vecchio di mille anni e nessuna risposta giusta. Scopri dove metterebbe il tuo personaggio prima di scrivere la scheda.") + '</p><a class="btn on" href="#smistamento">' + ico("crown", 16) + "Mettiti il Cappello</a></div></div></section>";
   }
 
   /* ---------- VII. l'archivio a cassetti ---------- */
@@ -5688,6 +5688,21 @@ window.PZAPP = function () {
     m.v2 = true;
     m.html = function () { var n = VK[key] ? VK[key].n : ""; return h().replace(/(<small>)[IVX]+ · /, "$1" + (n ? n + " · " : "")); };
   });
+
+  /* lo smistamento: sette domande, e sotto ognuna un modo di guardare la magia.
+     Corvonero: un'arte, da studiare per se stessa. Tassorosso: un dono, da spartire.
+     Serpeverde: un tesoro, da custodire. Grifondoro: un'arma, uno strumento da usare bene. */
+  QS = [
+    ["Al primo anno trovi, fra due pagine incollate in biblioteca, un incantesimo che nessuno usa da secoli.", [["Lo provo e lo riprovo finché non capisco fin dove arriva. Poi lo cambio un poco, per vedere cosa succede.", "corvonero"], ["La sera stessa lo insegno a tutto il dormitorio.", "tassorosso"], ["Lo ricopio a mano e rimetto il libro dov’era. Se è sopravvissuto così a lungo, c’è un motivo.", "serpeverde"], ["Mi chiedo subito quando potrebbe tornarmi utile. E intanto mi esercito.", "grifondoro"]]],
+    ["Un bambino babbano ti vede far galleggiare una mela sopra il tavolo.", [["Le faccio fare ancora un giro, piano. Un po’ di meraviglia non ha mai fatto male a nessuno.", "tassorosso"], ["Obliviate, con tutta la delicatezza possibile. Ci sono cose che devono restare da questa parte.", "serpeverde"], ["Mi guardo intorno: se ha visto me, può aver visto anche qualcosa di peggio.", "grifondoro"], ["Mi chiedo perché la mela sia salita storta. Lui può aspettare un momento.", "corvonero"]]],
+    ["Nella Foresta Proibita trovi una creatura ferita che nessun bestiario descrive.", [["Mi siedo e la guardo per ore. Prima o poi dovrò darle un nome.", "corvonero"], ["La curo come posso e la porto da chi sa farlo meglio di me. Non è mia, ma non sarà sola.", "tassorosso"], ["La lascio dov’è e cancello le mie tracce: se la trovano, non la lasceranno più in pace.", "serpeverde"], ["Bacchetta in mano. Qualcosa l’ha ferita, e potrebbe essere ancora qui.", "grifondoro"]]],
+    ["Il professore chiede quale materia non dovrebbe mai sparire da Hogwarts.", [["Difesa contro le Arti Oscure. Il resto non conta, se non sai proteggerlo.", "grifondoro"], ["Incantesimi. È la cosa più vicina a un’arte che abbiamo.", "corvonero"], ["Storia della Magia. Chi non sa da dove viene, non sa nemmeno custodirla.", "serpeverde"], ["Erbologia, o Cura delle Creature. Quelle che si fanno con le mani, e insieme.", "tassorosso"]]],
+    ["Ti offrono l’unico libro che contiene ogni incantesimo mai scritto. C’è una condizione, scritta in piccolo.", [["Se ne esiste uno solo, meglio che lo tenga io. Qualcuno deve pur tenerlo al sicuro.", "serpeverde"], ["Lo accetto solo se posso farne copie per chi ne ha bisogno.", "tassorosso"], ["Accetto senza leggere la condizione. Qualunque cosa sia, ne varrà la pena.", "corvonero"], ["Lo voglio, se non altro per sapere cosa potrebbero usare contro di noi.", "grifondoro"]]],
+    ["Ti si spezza la bacchetta. Che cosa ti manca di più, nei giorni senza?", [["Poter stare davanti a chi mi sta accanto, se succede qualcosa.", "grifondoro"], ["Le piccole cose che facevo per gli altri senza nemmeno pensarci.", "tassorosso"], ["Gli esperimenti lasciati a metà sul quaderno.", "corvonero"], ["Sentirmi parte di qualcosa di molto più vecchio di me.", "serpeverde"]]],
+    ["Fra cent’anni, cosa resta di te?", [["Un incantesimo con il mio nome, che nessuno ha ancora capito fino in fondo.", "corvonero"], ["Una casa dove chiunque poteva bussare.", "tassorosso"], ["Un nome, una famiglia, e un segreto custodito come si deve.", "serpeverde"], ["Una battaglia che non abbiamo perso.", "grifondoro"]]]
+  ];
+  WHIS = { grifondoro: ["Per te la magia è una spada…", "Sai a cosa serve, e la usi…"], tassorosso: ["Un dono, e lo vuoi spartire…", "Non tieni niente per te, vero?"], corvonero: ["Per te è un’arte, non un mezzo…", "Vuoi vedere fin dove arriva…"], serpeverde: ["Un tesoro, da custodire…", "Tu conservi. E proteggi…"] };
+  MOTTO = { grifondoro: ["Leone", "La magia è un’arma: nelle mani giuste, difende."], tassorosso: ["Tasso", "La magia è un dono: si moltiplica solo se si divide."], corvonero: ["Aquila", "La magia è un’arte: si studia per se stessa, e non finisce mai."], serpeverde: ["Serpente", "La magia è un tesoro: va custodita, perché duri."] };
 
   /* =====================================================================
      v2 · ritratti nuovi con l'animazione della disciplina, post di gioco,
