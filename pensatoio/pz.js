@@ -2769,7 +2769,7 @@
       inv: pzSplit(c.inventario), asp: pzSec(c, "aspetto"), car: pzSec(c, "carattere"), sto: pzSec(c, "storia"), mag: pzSec(c, ["magia", "poteri"]),
       leg: leg, player: c.player || "", mid: c.mid || "", status: c.status || "", sec: c.sec || "", raw: c,
       disc: c.disciplina || c.classe || c.vocazione || "", act: pzAct(c), stress: Math.max(0, Math.min(9, I.d.num(c.stress) || 0)),
-      traumi: pzSplit(c.traumi), doti: pzSplit(c.doti || c.talenti), ferite: pzSplit(c.ferite), gal: c.galeoni || ""
+      traumi: pzSplit(c.traumi), doti: pzSplit(c.doti || c.talenti), ferite: pzSplit(c.ferite), gal: c.galeoni || c.borsellino || ""
     };
   }
   function pzChars(list) {
@@ -6374,7 +6374,7 @@ window.PZAPP = function () {
     var grp = C.txt(q(".profile-group dd", pr)) || "Mago registrato", st = C.txt(q(".u_status dd", pr)), on = /online/i.test(st);
     var rows = qa("ul.main_list dl", pr).filter(function (dl) { return !dl.closest("#tab102") && !dl.classList.contains("profile-group"); }).map(function (dl) {
       var dt = C.txt(q("dt", dl)), dd = q("dd", dl);
-      if (!dt || !dd || !C.txt(dd)) return "";
+      if (!dt || !dd || !C.txt(dd) || /script/i.test(dt)) return "";
       return '<div class="pzf-row"><label>' + esc(dt) + "</label><span>" + dd.innerHTML + "</span></div>";
     }).join("");
     var posts = q(".left .mini_buttons a.member_posts", pr), mp = "/?act=Msg&CODE=04&MID=" + encodeURIComponent(mid);
@@ -6385,10 +6385,9 @@ window.PZAPP = function () {
     sec.innerHTML = '<div class="pzf-folder"><div class="pzf-tab"><span>Fascicolo n° ' + esc(mid.slice(-5)) + "</span><b>" + esc(nick) + '</b></div><div class="pzf-paper">' +
       '<header class="pzf-lh">' + crest + '<div class="pzf-lh-t"><small>Ministero della Magia</small><b>Ufficio Registrazione Maghi e Streghe</b><span>Livello 2 · Whitehall, Londra</span></div><div class="pzf-no"><small>Pratica</small><b>' + esc(mid.slice(-5)) + "</b><span>" + esc(tday) + "</span></div></header>" +
       '<div class="pzf-body"><figure class="pzf-photo"><i class="pzf-clip" aria-hidden="true"></i>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span class="pzf-noimg">' + esc(nick.charAt(0)) + "</span>") + "<figcaption>Foto segnaletica · si muove</figcaption></figure>" +
-      '<div class="pzf-fields"><p class="pzf-k">Nome registrato</p><h1 class="pzf-name">' + esc(nick) + '</h1><div class="pzf-row"><label>Qualifica</label><span>' + esc(grp) + '</span></div><div class="pzf-row"><label>Stato</label><span class="' + (on ? "on" : "") + '">' + (on ? "Al castello, in questo momento" : esc(st || "Fuori dal castello")) + "</span></div>" + rows + "</div>" +
-      '<div class="pzf-stamp s1" aria-hidden="true">Registrato</div><div class="pzf-stamp s2" aria-hidden="true">Bacchetta in regola</div></div>' +
+      '<div class="pzf-fields"><p class="pzf-k">Nome registrato</p><h1 class="pzf-name">' + esc(nick) + '</h1><div class="pzf-rows"><div class="pzf-row"><label>Qualifica</label><span>' + esc(grp) + '</span></div><div class="pzf-row"><label>Stato</label><span class="' + (on ? "on" : "") + '">' + (on ? "Al castello, in questo momento" : esc(st || "Fuori dal castello")) + "</span></div>" + rows + "</div></div>" +
       '<div class="pzf-sec pzf-pgs"><h3><span>Allegato A</span> Personaggi a carico</h3><div class="pzf-slot" id="pzfPgs"><p class="pzf-none">Nessun personaggio allegato al fascicolo.</p></div></div>' +
-      '<div class="pzf-sec pzf-tr"><h3><span>Allegato B</span> Chi ha consultato il fascicolo</h3><div class="pzf-slot" id="pzfTr"><p class="pzf-none">Nessuna consultazione registrata.</p></div></div>' +
+      '<div class="pzf-stamp s1" aria-hidden="true">Registrato</div><div class="pzf-stamp s2" aria-hidden="true">Bacchetta in regola</div></div>' +
       '<footer class="pzf-sign"><div><span>Il funzionario incaricato</span><b class="sig">Mafalda Hopkirk</b></div><div class="pzf-acts">' + (mid && mid !== C.myId() ? '<a class="on" href="' + mp + '">' + ico("owl", 15) + "Manda un gufo</a>" : "") + (posts ? '<a href="' + esc(posts.getAttribute("href")) + '">' + ico("scroll", 15) + "I suoi messaggi</a>" : "") + "</div></footer>" +
       "</div></div>";
     pr.parentNode.insertBefore(sec, pr);
@@ -6397,8 +6396,7 @@ window.PZAPP = function () {
       tries++;
       var pgs = q(".inc-prof-pgs .inc-reg-g"), tr = q("#profile-tracker");
       if (pgs && !q("#pzfPgs .inc-reg-g") && pgs.children.length && !q(".inc-empty", pgs)) { q("#pzfPgs").innerHTML = ""; q("#pzfPgs").appendChild(pgs); }
-      if (tr && tr.children.length && !q("#pzfTr #profile-tracker")) { q("#pzfTr").innerHTML = ""; q("#pzfTr").appendChild(tr); }
-      if (tries > 40 || (q("#pzfPgs .inc-reg-g") && q("#pzfTr #profile-tracker"))) clearInterval(iv);
+      if (tries > 40 || q("#pzfPgs .inc-reg-g")) clearInterval(iv);
     }, 250);
   }
   var _bootE = boot;
