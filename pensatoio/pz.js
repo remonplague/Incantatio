@@ -5446,10 +5446,10 @@ window.PZAPP = function () {
       if (a && ON_BOARD) {
         var h = a.getAttribute("href");
         if (/^\/#/.test(h)) { e.preventDefault(); var t = h.slice(1) || "#"; if (location.hash === t || (t === "#" && !location.hash)) go(); else location.hash = t; }
-        var tg = q("#pzpt"); if (tg) tg.checked = false;
+        var tg = q("#pzpk"); if (tg) tg.checked = false;
       }
     });
-    d.addEventListener("keydown", function (e) { if (e.key === "Escape") { var tg = q("#pzpt"); if (tg && tg.checked) tg.checked = false; } });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") { var tg = q("#pzpk"); if (tg && tg.checked) tg.checked = false; } });
   };
   function gate(force) {
     var g = q("#gate");
