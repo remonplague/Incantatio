@@ -3136,7 +3136,7 @@
     function row(m, prev) {
       var pix = /^\[Pix\]/i.test(m.h.replace(/<[^>]+>/g, "").trim()), who = pix ? "Pix" : m.n, h = pix ? m.h.replace(/\[Pix\]\s*/i, "") : m.h;
       var same = prev && !prev.pix && !pix && prev.n === m.n, me = ME && m.n === ME && !pix;
-      var cls = "pzm" + (same ? " cont" : "") + (me ? " me" : "") + (pix ? " pix" : "") + (m.local ? " local" : "") + (m.fresh ? " fresh" : "");
+      var cls = "pzm" + (m.fail ? " fail" : "") + (same ? " cont" : "") + (me ? " me" : "") + (pix ? " pix" : "") + (m.local ? " local" : "") + (m.fresh ? " fresh" : "");
       return tag("li", 'class="' + cls + '" style="--hc:' + (pix ? "#b9f5d0" : hcol(m.n)) + '"',
         (same ? "" : tag("i", 'class="av" aria-hidden="true"', pix ? "✦" : esc(who.charAt(0).toUpperCase()))) +
         tag("div", 'class="b"', (same ? "" : tag("p", 'class="by"', tag("b", "", esc(who)) + (pix ? tag("em", "", "poltergeist") : "") + tag("time", "", esc(m.w)))) + tag("p", 'class="tx"', h)));
@@ -3158,6 +3158,7 @@
         if (t && t.indexOf(L + "li") > -1) {
           var tm = t.match(/\d+/); if (tm) TT = tm[0];
           var nu = parse(t), k = {};
+          if (!nu.length) { clearTimeout(tmr); tmr = setTimeout(function () { pull(false); }, 20000); return; }
           if (full || !ALL.length) { var old = {}; ALL.forEach(function (m) { if (!m.local) old[key(m)] = 1; }); nu.forEach(function (m) { if (ALL.length && !old[key(m)]) m.fresh = true; }); ALL = nu.concat(ALL.filter(function (m) { return m.local && m.keep > Date.now(); })); }
           else { ALL.forEach(function (m) { k[key(m)] = 1; }); nu = nu.filter(function (m) { return !k[key(m)]; }); nu.forEach(function (m) { m.fresh = true; }); ALL = nu.concat(ALL.filter(function (m) { return !m.pending; })); }
           draw();
@@ -3171,7 +3172,19 @@
       ALL.unshift(p); draw(); cl.scrollTop = cl.scrollHeight;
       box.classList.remove("floo"); void box.offsetWidth; box.classList.add("floo");
       busy = 1;
-      req("ajax=Tagboard&ffmsg=" + escape(v.replace(/%u/g, "%u0025u").replace(/\+/g, "%u002B")), function (t) { busy = 0; setTimeout(function () { pull(true); }, 400); if (cb3) cb3(t); });
+      req("ajax=Tagboard&ffmsg=" + escape(v.replace(/%u/g, "%u0025u").replace(/\+/g, "%u002B")), function (t) {
+        busy = 0;
+        if (t && t.indexOf(L + "li") > -1) {
+          var nu = parse(t), tm = t.match(/\d+/);
+          if (nu.length) { if (tm) TT = tm[0]; nu.forEach(function (m, i) { m.fresh = i === 0; }); ALL = nu.concat(ALL.filter(function (m) { return m.local && m.keep > Date.now(); })); draw(); }
+        } else {
+          p.pending = false; p.fail = true;
+          var why = (t || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+          local("Il fuoco ha sputato fuori il messaggio" + (why ? ": " + esc(why) : ", riprova tra qualche secondo.") + "");
+        }
+        setTimeout(function () { pull(false); }, 1500);
+        if (cb3) cb3(t);
+      });
     }
     function local(html) { ALL.unshift({ n: "Pix", w: "", h: "[Pix] " + html, local: true, keep: Date.now() + 60000, fresh: true }); draw(); cl.scrollTop = cl.scrollHeight; }
     /* Pix, il poltergeist del camino */
@@ -6345,7 +6358,7 @@ window.PZAPP = function () {
       p2dress(body);
       rollsIn(body);
       var chars = (body.textContent || "").replace(/\s+/g, " ").trim().length, place = C.NAMES && C.NAMES[F0] ? C.NAMES[F0] : "";
-      q(".p2-f", art).innerHTML = "<span>" + chars.toLocaleString("it-IT") + " caratteri</span>" + (has ? "<span>" + esc(p.n) + "</span>" : "<span>fuori dal gioco</span>") + (place ? '<span class="pl">' + esc(place) + "</span>" : "");
+      q(".p2-f", art).innerHTML = (has ? "<span>" + esc(p.n) + "</span>" : "<span>fuori dal gioco</span>") + (place ? '<span class="pl">' + esc(place) + "</span>" : "");
       li.insertBefore(art, li.firstChild);
       li.classList.add("pz-post");
     });
@@ -6498,13 +6511,29 @@ window.PZAPP = function () {
   var COIN = { G: 493, F: 29, Z: 1 };
   function toZ(p) { var z = 0, m, re = /(\d+(?:[.,]\d+)?)\s*([GFZ])/gi; while ((m = re.exec(String(p || "")))) z += parseFloat(m[1].replace(",", ".")) * COIN[m[2].toUpperCase()]; return Math.round(z); }
   function fromZ(z) { var g = Math.floor(z / 493), f = Math.floor((z % 493) / 29), zz = z % 29; return [g ? g + " G" : "", f ? f + " F" : "", zz || (!g && !f) ? zz + " Z" : ""].filter(Boolean).join(" "); }
-  function shop() {
-    var D2 = cmpData() || {}, me2 = D2.me || { shops: [] }, k = me(), p = k && P.PGS[k] ? pg(k) : null, purse = p ? toZ(p.gal) : 0, cart = [];
+  var GRIN = 81321854, GRINF = 65123332;
+  function ledger(cb) {
+    try { var c = JSON.parse(sessionStorage.getItem("pz:grin") || "null"); if (c && Date.now() - c.t < 60000) return cb(c.m); } catch (e) {}
+    function get(u) { return fetch(u, { credentials: "same-origin" }).then(function (r) { return r.text(); }); }
+    get("/?t=" + GRIN).then(function (h) {
+      var sts = [0], m, re = /[?&;]st=(\d+)/g;
+      while ((m = re.exec(h))) if (sts.indexOf(+m[1]) < 0) sts.push(+m[1]);
+      return Promise.all(sts.slice(0, 12).map(function (st) { return st ? get("/?t=" + GRIN + "&st=" + st) : h; }));
+    }).then(function (pages) {
+      var spent = {};
+      pages.join(" ").replace(/<[^>]+>/g, " ").replace(/\[ricevuta\]([^|\[]+)\|([^\[]*?)\|([^\[]+)\[\/ricevuta\]/gi, function (_, n, it, tot) { var k = fold(n.trim()); spent[k] = (spent[k] || 0) + toZ(tot); return ""; });
+      try { sessionStorage.setItem("pz:grin", JSON.stringify({ t: Date.now(), m: spent })); } catch (e) {}
+      cb(spent);
+    }).catch(function () { cb({}); });
+  }
+  function shop() { ledger(function (spent) { shopOpen(spent || {}); }); }
+  function shopOpen(spent) {
+    var D2 = cmpData() || {}, me2 = D2.me || { shops: [] }, k = me(), p = k && P.PGS[k] ? pg(k) : null, used = p ? spent[fold(p.n)] || 0 : 0, purse = p ? Math.max(0, toZ(p.gal) - used) : 0, cart = [];
     var m = q("#shopM");
     if (!m) { m = d.createElement("div"); m.id = "shopM"; m.className = "shopm"; d.body.appendChild(m); }
     function paint(si) {
       var s = me2.shops[si] || { items: [] }, tot = cart.reduce(function (a, x) { return a + x.z; }, 0);
-      m.innerHTML = '<div class="shopm-b" role="dialog" aria-label="Diagon Alley"><button type="button" class="bstm-x" aria-label="Chiudi">×</button><header class="shopm-h"><div><small>Londra · dietro il Paiolo Magico</small><h3>Diagon <em>Alley</em></h3></div><div class="shopm-purse"><small>' + (p ? esc(p.n) + " · borsellino" : "Nessun personaggio") + "</small><b>" + (p ? fromZ(Math.max(0, purse - tot)) : "—") + "</b></div></header>" +
+      m.innerHTML = '<div class="shopm-b" role="dialog" aria-label="Diagon Alley"><button type="button" class="bstm-x" aria-label="Chiudi">×</button><header class="shopm-h"><div><small>Londra · dietro il Paiolo Magico</small><h3>Diagon <em>Alley</em></h3></div><div class="shopm-purse"><small>' + (p ? esc(p.n) + " · borsellino" : "Nessun personaggio") + "</small><b>" + (p ? fromZ(Math.max(0, purse - tot)) : "—") + "</b>" + (used ? "<em>già spesi " + fromZ(used) + " alla Gringott</em>" : "") + "</div></header>" +
         '<div class="shopm-c"><nav class="shopm-s">' + me2.shops.map(function (x, i) { return '<button type="button" data-si="' + i + '" class="' + (i === si ? "on" : "") + '"><b>' + esc(x.n) + "</b><small>" + esc(x.where || "") + "</small></button>"; }).join("") + '</nav><ul class="shopm-l">' + (s.items || []).map(function (it, j) {
           var nm = it.n || it[0], pr = it.p || it[1] || it.pr || "", z = toZ(pr);
           return '<li><span><b>' + esc(nm) + "</b>" + (it.d ? "<small>" + esc(it.d) + "</small>" : "") + '</span><em>' + esc(pr) + '</em><button type="button" data-add="' + j + '"' + (z ? "" : " disabled") + ">Prendi</button></li>";
@@ -6520,8 +6549,9 @@ window.PZAPP = function () {
       if (b.hasAttribute("data-rm")) { cart.splice(+b.getAttribute("data-rm"), 1); paint(si); return; }
       if (b.classList.contains("shopm-pay")) {
         var code = "[ricevuta]" + p.n + "|" + cart.map(function (x) { return x.n; }).join("; ") + "|" + fromZ(cart.reduce(function (a, x) { return a + x.z; }, 0)) + "[/ricevuta]";
-        try { navigator.clipboard.writeText(code); } catch (x) {}
-        toast("Ricevuta copiata: incollala nel registro della Gringott, e la Gringott la scala dal borsellino.");
+        if (cart.reduce(function (a, x) { return a + x.z; }, 0) > purse) { toast("Il borsellino non basta: togli qualcosa dal sacchetto."); return; }
+        try { sessionStorage.setItem("pz:receipt", code); sessionStorage.removeItem("pz:grin"); } catch (x) {}
+        location.assign("/?act=Post&CODE=02&f=" + GRINF + "&t=" + GRIN);
       }
     };
     paint(0);
@@ -6529,6 +6559,28 @@ window.PZAPP = function () {
     H.classList.add("pz-modal");
   }
   d.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#pzpShop")) { e.preventDefault(); shop(); } });
+
+  /* la risposta nel registro della Gringott arriva con la ricevuta già scritta */
+  var _bootG = boot;
+  boot = function () {
+    _bootG();
+    try {
+      var rc = sessionStorage.getItem("pz:receipt");
+      if (rc && /^post$/i.test(String(C.param("act") || "")) && String(C.param("t")) === String(GRIN)) {
+        var n = 0, w = setInterval(function () {
+          var ta = q('textarea[name="Post"]');
+          if (ta || ++n > 40) {
+            clearInterval(w);
+            if (!ta) return;
+            ta.value = (ta.value ? ta.value + "\n" : "") + rc;
+            sessionStorage.removeItem("pz:receipt");
+            try { ta.focus(); } catch (e) {}
+            toast("Ricevuta pronta: premi Invia e la Gringott la scala dal borsellino.");
+          }
+        }, 150);
+      }
+    } catch (e) {}
+  };
 
   boot();
 };
