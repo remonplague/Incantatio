@@ -6440,7 +6440,7 @@ window.PZAPP = function () {
       window.__pzBE = be;
       r.b = '<div class="cmpd-g bst" id="cmpG">' + be.map(function (s, i) {
         var cl = String(s.cl || "X").trim().toUpperCase(), lv = Math.min(5, cl.length), col = BC[cl] || "#9a9a9a";
-        return '<button type="button" class="ent bc" data-cl="' + esc(s.cl) + '" data-bi="' + i + '" style="--bc:' + col + '"><span class="bc-pic"><svg viewBox="0 0 60 60" aria-hidden="true">' + GLY[glyphOf(s)] + '</svg></span><b class="bc-n">' + esc(s.n) + '</b><span class="bc-t">' + esc(s.ca || s.en || "") + '</span><span class="bc-d">' + "●".repeat(lv) + '<i>' + "●".repeat(5 - lv) + "</i></span></button>";
+        return '<div role="button" tabindex="0" class="ent bc" data-cl="' + esc(s.cl) + '" data-bi="' + i + '" style="--bc:' + col + '"><span class="bc-pic"><svg viewBox="0 0 60 60" aria-hidden="true">' + GLY[glyphOf(s)] + '</svg></span><b class="bc-n">' + esc(s.n) + '</b><span class="bc-t">' + esc(s.ca || s.en || "") + '</span><span class="bc-d">' + "●".repeat(lv) + '<i>' + "●".repeat(5 - lv) + "</i></span></div>";
       }).join("") + "</div>";
     }
     return r;
@@ -6470,10 +6470,28 @@ window.PZAPP = function () {
   /* ---------- i post: niente righe vuote prima del testo ---------- */
   var _p2dressF = p2dress;
   p2dress = function (body) {
+    var els = [].slice.call(body.children);
+    if (els.length === 1 && els[0].nodeName === "TABLE" && !body.textContent.replace(els[0].textContent, "").trim()) {
+      var best = null; [].slice.call(els[0].querySelectorAll("td")).forEach(function (td) { if (!best || td.textContent.length > best.textContent.length) best = td; });
+      if (best) { while (best.firstChild) body.insertBefore(best.firstChild, els[0]); body.removeChild(els[0]); }
+    }
     function blankNode(n) { return n && ((n.nodeType === 3 && !n.textContent.replace(/\u00a0/g, " ").trim()) || n.nodeName === "BR" || (n.nodeType === 1 && /^(P|DIV|SPAN)$/.test(n.nodeName) && !n.textContent.trim() && !n.querySelector("img,iframe,video"))); }
     while (blankNode(body.firstChild)) body.removeChild(body.firstChild);
     while (blankNode(body.lastChild)) body.removeChild(body.lastChild);
     _p2dressF(body);
+    var art = body.closest("article");
+    if (art && !art.classList.contains("off") && !q(".p2-cap", body)) {
+      var w = d.createTreeWalker(body, NodeFilter.SHOW_TEXT, null), tn;
+      while ((tn = w.nextNode())) {
+        if (tn.parentNode.closest(".p2-loc, .p2-mood, .roll, .quote, blockquote")) continue;
+        var mm = tn.textContent.match(/^([\s«"“'‘—–-]*)([A-Za-zÀ-ÿ])/);
+        if (!mm) { if (tn.textContent.trim()) break; continue; }
+        var rest = tn.splitText(mm[1].length), cap = d.createElement("span");
+        rest.splitText(1); cap.className = "p2-cap"; cap.textContent = rest.textContent; rest.parentNode.replaceChild(cap, rest);
+        body.classList.add("has-cap");
+        break;
+      }
+    }
   };
 
   /* ---------- Diagon Alley: il mercato come funzione a parte ---------- */
