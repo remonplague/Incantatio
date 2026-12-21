@@ -6313,7 +6313,7 @@ window.PZAPP = function () {
     if (!k || !P.PGS[k]) {
       return '<aside class="p2-c off"><div class="p2-card"><span class="p2-ini">' + esc((nick || "?").charAt(0)) + '</span><b class="p2-n">' + esc(nick || "Fuori dal gioco") + '</b><span class="p2-d">fuori dal personaggio</span></div></aside>';
     }
-    var p = pg(k), dk = discK(k), hk = p.casa || "", act = p.act || {}, tr = (p.traumi || []).length, st = p.stress || 0;
+    var p = pg(k), dk = discK(k), hk = p.casa || "", act = p.act || {}, tr = (p.traumi || []).filter(function (x) { return !/^(nessun[oa]?|nulla|-|—|no)$/i.test(String(x).trim()); }).length, st = p.stress || 0;
     var at = (window.PZ_SYS ? PZ_SYS.ATTR : []).map(function (a) { return '<span title="' + esc(a.s || "") + '"><small>' + esc(a.n) + "</small><b>" + a.act.filter(function (x) { return (act[x[0]] || 0) > 0; }).length + "</b></span>"; }).join("");
     return '<aside class="p2-c"><div class="p2-card' + (hk ? " h-" + hk : "") + '">' + (hk ? '<span class="p2-rib">' + esc(houseN(hk)) + "</span>" : "") + '<i class="p2-clip" aria-hidden="true"></i>' + por(k, 480, 600) +
       '<b class="p2-n">' + esc(p.n) + '</b><span class="p2-d">' + (dk ? "<em>" + esc(dk.n) + "</em>" : "") + (p.ruolo ? (dk ? " · " : "") + esc(p.ruolo) : "") + "</span>" +
@@ -6536,7 +6536,7 @@ window.PZAPP = function () {
       cb(spent);
     }).catch(function () { cb({}); });
   }
-  function shop() { ledger(function (spent) { shopOpen(spent || {}); }); }
+  function shop() { var nd = window.INC && window.INC.u && window.INC.u.needData; (nd ? nd() : Promise.resolve()).then(function () { cmpData(); ledger(function (spent) { shopOpen(spent || {}); }); }); }
   function shopOpen(spent) {
     var D2 = cmpData() || {}, me2 = D2.me || { shops: [] }, k = me(), p = k && P.PGS[k] ? pg(k) : null, used = p ? spent[fold(p.n)] || 0 : 0, purse = p ? Math.max(0, toZ(p.gal) - used) : 0, cart = [];
     var m = q("#shopM");
