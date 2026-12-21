@@ -5985,6 +5985,18 @@ window.PZAPP = function () {
     var after = r.after;
     return { html: r.html, v: "schedario", after: function (root) {
       after(root);
+      if (!Object.keys(P.PGS || {}).length) {
+        var n = 0, w = setInterval(function () {
+          if (Object.keys(P.PGS || {}).length || ++n > 60) {
+            clearInterval(w);
+            if (!Object.keys(P.PGS || {}).length) return;
+            var nr = vSchedario(status, f), tmp = d.createElement("div"), old = q(".reg.v2", root);
+            tmp.innerHTML = nr.html;
+            var fresh = q(".reg.v2", tmp);
+            if (old && fresh) { old.parentNode.replaceChild(fresh, old); if (nr.after) nr.after(root); }
+          }
+        }, 200);
+      }
       ffInto(q("#pzFF", root));
       if (f === C.S.schedario) d.body.classList.add("pz-showlist");
     } };
