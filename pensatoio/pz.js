@@ -3108,6 +3108,35 @@
     return '<span class="pzfx-w pzfx-' + k + (idle ? " idle" : "") + '" style="--dc:' + D.c + ";--dc2:" + D.c2 + '" aria-hidden="true"><svg class="pzfx" viewBox="-100 -100 200 200" focusable="false">' + FX[k]() + "</svg></span>";
   };
 })();
+/* Incantatio - il Camino: la tagboard di ForumFree come chat della Metropolvere, da ogni pagina.
+   Il markup sta nel riquadro "in fondo" di ForumFree (#pzc, #pzcw); qui la logica. */
+(function () {
+  function start() {
+    var H = document.documentElement, L = "<";
+    function q1(s, r) { return (r || document).querySelector(s); }
+    function qa(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+    function M(x) { return x.replace(/‹/g, L); }
+    if (!q1("#pzcw")) return;
+    /* il camino: la tagboard come chat, da ogni pagina */
+    var cw=q1("#pzcw"),cl=q1("#pzcL"),cp=q1("#pzcPrev"),cn=q1("#pzcN"),cf=q1("#pzcF"),ct=q1("#pzcT"),co=q1("#pzcOpen"),ME=((q1(".menuwrap ul.left > li:first-child .nick")||{}).textContent||"").trim(),TT=0,busy=0,seen=0,tmr=0,HC=["#ff3355","#ffcc5c","#4cd08a","#63b8ff"];
+    var HOST=location.hostname.indexOf("forumfree.it")>0&&location.hostname.indexOf("msg.")!==0;
+    function hcol(n){var s=0;for(var i=0;n.length>i;i++)s=(s*31+n.charCodeAt(i))%9973;return HC[s%4]}
+    function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+    function parse(html){var d=document.createElement("ol");d.innerHTML=html;return qa("li",d).map(function(li){var n=q1(".nickname",li),w=q1(".when",li),m=q1(".tm",li)||li;return {n:n?n.textContent.trim():"Qualcuno",u:n?n.getAttribute("href"):"",w:w?w.textContent.trim():"",h:m.innerHTML}})}
+    function row(m,big){var me=ME&&m.n===ME,c=hcol(m.n);return M("‹li class=\""+(me?"me":"")+"\" style=\"--hc:"+c+"\">‹i class=\"av\">"+esc(m.n.charAt(0).toUpperCase())+"‹/i>‹div>‹p class=\"by\">‹b>"+esc(m.n)+"‹/b> ‹time>"+esc(m.w)+"‹/time>‹/p>‹p class=\"tx\">"+m.h+"‹/p>‹/div>‹/li>")}
+    var ALL=[];
+    function draw(){if(!ALL.length)return;cp.innerHTML=ALL.slice(0,3).map(function(m){return row(m)}).join("");cl.innerHTML=ALL.slice(0,60).reverse().map(function(m){return row(m,1)}).join("");cl.scrollTop=cl.scrollHeight;var nw=ALL.length-seen;if(!cw.hidden){seen=ALL.length;nw=0}cn.hidden=!(nw>0&&seen>0);cn.textContent=nw}
+    function req(body,cb){var x=new XMLHttpRequest();x.open("POST","/",true);x.setRequestHeader("Content-type","application/x-www-form-urlencoded");x.onreadystatechange=function(){if(x.readyState===4)cb(x.status===200?x.responseText:null)};x.send(body)}
+    function pull(){if(busy||!HOST)return;busy=1;req("ajax=Tagboard&time="+(TT||0),function(t){busy=0;if(t&&t.indexOf("‹li".replace("‹",L))>-1){var tm=t.match(/\d+/);if(tm)TT=tm[0];var nu=parse(t);if(!ALL.length){ALL=nu;seen=seen||ALL.length}else{var k={};ALL.forEach(function(m){k[m.n+m.w+m.h]=1});ALL=nu.filter(function(m){return !k[m.n+m.w+m.h]}).concat(ALL)}draw()}clearTimeout(tmr);tmr=setTimeout(pull,cw.hidden?45000:12000)})}
+    function openC(o){cw.hidden=!o;co.setAttribute("aria-expanded",o?"true":"false");H.classList.toggle("pzc-on",o);if(o){seen=ALL.length;draw();setTimeout(function(){ct.focus()},50);clearTimeout(tmr);pull()}}
+    if(cw&&HOST){co.addEventListener("click",function(){openC(cw.hidden)});q1("#pzcX").addEventListener("click",function(){openC(false)});cp.addEventListener("click",function(){openC(true)});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!cw.hidden)openC(false)});
+    ct.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();cf.requestSubmit()}});
+    cf.addEventListener("submit",function(e){e.preventDefault();var v=ct.value.trim();if(!v||busy)return;busy=1;ct.disabled=true;cw.classList.remove("floo");void cw.offsetWidth;cw.classList.add("floo");req("ajax=Tagboard&ffmsg="+escape(v.replace(/%u/g,"%u0025u").replace(/\+/g,"%u002B")),function(t){busy=0;ct.disabled=false;if(t!==null){ct.value="";TT=0;ALL=[];pull()}ct.focus()})});
+    pull()}else if(q1("#pzc"))q1("#pzc").hidden=true;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
 
   /* ---------- profilo: i personaggi del giocatore ---------- */
   function profile() {
@@ -6183,6 +6212,76 @@ window.PZAPP = function () {
   SP["finite"] = SP["finite incantatem"];
   function burn() { if (MOTION) fxFire(3); }
   window.PZFXN = function () { return [FXP.length, FXHOOK.length, FXC ? FXC.width + "x" + FXC.height : 0]; };
+
+  /* ---------- i post di gioco, rifatti: la tessera del personaggio a sinistra, il ricordo a destra ---------- */
+  var HC2 = { grifondoro: "#ff6a55", tassorosso: "#ffcc5c", corvonero: "#86a8ff", serpeverde: "#4cd08a" };
+  function p2box(n, on) { var s = ""; for (var i = 0; i < n; i++) s += "<b" + (i < on ? ' class="on"' : "") + "></b>"; return s; }
+  function tessera(k, nick) {
+    if (!k || !P.PGS[k]) {
+      return '<aside class="p2-c off"><div class="p2-card"><span class="p2-ini">' + esc((nick || "?").charAt(0)) + '</span><b class="p2-n">' + esc(nick || "Fuori dal gioco") + '</b><span class="p2-d">fuori dal personaggio</span></div></aside>';
+    }
+    var p = pg(k), dk = discK(k), hk = p.casa || "", act = p.act || {}, tr = (p.traumi || []).length, st = p.stress || 0;
+    var at = (window.PZ_SYS ? PZ_SYS.ATTR : []).map(function (a) { return '<span title="' + esc(a.s || "") + '"><small>' + esc(a.n) + "</small><b>" + a.act.filter(function (x) { return (act[x[0]] || 0) > 0; }).length + "</b></span>"; }).join("");
+    return '<aside class="p2-c"><div class="p2-card' + (hk ? " h-" + hk : "") + '">' + (hk ? '<span class="p2-rib">' + esc(houseN(hk)) + "</span>" : "") + '<i class="p2-clip" aria-hidden="true"></i>' + por(k, 480, 600) +
+      '<b class="p2-n">' + esc(p.n) + '</b><span class="p2-d">' + (dk ? "<em>" + esc(dk.n) + "</em>" : "") + (p.ruolo ? (dk ? " · " : "") + esc(p.ruolo) : "") + "</span>" +
+      (at ? '<div class="p2-at">' + at + "</div>" : "") +
+      '<div class="p2-tr"><span>Stress</span><i>' + p2box(9, st) + "</i><em>" + st + '/9</em></div><div class="p2-tr"><span>Traumi</span><i>' + p2box(4, tr) + "</i><em>" + tr + "/4</em></div>" +
+      '<a class="p2-sl" href="/?t=' + k + '">La scheda <span>→</span></a></div></aside>';
+  }
+  /* il corpo del post: striscia di immagini in apertura, riga del luogo, battute colorate */
+  function p2dress(body) {
+    var kids = [].slice.call(body.childNodes), imgs = [], i = 0;
+    function blank(n) { return n.nodeType === 3 ? !n.textContent.trim() : n.nodeName === "BR"; }
+    function isImg(n) { return n.nodeName === "IMG" || (n.nodeName === "A" && n.children.length === 1 && n.firstElementChild.nodeName === "IMG" && !n.textContent.trim()); }
+    for (; i < kids.length; i++) { var n = kids[i]; if (blank(n)) continue; if (isImg(n)) { imgs.push(n); continue; } break; }
+    if (imgs.length >= 2) {
+      var strip = d.createElement("div"); strip.className = "p2-mood";
+      imgs.forEach(function (n) { strip.appendChild(n); });
+      kids.slice(0, i).forEach(function (n) { if (n.parentNode === body && blank(n)) body.removeChild(n); });
+      body.insertBefore(strip, body.firstChild);
+    }
+    var first = null;
+    [].slice.call(body.childNodes).some(function (n) { if (blank(n) || (n.classList && n.classList.contains("p2-mood"))) return false; first = n; return true; });
+    if (first && first.nodeType === 1 && /^(I|EM)$/.test(first.nodeName) && first.textContent.trim().length < 170) {
+      var loc = d.createElement("p"); loc.className = "p2-loc";
+      body.insertBefore(loc, first); loc.appendChild(first);
+      var nx = loc.nextSibling; while (nx && nx.nodeName === "BR") { var r = nx; nx = nx.nextSibling; body.removeChild(r); }
+      body.classList.add("has-loc");
+    }
+  }
+  function postsLive(host) {
+    var list = qa(".topic li.post");
+    list.forEach(function (li, i) {
+      if (li.getAttribute("data-pz")) return;
+      li.setAttribute("data-pz", "1");
+      var cell = bodyCellOf(li);
+      if (!cell) return;
+      var nick = C.txt(q(".nick a", li)), when = C.txt(q(".when, .date, .post_date", li)) || C.txt(q(".mini_buttons", li)).replace(/\s+/g, " ").slice(0, 40);
+      var raw = li.textContent || "", m = raw.match(/\[pg[:=](\d{5,12})\]/i);
+      var k = li.getAttribute("data-pg") || (m ? m[1] : "");
+      var has = k && P.PGS[k], p = has ? pg(k) : null, dk = has ? discK(k) : null;
+      var art = d.createElement("article");
+      art.className = "post p2" + (has ? "" : " off");
+      art.id = "post" + i;
+      art.style.setProperty("--hc", (p && HC2[p.casa]) || "var(--ink)");
+      if (dk) { art.style.setProperty("--dc", dk.c); art.style.setProperty("--dc2", dk.c2); }
+      var acts = d.createElement("span");
+      acts.className = "pz-acts";
+      qa(".mini_buttons a, .buttons a, .rt a, .post_buttons a", li).forEach(function (a) { if (C.txt(a) || q("img", a)) acts.appendChild(a); });
+      art.innerHTML = tessera(k, nick) + '<div class="p2-b"><div class="p2-m"><span class="no">N° ' + (i + 1) + "</span><span>" + esc(when) + '</span></div><div class="p2-t"></div><div class="p2-f"></div></div>';
+      q(".p2-m", art).appendChild(acts);
+      var body = d.createElement("div");
+      body.className = "pz-body " + (cell.className || "");
+      while (cell.firstChild) body.appendChild(cell.firstChild);
+      q(".p2-t", art).appendChild(body);
+      p2dress(body);
+      rollsIn(body);
+      var chars = (body.textContent || "").replace(/\s+/g, " ").trim().length, place = C.NAMES && C.NAMES[F0] ? C.NAMES[F0] : "";
+      q(".p2-f", art).innerHTML = "<span>" + chars.toLocaleString("it-IT") + " caratteri</span>" + (has ? "<span>" + esc(p.n) + "</span>" : "<span>fuori dal gioco</span>") + (place ? '<span class="pl">' + esc(place) + "</span>" : "");
+      li.insertBefore(art, li.firstChild);
+      li.classList.add("pz-post");
+    });
+  }
 
   boot();
 };
